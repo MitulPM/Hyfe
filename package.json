@@ -41,6 +41,7 @@
     "zustand": "^5.0.15"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
     "@types/canvas-confetti": "^1.9.0",
     "@types/chroma-js": "^3.1.2",
     "@types/node": "^24.13.3",
@@ -48,6 +49,7 @@
     "@types/react-dom": "^19.2.7",
     "@vitejs/plugin-react": "^6.1.1",
     "oxlint": "^1.81.0",
+    "playwright": "^1.63.0",
     "shadcn": "^4.21.0",
     "typescript": "~6.0.2",
     "vite": "^8.3.0"

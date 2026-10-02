@@ -538,3 +538,16 @@ Decisions (Mitul, all recommended options):
 - Nav renames: Me, Pipeline, Deals.
 
 Build order R1–R7, one OpenSpec change each.
+
+---
+
+**Product Plan v2 approved, plus a UI/UX upgrade pass first.**
+
+The plan (`docs/Product Plan v2.md`) folds in ChatGPT's critique (`ChatGPT.md`) and Mitul's 523-feature backlog, triaged in `docs/Feature Triage.csv`. All five recommendations were approved:
+- "Sponsorships" as the investor label.
+- Plain headings instead of the word "packs" in the UI.
+- Before and after usability sessions run by Mitul.
+- One grounded AI feature after P7.
+- A local git repo, with the baseline tagged `v1-baseline`.
+
+Mitul's process instruction: before implementing the plan, do a rigorous UI/UX upgrade pass, with browser testing (Playwright, headed and headless) allowed for that pass. Then write the plan as many small, easy-to-implement specs, and implement them code-only.

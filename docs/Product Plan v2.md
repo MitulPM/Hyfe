@@ -1,6 +1,6 @@
 # Hyfe Product Plan v2: restructure, informed by review and a 523-feature backlog
 
-**Status:** proposed (2026-10-02). This supersedes `docs/UX Restructure Plan.md` (R1–R7).
+**Status:** approved by Mitul (2026-10-02), with all five recommendations. Before implementation: a rigorous UI/UX upgrade pass (browser-verified), then the plan is broken into many small specs and implemented code-only. This supersedes `docs/UX Restructure Plan.md` (R1–R7).
 
 **Inputs:**
 - the R1–R7 plan
@@ -179,3 +179,10 @@ The backlog is strong evidence of product breadth. The case-study point is *what
 3. **Validation (P0/P7):** will you run 3–5 short task sessions on the current app before P1, and again after P7? It needs friends or classmates in each role, about 20 minutes each. *Recommended: yes. It's the strongest thing the case study can show.*
 4. **AI track:** you're positioning as an AI PM. Add one grounded, human-reviewed AI feature after P7 (e.g. *AI teammate-match explanations* or an *AI report narrative from validated metrics*), or keep AI out of Hyfe and let CoSynE carry it? *Recommended: one small, well-framed AI feature after P7.*
 5. **Snapshot method:** initialise a local git repo (no remote) to tag v1 and keep each phase reviewable? *Recommended: yes.*
+
+**Decisions (Mitul, 2026-10-02):** all recommended.
+- Investor nav label is "Sponsorships".
+- Plain headings in the UI ("packs" stays an internal structure).
+- Mitul runs usability sessions before P1 and after P7.
+- One small grounded AI feature after P7.
+- A local git repo: initialised, baseline tagged `v1-baseline`.

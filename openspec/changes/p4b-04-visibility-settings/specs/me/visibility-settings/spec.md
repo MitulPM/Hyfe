@@ -1,0 +1,10 @@
+# Spec Delta
+
+## ADDED Requirements
+
+### Requirement: Visibility and consent
+Participants SHALL control whether recruiters can discover them and whether they're open to contact.
+
+#### Scenario: Visibility and consent
+- **WHEN** a participant turns off discoverability
+- **THEN** they disappear from the talent directory
