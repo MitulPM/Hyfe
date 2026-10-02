@@ -39,7 +39,7 @@ export function InvestorEventDiscovery() {
   }
 
   const sponsorable = events.filter(
-    (e) => e.status === "upcoming" || e.status === "registration-open" || e.status === "registration-closed"
+    (e) => !e.sponsorshipsHidden && (e.status === "upcoming" || e.status === "registration-open" || e.status === "registration-closed")
   )
   const cities = [...new Set(sponsorable.map((e) => e.city))].sort()
   const themes = [...new Set(sponsorable.map((e) => e.theme))].sort()

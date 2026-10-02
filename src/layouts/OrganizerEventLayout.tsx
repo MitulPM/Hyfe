@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react"
-import { ExternalLink, Pencil } from "lucide-react"
+import { CalendarPlus, ExternalLink, Lock } from "lucide-react"
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router"
 import { cn } from "cn"
 import { StatusBadge } from "@/components/app/StatusBadge"
@@ -7,22 +7,15 @@ import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useData } from "@/lib/db/store"
 import { formatDate } from "@/lib/format"
+import { eventStatusLine } from "@/lib/event-status-line"
+import { groupOfPath, visibleGroups, wrapUpLocked } from "@/lib/workspace"
 import { useViewer } from "@/lib/viewer"
 
-const TABS = [
-  { label: "Overview", path: "" },
-  { label: "Feed", path: "feed/compose" },
-  { label: "Teams", path: "auto-group" },
-  { label: "Roster", path: "roster" },
-  { label: "Judging", path: "judging" },
-  { label: "Sponsors", path: "sponsors" },
-  { label: "Report", path: "report" },
-]
-
-// Shared frame for every /organizer/events/:id/* page (common/app-navigation):
-// the event's identity, a switcher to the organizer's other events, and a tab per
-// tool — so the tools travel with the event instead of crowding the sidebar.
-// Only the event's own organizer gets in; anyone else sees the public page.
+// The event workspace frame (p3-01, p3-02): the event's identity and status line,
+// a switcher to the organizer's other events, and the tools grouped under plain
+// headings — Overview, then Setup, People, Communication, Sponsorships, Judging,
+// Wrap-up — with a second row for a group's pages. Only the event's own organizer
+// gets in; anyone else sees the public page.
 export function OrganizerEventLayout() {
   const { id = "" } = useParams()
   const { userId } = useViewer()
@@ -43,6 +36,8 @@ export function OrganizerEventLayout() {
   const myEvents = events.filter((e) => e.organizerId === userId)
   const base = `/organizer/events/${event.id}`
   const currentTool = location.pathname.slice(base.length).replace(/^\//, "")
+  const activeGroup = groupOfPath(currentTool)
+  const tabs = [{ key: "overview", label: "Overview", path: "", locked: false }, ...visibleGroups(event).map((g) => ({ key: g.key, label: g.label, path: g.pages[0].path, locked: g.key === "wrap-up" && wrapUpLocked(event) }))]
 
   function switchTo(eventId: string) {
     navigate(`/organizer/events/${eventId}${currentTool ? `/${currentTool}` : ""}`)
@@ -60,8 +55,18 @@ export function OrganizerEventLayout() {
             <p className="text-muted-foreground text-sm">
               {event.city} · {event.mode} · {formatDate(event.dates.start)}
             </p>
+            <p className="text-sm font-medium" data-testid="status-line">
+              {eventStatusLine(event)}
+            </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            {myEvents.length === 1 && (
+              <Button variant="outline" size="sm" asChild>
+                <Link to="/organizer/events/new">
+                  <CalendarPlus /> New event
+                </Link>
+              </Button>
+            )}
             {myEvents.length > 1 && (
               <Select value={event.id} onValueChange={switchTo}>
                 <SelectTrigger size="sm" className="w-48" aria-label="Switch event">
@@ -81,11 +86,6 @@ export function OrganizerEventLayout() {
                 <ExternalLink /> Public page
               </Link>
             </Button>
-            <Button size="sm" variant="outline" asChild>
-              <Link to={`${base}/edit`}>
-                <Pencil /> Edit
-              </Link>
-            </Button>
           </div>
         </div>
         <nav
@@ -93,24 +93,43 @@ export function OrganizerEventLayout() {
           aria-label="Event tools"
           className="border-border -mx-4 flex gap-1 overflow-x-auto border-b px-4 [scrollbar-width:none] [mask-image:linear-gradient(to_right,transparent,black_20px,black_calc(100%-28px),transparent)] md:[mask-image:none] print:hidden"
         >
-          {TABS.map((tab) => (
-            <NavLink
-              key={tab.label}
-              to={tab.path ? `${base}/${tab.path}` : base}
-              end={!tab.path}
-              className={({ isActive }) =>
-                cn(
-                  "-mb-px border-b-2 px-3 py-2 text-sm whitespace-nowrap transition-colors",
-                  isActive
-                    ? "border-primary text-foreground font-medium"
-                    : "text-muted-foreground hover:text-foreground border-transparent"
-                )
-              }
-            >
-              {tab.label}
-            </NavLink>
-          ))}
+          {tabs.map((tab) => {
+            const isActive = tab.key === "overview" ? currentTool === "" : activeGroup?.key === tab.key
+            return (
+              <Link
+                key={tab.key}
+                to={tab.path ? `${base}/${tab.path}` : base}
+                aria-current={isActive ? "page" : undefined}
+                className={cn(
+                  "-mb-px inline-flex items-center gap-1 border-b-2 px-3 py-2 text-sm whitespace-nowrap transition-colors",
+                  isActive ? "border-primary text-foreground font-medium" : "text-muted-foreground hover:text-foreground border-transparent"
+                )}
+              >
+                {tab.label}
+                {tab.locked && <Lock className="size-3" aria-label="Locked until the event ends" />}
+              </Link>
+            )
+          })}
         </nav>
+        {activeGroup && activeGroup.pages.length > 1 && (
+          <nav aria-label={`${activeGroup.label} pages`} className="flex gap-1 print:hidden">
+            {activeGroup.pages.map((page) => (
+              <NavLink
+                key={page.path}
+                to={`${base}/${page.path}`}
+                end
+                className={({ isActive }) =>
+                  cn(
+                    "rounded-md px-3 py-1.5 text-sm transition-colors",
+                    isActive ? "bg-muted text-foreground font-medium" : "text-muted-foreground hover:text-foreground"
+                  )
+                }
+              >
+                {page.label}
+              </NavLink>
+            ))}
+          </nav>
+        )}
       </div>
       <Outlet />
     </div>

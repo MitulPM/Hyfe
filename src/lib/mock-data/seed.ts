@@ -141,6 +141,9 @@ g.recruiterProfiles.forEach((r, i) => {
 
 for (const event of g.events) {
   event.status = deriveStatus(event.dates, judging.published[event.id] ?? false)
+  // Judging is opt-in (p3-03): on wherever it's already in use.
+  event.judgingEnabled =
+    judging.scores[event.id] !== undefined || event.status === "judging" || g.judgeInvitations.some((j) => j.eventId === event.id)
 }
 
 // --- request histories and conversations (p1-01, p1-02) ---

@@ -1,5 +1,5 @@
 import { CalendarPlus, CalendarDays } from "lucide-react"
-import { Link } from "react-router"
+import { Link, Navigate } from "react-router"
 import { EmptyState } from "@/components/app/EmptyState"
 import { PageHeader } from "@/components/app/PageHeader"
 import { StatusBadge } from "@/components/app/StatusBadge"
@@ -18,6 +18,10 @@ export function OrganizerEvents() {
   const mine = events
     .filter((e) => e.organizerId === userId)
     .sort((a, b) => b.dates.start.localeCompare(a.dates.start))
+
+  // One event opens straight into its workspace (p3-11); creating another is in
+  // the workspace header.
+  if (mine.length === 1) return <Navigate to={`/organizer/events/${mine[0].id}`} replace />
 
   const createButton = (
     <Button asChild>

@@ -112,6 +112,8 @@ export interface Event {
   sponsorshipTiers: SponsorshipTier[]
   teams: string[]
   leaderboard: { teamId: string; score: number; rank: number }[]
+  judgingEnabled: boolean // opt-in per event (p3-03); off hides judging but keeps scores
+  sponsorshipsHidden?: boolean // the organizer isn't seeking sponsors (p3-05)
 }
 
 export interface TeamMember {

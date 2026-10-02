@@ -1,3 +1,4 @@
+import { TeamHealthBanner } from "@/components/organizer/TeamHealthBanner"
 import { useState } from "react"
 import { useAutoAnimate } from "@formkit/auto-animate/react"
 import { ChevronDown, Users } from "lucide-react"
@@ -93,6 +94,7 @@ export function OrganizerAutoGrouping() {
 
   return (
     <div className="flex flex-col gap-10">
+      <TeamHealthBanner event={event} />
       <Section
         title={`Teams (${eventTeams.length})`}
         description="How each team came together and where it stands. Open a team to see its full timeline."
@@ -125,6 +127,9 @@ export function OrganizerAutoGrouping() {
                       <span className="text-muted-foreground">
                         {team.members.length}/{event.teamSize.max}
                       </span>
+                      {team.members.length < event.teamSize.min && canGroup && (
+                        <span className="text-xs font-medium">needs {event.teamSize.min - team.members.length} more</span>
+                      )}
                       <StatusBadge status={team.status} />
                       <ChevronDown className={cn("size-4 transition-transform", isOpen && "rotate-180")} />
                     </span>

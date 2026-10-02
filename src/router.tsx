@@ -1,5 +1,8 @@
 import { lazy, Suspense, type ComponentType } from "react"
-import { createBrowserRouter, Navigate, useParams } from "react-router"
+import { createBrowserRouter, Navigate, useLocation, useParams } from "react-router"
+import { useData } from "@/lib/db/store"
+import { LEGACY_TOOL_PATHS } from "@/lib/workspace"
+import { useViewer } from "@/lib/viewer"
 import { PageSkeleton } from "@/components/app/PageSkeleton"
 import { RequireRole } from "@/components/app/RequireRole"
 import { BareLayout } from "@/layouts/BareLayout"
@@ -31,7 +34,7 @@ const OrganizerEventDashboard = page(() => import("@/pages/OrganizerEventDashboa
 const OrganizerEvents = page(() => import("@/pages/OrganizerEvents"), "OrganizerEvents")
 const OrganizerJudging = page(() => import("@/pages/OrganizerJudging"), "OrganizerJudging")
 const OrganizerPlaybook = page(() => import("@/pages/OrganizerPlaybook"), "OrganizerPlaybook")
-const OrganizerPostEventReport = page(() => import("@/pages/OrganizerPostEventReport"), "OrganizerPostEventReport")
+const OrganizerWrapUp = page(() => import("@/pages/OrganizerWrapUp"), "OrganizerWrapUp")
 const OrganizerRoster = page(() => import("@/pages/OrganizerRoster"), "OrganizerRoster")
 const InvestorEventDiscovery = page(() => import("@/pages/InvestorEventDiscovery"), "InvestorEventDiscovery")
 const InvestorInvestmentTrackingDashboard = page(() => import("@/pages/InvestorInvestmentTrackingDashboard"), "InvestorInvestmentTrackingDashboard")
@@ -68,6 +71,23 @@ const About = page(() => import("@/pages/About"), "About")
 function LegacySubmissionRedirect() {
   const { id } = useParams()
   return <Navigate to={`/projects/${id}`} replace />
+}
+
+// Former organizer tabs now live under the workspace groups (p3-12).
+function LegacyToolRedirect({ to }: { to: string }) {
+  const { id } = useParams()
+  const { search } = useLocation()
+  return <Navigate to={`/organizer/events/${id}/${to}${search}`} replace />
+}
+
+// Templates moved into each event's Communication tools (p3-06); with no event
+// yet, the library still opens on its own.
+function TemplatesRedirect() {
+  const { userId } = useViewer()
+  const latest = useData()
+    .events.filter((e) => e.organizerId === userId)
+    .sort((a, b) => b.dates.start.localeCompare(a.dates.start))[0]
+  return latest ? <Navigate to={`/organizer/events/${latest.id}/communication/templates`} replace /> : OrganizerTemplateLibrary
 }
 
 // Full route tree per docs/Pages.md. Role areas are gated (RequireRole); organizer
@@ -123,20 +143,22 @@ export const router = createBrowserRouter([
         children: [
           { path: "/organizer/events", element: OrganizerEvents },
           { path: "/organizer/events/new", element: OrganizerCreateEvent },
-          { path: "/organizer/templates", element: OrganizerTemplateLibrary },
+          { path: "/organizer/templates", element: <TemplatesRedirect /> },
           { path: "/organizer/playbook", element: OrganizerPlaybook },
           {
             path: "/organizer/events/:id",
             element: <OrganizerEventLayout />,
             children: [
               { index: true, element: OrganizerEventDashboard },
-              { path: "edit", element: OrganizerEditEvent },
-              { path: "feed/compose", element: OrganizerBroadcastComposer },
-              { path: "auto-group", element: OrganizerAutoGrouping },
-              { path: "roster", element: OrganizerRoster },
+              { path: "setup", element: OrganizerEditEvent },
+              { path: "people", element: OrganizerRoster },
+              { path: "people/teams", element: OrganizerAutoGrouping },
+              { path: "communication", element: OrganizerBroadcastComposer },
+              { path: "communication/templates", element: OrganizerTemplateLibrary },
+              { path: "sponsorships", element: OrganizerSponsorMatching },
               { path: "judging", element: OrganizerJudging },
-              { path: "sponsors", element: OrganizerSponsorMatching },
-              { path: "report", element: OrganizerPostEventReport },
+              { path: "wrap-up", element: OrganizerWrapUp },
+              ...Object.entries(LEGACY_TOOL_PATHS).map(([from, to]) => ({ path: from, element: <LegacyToolRedirect to={to} /> })),
             ],
           },
         ],

@@ -123,7 +123,7 @@ export function OrganizerBroadcastComposer() {
               <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between">
                   <Label htmlFor="template-pick">Start from a saved template</Label>
-                  <Link to="/organizer/templates" className="text-xs underline-offset-4 hover:underline">
+                  <Link to="templates" relative="path" className="text-xs underline-offset-4 hover:underline">
                     Manage templates
                   </Link>
                 </div>

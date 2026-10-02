@@ -203,7 +203,7 @@ function SponsorshipCard({ data, id, viewerId }: CardProps) {
         </Link>
       )}
       {i.status === "confirmed" && isOrganizer && event && (
-        <Link to={`/organizer/events/${event.id}/sponsors`} className="text-sm font-medium underline underline-offset-4">
+        <Link to={`/organizer/events/${event.id}/sponsorships`} className="text-sm font-medium underline underline-offset-4">
           See all sponsors
         </Link>
       )}

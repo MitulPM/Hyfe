@@ -1,3 +1,4 @@
+import { TeamHealthBanner } from "@/components/organizer/TeamHealthBanner"
 import { MessageButton } from "@/components/app/MessageButton"
 import { useMemo, useState } from "react"
 import Fuse from "fuse.js"
@@ -88,6 +89,7 @@ export function OrganizerRoster() {
 
   return (
     <div className="flex flex-col gap-6">
+      <TeamHealthBanner event={event} />
       <Section
         title={`Roster (${rows.length})`}
         description={noTeam ? `${noTeam} registrant${noTeam === 1 ? "" : "s"} without a team.` : "Everyone registered has a team."}

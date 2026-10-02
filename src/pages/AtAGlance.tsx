@@ -200,25 +200,25 @@ function OrganizerDashboard() {
               <StatBlock
                 label="Registered"
                 value={`${featured.registeredParticipantIds.length} / ${featured.capacity}`}
-                to={`/organizer/events/${featured.id}/roster`}
+                to={`/organizer/events/${featured.id}/people`}
               />
               <StatBlock
                 label="Not on a full team"
                 value={unteamed}
                 hint="Auto-group them"
-                to={`/organizer/events/${featured.id}/auto-group`}
+                to={`/organizer/events/${featured.id}/people/teams`}
                 emphasis={unteamed > 0}
               />
               <StatBlock
                 label="Teams"
                 value={featuredTeams.length}
                 hint={`${featuredTeams.filter((t) => t.status === "complete").length} complete`}
-                to={`/organizer/events/${featured.id}/auto-group`}
+                to={`/organizer/events/${featured.id}/people/teams`}
               />
               <StatBlock
                 label="Sponsor replies due"
                 value={pending}
-                to={`/organizer/events/${featured.id}/sponsors`}
+                to={`/organizer/events/${featured.id}/sponsorships`}
                 emphasis={pending > 0}
               />
             </div>

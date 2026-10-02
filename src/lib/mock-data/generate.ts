@@ -245,6 +245,7 @@ for (let i = 0; i < EVENT_COUNT; i++) {
     ],
     teams: [],
     leaderboard: [],
+    judgingEnabled: false,
   }
   // Registration is event-scoped but participants can register for multiple events —
   // pick a realistic-sized subset of the seeded pool rather than an unrelated random

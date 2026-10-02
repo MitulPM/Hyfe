@@ -9,7 +9,7 @@ export type { DbData }
 
 // Bump when DbData's shape changes: a persisted snapshot from another version is
 // replaced by a fresh seed rather than read with the wrong shape.
-const DB_VERSION = 4
+const DB_VERSION = 5
 
 interface DbState {
   data: DbData

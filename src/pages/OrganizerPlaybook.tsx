@@ -17,13 +17,13 @@ const SECTIONS: PlaybookItem["section"][] = ["Timeline", "Budget", "Sponsor outr
 // Where in the app each step is done, for the chosen event.
 function actionFor(itemId: string, eventId: string) {
   const map: Record<string, { label: string; to: string }> = {
-    "open-reg": { label: "Check your dates", to: `/organizer/events/${eventId}/edit` },
-    "close-reg": { label: "Open Teams", to: `/organizer/events/${eventId}/auto-group` },
-    briefing: { label: "Write the briefing", to: `/organizer/events/${eventId}/feed/compose` },
-    "prize-pool": { label: "Edit prizes", to: `/organizer/events/${eventId}/edit` },
-    tiers: { label: "Edit your packages", to: `/organizer/events/${eventId}/edit` },
-    "investor-link": { label: "Get your investor link", to: `/organizer/events/${eventId}/sponsors` },
-    report: { label: "Open the report", to: `/organizer/events/${eventId}/report` },
+    "open-reg": { label: "Check your dates", to: `/organizer/events/${eventId}/setup` },
+    "close-reg": { label: "Open Teams", to: `/organizer/events/${eventId}/people/teams` },
+    briefing: { label: "Write the briefing", to: `/organizer/events/${eventId}/communication` },
+    "prize-pool": { label: "Edit prizes", to: `/organizer/events/${eventId}/setup` },
+    tiers: { label: "Edit your packages", to: `/organizer/events/${eventId}/setup` },
+    "investor-link": { label: "Get your investor link", to: `/organizer/events/${eventId}/sponsorships` },
+    report: { label: "Open the report", to: `/organizer/events/${eventId}/wrap-up` },
   }
   return map[itemId]
 }

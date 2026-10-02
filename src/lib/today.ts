@@ -147,7 +147,7 @@ function organizerItems(d: DbData, userId: string, now: number): TodayItem[] {
           id: `unteamed-${e.id}`,
           title: `${unteamed} ${unteamed === 1 ? "person doesn't" : "people don't"} have a full team for ${e.title}`,
           detail: `Registration closes ${formatDateTime(e.dates.regDeadline)}`,
-          to: `${base}/auto-group`,
+          to: `${base}/people/teams`,
           action: "Group them",
           at: e.dates.regOpen,
         })
@@ -158,12 +158,12 @@ function organizerItems(d: DbData, userId: string, now: number): TodayItem[] {
           id: `risk-${e.id}`,
           title: `${atRisk} team${atRisk === 1 ? " is" : "s are"} still below the minimum size`,
           detail: `${e.title} starts ${formatDateTime(e.dates.start)}`,
-          to: `${base}/roster`,
+          to: `${base}/people`,
           action: "Review teams",
           at: new Date(now).toISOString(),
         })
     }
-    if (e.status === "judging" && !(d.judging.published[e.id] ?? false)) {
+    if (e.judgingEnabled && e.status === "judging" && !(d.judging.published[e.id] ?? false)) {
       const scores = d.judging.scores[e.id] ?? {}
       const scored = e.teams.filter((t) => judgesWhoScored(t, scores).length > 0).length
       items.push({
@@ -200,7 +200,7 @@ function recruiterItems(d: DbData, userId: string, since: string, now: number): 
   }
   for (const j of d.judgeInvitations.filter((x) => x.recruiterId === userId && x.status === "accepted")) {
     const e = d.events.find((x) => x.id === j.eventId)
-    if (!e || e.status !== "judging" || d.judging.published[e.id]) continue
+    if (!e || !e.judgingEnabled || e.status !== "judging" || d.judging.published[e.id]) continue
     const mine = d.judging.scores[e.id]?.[userId] ?? {}
     const left = e.teams.filter((t) => !mine[t]).length
     if (left > 0)

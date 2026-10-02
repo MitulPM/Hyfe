@@ -4,6 +4,9 @@ import { toast } from "sonner"
 import { Section } from "@/components/app/Section"
 import { StatusBadge } from "@/components/app/StatusBadge"
 import { JudgingPanel } from "@/components/judging/JudgingPanel"
+import { JudgingToggle } from "@/components/organizer/JudgingToggle"
+import { EmptyState } from "@/components/app/EmptyState"
+import { Scale } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { inviteJudge } from "@/lib/db/actions"
@@ -22,6 +25,15 @@ export function OrganizerJudging() {
   const [pick, setPick] = useState("")
   const event = id ? getEvent(id) : undefined
   if (!event) return <p className="text-muted-foreground">Event not found.</p>
+  if (!event.judgingEnabled)
+    return (
+      <EmptyState
+        icon={Scale}
+        title="Judging is off for this event"
+        description="It's optional. Turn it on to score teams yourself or with invited judges, and publish a leaderboard when you're ready."
+        action={<JudgingToggle event={event} size="default" />}
+      />
+    )
 
   const invites = judgeInvitations.filter((j) => j.eventId === event.id)
   const invitable = recruiterProfiles.filter((r) => !invites.some((j) => j.recruiterId === r.userId && j.status !== "declined"))
@@ -80,6 +92,11 @@ export function OrganizerJudging() {
             </Button>
           </div>
         )}
+      </Section>
+      <Section title="Judging for this event" description="Turning judging off hides scores and results everywhere; nothing is deleted.">
+        <div>
+          <JudgingToggle event={event} />
+        </div>
       </Section>
     </div>
   )

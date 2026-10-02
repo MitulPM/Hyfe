@@ -81,6 +81,22 @@ export function eventToFormValues(event?: Event): EventFormValues {
 
 export type FieldErrors = Partial<Record<keyof EventFormValues, string>>
 
+// The creation wizard's steps (p3-07), and which fields each one owns, so each
+// step validates only what it shows.
+export const WIZARD_STEPS = [
+  { key: "basics", label: "Basics", fields: ["title", "theme", "customTheme", "description", "rules", "coverImage", "prizes"] },
+  { key: "timeline", label: "Timeline", fields: ["regOpen", "regDeadline", "start", "end"] },
+  { key: "teams", label: "Teams & capacity", fields: ["mode", "city", "cityTier", "capacity", "teamMin", "teamMax"] },
+  { key: "sponsorship", label: "Sponsorship", fields: ["sponsorNeeds", "sponsorshipTiers"] },
+] as const satisfies readonly { key: string; label: string; fields: readonly (keyof EventFormValues)[] }[]
+
+export type WizardStep = (typeof WIZARD_STEPS)[number]["key"]
+
+export function stepErrors(errors: FieldErrors, step: WizardStep): FieldErrors {
+  const fields = WIZARD_STEPS.find((s) => s.key === step)!.fields as readonly (keyof EventFormValues)[]
+  return Object.fromEntries(Object.entries(errors).filter(([k]) => fields.includes(k as keyof EventFormValues))) as FieldErrors
+}
+
 // Publish validation, field by field, so each message sits next to its field.
 // `minCapacity` is the current registrant count when editing a live event.
 export function validateEvent(values: EventFormValues, minCapacity = 0): FieldErrors {
@@ -172,11 +188,13 @@ interface EventFormProps {
   values: EventFormValues
   onChange: (values: EventFormValues) => void
   errors: FieldErrors
+  step?: WizardStep // one wizard step; all sections when omitted (editing)
 }
 
 // Shared by Create and Edit (organizer/create-manage-event). Flat sections, inline
 // errors, and the playbook's advice built into the defaults and hints.
-export function EventForm({ values, onChange, errors }: EventFormProps) {
+export function EventForm({ values, onChange, errors, step }: EventFormProps) {
+  const show = (key: WizardStep) => !step || step === key
   const [tierDraft, setTierDraft] = useState({ name: "", price: "", perks: "", slots: "" })
   const [tierError, setTierError] = useState("")
 
@@ -203,6 +221,7 @@ export function EventForm({ values, onChange, errors }: EventFormProps) {
 
   return (
     <div className="flex flex-col gap-10">
+      {show("basics") && (
       <Section title="Basics">
         <Field id="title" label="Event name" error={errors.title}>
           <Input id="title" value={values.title} onChange={(e) => set("title", e.target.value)} placeholder="Aligarh Hack Day 2026" {...invalid("title")} />
@@ -234,8 +253,13 @@ export function EventForm({ values, onChange, errors }: EventFormProps) {
         <Field id="coverImage" label="Cover image URL" hint="Optional — we'll generate one if you leave it empty.">
           <Input id="coverImage" value={values.coverImage} onChange={(e) => set("coverImage", e.target.value)} placeholder="https://" />
         </Field>
+        <Field id="prizes" label="Prizes, one per line">
+          <Textarea id="prizes" value={values.prizes} onChange={(e) => set("prizes", e.target.value)} rows={3} />
+        </Field>
       </Section>
+      )}
 
+      {show("teams") && (
       <Section title="Where & how big">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id="mode" label="Mode">
@@ -266,7 +290,9 @@ export function EventForm({ values, onChange, errors }: EventFormProps) {
           </div>
         </div>
       </Section>
+      )}
 
+      {show("timeline") && (
       <Section title="Timeline" description="The playbook's rhythm: open registration about four weeks out and close it five days before kickoff, so there's time to place everyone in a team.">
         <div className="grid gap-4 sm:grid-cols-2">
           {(
@@ -283,13 +309,9 @@ export function EventForm({ values, onChange, errors }: EventFormProps) {
           ))}
         </div>
       </Section>
+      )}
 
-      <Section title="Prizes">
-        <Field id="prizes" label="One prize per line">
-          <Textarea id="prizes" value={values.prizes} onChange={(e) => set("prizes", e.target.value)} rows={3} />
-        </Field>
-      </Section>
-
+      {show("sponsorship") && (
       <Section title="Sponsorship" description="What you need from sponsors, and the packages they can pick. One Anchor sponsor can cover the prize pool.">
         <div className="flex flex-col gap-2">
           <Label>What you need</Label>
@@ -331,6 +353,7 @@ export function EventForm({ values, onChange, errors }: EventFormProps) {
           </Button>
         </div>
       </Section>
+      )}
     </div>
   )
 }

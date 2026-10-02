@@ -44,6 +44,14 @@ export function RecruiterJudgeInvitation() {
     />
   )
 
+  if (invitation?.status === "accepted" && !event.judgingEnabled)
+    return (
+      <div className="flex flex-col gap-8">
+        {header}
+        <EmptyState title="Judging is paused" description="The organizer has turned judging off for this event. Your scores are kept and will be back if it's turned on again." />
+      </div>
+    )
+
   if (!invitation || invitation.status === "declined") {
     const elsewhere = mine
       .filter((i) => i.status !== "declined")

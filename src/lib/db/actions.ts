@@ -388,6 +388,25 @@ export function updateEvent(eventId: string, patch: Partial<Event>) {
   })
 }
 
+// Judging is opt-in per event (p3-03). Turning it off hides judging and results
+// everywhere but keeps every score, so turning it back on restores them.
+export function setJudgingEnabled(eventId: string, enabled: boolean) {
+  logTask("action", "setJudgingEnabled")
+  update((d) => {
+    const e = findEvent(d, eventId)
+    if (e) e.judgingEnabled = enabled
+  })
+}
+
+// For events that aren't seeking sponsors (p3-05); nothing is deleted.
+export function setSponsorshipsHidden(eventId: string, hidden: boolean) {
+  logTask("action", "setSponsorshipsHidden")
+  update((d) => {
+    const e = findEvent(d, eventId)
+    if (e) e.sponsorshipsHidden = hidden
+  })
+}
+
 // ---------- sponsorship ----------
 
 export function expressInterest(investorId: string, eventId: string, tier: SponsorshipTier): ActionResult {
@@ -400,6 +419,7 @@ export function expressInterest(investorId: string, eventId: string, tier: Spons
     tier.slots !== undefined &&
     db().investments.filter((i) => i.eventId === eventId && i.tier === tier.name && i.status === "confirmed").length >= tier.slots
   if (tierTaken) return fail(`The ${tier.name} tier is already taken.`)
+  if (event?.sponsorshipsHidden) return fail("This event isn't taking sponsors right now.")
   if (event && isBlocked(db(), investorId, event.organizerId)) return fail("You can't contact this organizer.")
   update((d) => {
     const e = findEvent(d, eventId)

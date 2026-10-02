@@ -62,7 +62,7 @@ export function OrganizerSponsorMatching() {
       <Section
         title="Packages"
         actions={
-          <Link to={`/organizer/events/${event.id}/edit`} className="text-sm font-medium underline-offset-4 hover:underline">
+          <Link to={`/organizer/events/${event.id}/setup`} className="text-sm font-medium underline-offset-4 hover:underline">
             Edit packages →
           </Link>
         }

@@ -300,7 +300,7 @@ export function PublicLeaderboard({ event }: { event: Event }) {
   const leaderboard = computeLeaderboard(event, scores, judging.rubricEnabled[event.id] ?? false)
   const inProgress = !isPublished && (leaderboard.length > 0 || event.status === "judging")
 
-  if (!isPublished && !inProgress) return null
+  if (!event.judgingEnabled || (!isPublished && !inProgress)) return null
 
   return (
     <section id="leaderboard" className="flex scroll-mt-24 flex-col gap-3">

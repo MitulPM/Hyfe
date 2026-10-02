@@ -4,7 +4,6 @@ import {
   Briefcase,
   CalendarDays,
   Compass,
-  FileText,
   History,
   Sun,
   Inbox,
@@ -40,9 +39,8 @@ export const NAV: Record<Role, NavItem[]> = {
   ],
   organizer: [
     { label: "Today", to: "/today", icon: Sun },
-    { label: "My events", to: "/organizer/events", icon: CalendarDays },
+    { label: "Events", to: "/organizer/events", icon: CalendarDays },
     { label: "Inbox", to: "/inbox", icon: Inbox, badge: "inbox" },
-    { label: "Templates", to: "/organizer/templates", icon: FileText },
     { label: "Playbook", to: "/organizer/playbook", icon: BookOpen },
   ],
   recruiter: [

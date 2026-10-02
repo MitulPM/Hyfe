@@ -582,3 +582,34 @@ Home is now **Today** at `/today`, and `/dashboard` redirects there. The page ha
 - **Requests are split by hat.** Aarav is one student in two modes. Interview requests and team invites go to his participant Today; sponsorship interest goes to his organizer Today. His conversations are split the same way.
 - **Last visit** is remembered per browser, per role and per person. A first visit treats the last day as new.
 - **Spending milestones now record when they were reached** (`reachedAt`), so "released since your last visit" is honest. Milestones that were already reached in the seed carry no date and are never shown as new.
+
+---
+
+**P3: Organizer event workspace (p3-01 … p3-12).**
+
+The eight event tabs are now a workspace.
+- **Layout.** The header carries a one-line status ("Registration is open — closes in 5 days"). The Overview leads with **Needs your attention**, then **Event tools**, then the numbers.
+- **Tool groups, under plain headings** (no "packs" in the UI, per Mitul). Each tile shows a one-line status.
+  - **Setup:** event details plus which optional tools the event uses.
+  - **People:** Roster and Teams.
+  - **Communication:** Updates and Templates.
+  - **Sponsorships**
+  - **Judging**
+  - **Wrap-up**
+
+  Groups with two pages show a second row of links.
+- **URLs follow the groups:** `/setup`, `/people`, `/people/teams`, `/communication`, `/communication/templates`, `/sponsorships`, `/judging`, `/wrap-up`. Every old tab URL redirects and keeps its query string, so `?template=` still works.
+- **Judging is opt-in** (Mitul: an optional add-on). It's off for new events, and on in the seed wherever it's already in use: scores, a judging-stage event, or judge invitations.
+  - Switching it either way explains what happens first.
+  - Off hides scoring, results, the recruiter's judging page and judging items on Today, but keeps every score.
+- **Sponsorships can be hidden** ("Seeking sponsors" in Setup). A hidden event drops out of investor discovery and refuses new interest. Nothing is deleted.
+- **Wrap-up** shows a lock until the event ends (judging or past).
+- **Templates** moved into each event's Communication tools; Templates left the global nav. `/organizer/templates` opens the newest event's templates, or the standalone library if there's no event yet.
+- **Single event.** With exactly one event, Events opens its workspace directly, and the workspace header offers "New event". The nav item is renamed **Events**.
+- **Team health.** People pages flag teams below the minimum size, and registrants without a full team in the last three days of registration. The same flags lead the Overview's attention list.
+- **Creation wizard:** Basics → Timeline → Teams & capacity → Sponsorship, each step validating only its own fields. Then **Review**:
+  - a readiness checklist with required items per step, each with a Fix button;
+  - recommended extras: own cover, prizes, sponsor needs;
+  - a preview of the public page from the unsaved values.
+
+  Editing an event still shows every section on one page.

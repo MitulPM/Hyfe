@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { FileText, Plus } from "lucide-react"
-import { Link } from "react-router"
+import { Link, useParams } from "react-router"
 import { toast } from "sonner"
 import { ConfirmDialog } from "@/components/app/ConfirmDialog"
 import { EmptyState } from "@/components/app/EmptyState"
@@ -41,7 +41,9 @@ export function OrganizerTemplateLibrary() {
   const [toDelete, setToDelete] = useState<MessageTemplate | null>(null)
 
   const mine = messageTemplates.filter((t) => t.organizerId === userId)
-  const firstEventId = organizer?.eventsRun[0]
+  // Inside an event's Communication tools (p3-06), "Use" opens that event's composer.
+  const { id: eventId } = useParams()
+  const firstEventId = eventId ?? organizer?.eventsRun[0]
   const typos = unknownTokens(body)
 
   function openEditor(template: MessageTemplate | null) {
@@ -69,6 +71,7 @@ export function OrganizerTemplateLibrary() {
     <div className="flex max-w-3xl flex-col gap-8">
       <PageHeader
         title="Message templates"
+        as={eventId ? "h2" : "h1"}
         description="Reusable updates for your events' feeds. {name} becomes each reader's name."
         actions={
           <Button onClick={() => openEditor(null)}>
@@ -93,7 +96,7 @@ export function OrganizerTemplateLibrary() {
                 <span className="flex gap-1">
                   {firstEventId && (
                     <Button size="sm" variant="ghost" asChild>
-                      <Link to={`/organizer/events/${firstEventId}/feed/compose?template=${template.id}`}>Use</Link>
+                      <Link to={`/organizer/events/${firstEventId}/communication?template=${template.id}`}>Use</Link>
                     </Button>
                   )}
                   <Button size="sm" variant="ghost" onClick={() => openEditor(template)}>

@@ -189,7 +189,7 @@ export function applyPersonas() {
   const pendingOnFirstEvent = investments.find((i) => i.eventId === firstEvent.id && i.status === "interested")
   if (pendingOnFirstEvent) {
     const firm = investorProfiles.find((p) => p.userId === pendingOnFirstEvent.investorId)
-    seeded.push({ userId: STUDENT_ID, type: "interest", message: `${firm?.firmName ?? "An investor"} is interested in sponsoring ${firstEvent.title}.`, read: false, createdAt: daysAgo(2), linkTo: `/organizer/events/${firstEvent.id}/sponsors` })
+    seeded.push({ userId: STUDENT_ID, type: "interest", message: `${firm?.firmName ?? "An investor"} is interested in sponsoring ${firstEvent.title}.`, read: false, createdAt: daysAgo(2), linkTo: `/organizer/events/${firstEvent.id}/sponsorships` })
   }
   if (judgingEvent) {
     seeded.push({ userId: RECRUITER_ID, type: "judging", message: `You've been invited to judge ${judgingEvent.title}.`, read: false, createdAt: daysAgo(2), linkTo: `/recruiter/judging/${judgingEvent.id}` })

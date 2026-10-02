@@ -201,7 +201,7 @@ export function EventDetail() {
           title="Latest updates"
           actions={
             <Link
-              to={isOwningOrganizer ? `/organizer/events/${event.id}/feed/compose` : `/participant/events/${event.id}/feed`}
+              to={isOwningOrganizer ? `/organizer/events/${event.id}/communication` : `/participant/events/${event.id}/feed`}
               className="text-sm underline-offset-4 hover:underline"
             >
               {isOwningOrganizer ? "Open the feed composer →" : "View full feed →"}
