@@ -22,6 +22,7 @@ export interface TrustScoreBreakdown {
   linkedin: { endorsementsShown: number; connectionsShown: number }
   hackathonHistory: { wins: number; participations: number }
   connected: { github: boolean; linkedin: boolean }
+  connectedAt?: { github?: string; linkedin?: string } // when each source was verified (p4b-03)
 }
 
 export type ExperienceLevel = "newcomer" | "intermediate" | "experienced"
@@ -34,6 +35,13 @@ export interface ParticipantProfile {
   portfolioLinks: { github?: string; linkedin?: string; website?: string }
   trustScore: TrustScoreBreakdown
   pastHackathons: { eventId: string; teamId: string; outcome: string }[]
+  visibility?: ProfileVisibility // defaults to discoverable and open to contact
+}
+
+// What recruiters can do with a participant's profile (p4b-04).
+export interface ProfileVisibility {
+  discoverable: boolean // appears in the recruiter talent directory
+  openToContact: boolean // recruiters can message or request interviews
 }
 
 export interface OrganizerProfile {

@@ -9,17 +9,19 @@ import { useData } from "@/lib/db/store"
 import { getUser } from "@/lib/mock-data"
 import { statusLabel } from "@/lib/format"
 import { useViewer } from "@/lib/viewer"
+import { canContact } from "@/lib/visibility"
 
 // Shortlist, interview and message actions for one candidate, the same on Candidate Detail
 // and on a participant's public Profile.
 export function CandidateActions({ candidateId }: { candidateId: string }) {
   const { userId: recruiterId } = useViewer()
-  const { shortlists, interviewRequests } = useData()
+  const { shortlists, interviewRequests, participantProfiles } = useData()
   const shortlisted = (shortlists[recruiterId] ?? []).includes(candidateId)
   const active = interviewRequests.find(
     (r) => r.recruiterId === recruiterId && r.participantId === candidateId && (r.status === "requested" || r.status === "scheduled")
   )
   const name = getUser(candidateId)?.name
+  const contactable = canContact({ participantProfiles }, candidateId)
 
   function onShortlist() {
     toggleShortlist(recruiterId, candidateId)
@@ -34,7 +36,9 @@ export function CandidateActions({ candidateId }: { candidateId: string }) {
         <Star className={shortlisted ? "fill-current" : undefined} />
         {shortlisted ? "Shortlisted" : "Shortlist"}
       </Button>
-      {active ? (
+      {!contactable ? (
+        <span className="text-muted-foreground self-center text-sm">Not open to contact</span>
+      ) : active ? (
         <Button variant="outline" size="sm" asChild>
           <Link to="/recruiter/interviews">Interview {statusLabel(active.status).toLowerCase()}</Link>
         </Button>
@@ -48,7 +52,7 @@ export function CandidateActions({ candidateId }: { candidateId: string }) {
           }
         />
       )}
-      <MessageButton from={recruiterId} to={candidateId} context={{ kind: "candidate", id: candidateId }} />
+      {contactable && <MessageButton from={recruiterId} to={candidateId} context={{ kind: "candidate", id: candidateId }} />}
     </div>
   )
 }

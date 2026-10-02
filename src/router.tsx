@@ -46,9 +46,8 @@ const ParticipantEventJourney = page(() => import("@/pages/ParticipantEventJourn
 const ParticipantMyEvents = page(() => import("@/pages/ParticipantMyEvents"), "ParticipantMyEvents")
 const LegacyMyTeamRedirect = page(() => import("@/pages/ParticipantMyEvents"), "LegacyMyTeamRedirect")
 const ParticipantEventFeed = page(() => import("@/pages/ParticipantEventFeed"), "ParticipantEventFeed")
-const ParticipantHistory = page(() => import("@/pages/ParticipantHistory"), "ParticipantHistory")
+const ParticipantMe = page(() => import("@/pages/ParticipantMe"), "ParticipantMe")
 const ParticipantSubmission = page(() => import("@/pages/ParticipantSubmission"), "ParticipantSubmission")
-const ParticipantTrustScore = page(() => import("@/pages/ParticipantTrustScore"), "ParticipantTrustScore")
 const OrganizerSponsorMatching = page(() => import("@/pages/OrganizerSponsorMatching"), "OrganizerSponsorMatching")
 const OrganizerTemplateLibrary = page(() => import("@/pages/OrganizerTemplateLibrary"), "OrganizerTemplateLibrary")
 const ParticipantTeamMatching = page(() => import("@/pages/ParticipantTeamMatching"), "ParticipantTeamMatching")
@@ -142,8 +141,9 @@ export const router = createBrowserRouter([
           { path: "/participant/events/:id", element: ParticipantEventJourney },
           { path: "/participant/events/:id/feed", element: <LegacyFeedRedirect /> },
           { path: "/participant/my-team", element: LegacyMyTeamRedirect },
-          { path: "/participant/trust-score", element: ParticipantTrustScore },
-          { path: "/participant/history", element: ParticipantHistory },
+          { path: "/me", element: ParticipantMe },
+          { path: "/participant/trust-score", element: <Navigate to="/me#verification" replace /> },
+          { path: "/participant/history", element: <Navigate to="/me#track-record" replace /> },
         ],
       },
 

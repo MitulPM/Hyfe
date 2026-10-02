@@ -12,6 +12,7 @@ import { StatusBadge } from "@/components/app/StatusBadge"
 import { BroadcastFeedItem } from "@/components/broadcast/BroadcastFeedItem"
 import { RequestCard } from "@/components/inbox/RequestCard"
 import { TeamSection } from "@/components/journey/TeamSection"
+import { SafetyTips } from "@/components/participant/SafetyTips"
 import { Button } from "@/components/ui/button"
 import { copyText } from "@/lib/clipboard"
 import { cancelRegistration, createSubmission, publishProject, submitProject } from "@/lib/db/actions"
@@ -104,6 +105,7 @@ export function ParticipantEventJourney() {
 
       <section id="team" className="flex scroll-mt-24 flex-col gap-6">
         <h2 className="text-xl font-semibold tracking-tight">Team</h2>
+        {teamsCanForm(event) && <SafetyTips userId={userId} />}
         {team ? <TeamSection event={event} team={team} viewerId={userId} /> : <NoTeam data={data} ctx={ctx} userId={userId} />}
       </section>
 

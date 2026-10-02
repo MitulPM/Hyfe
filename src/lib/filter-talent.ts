@@ -1,3 +1,4 @@
+import { visibilityOf } from "@/lib/visibility"
 import Fuse from "fuse.js"
 import { getUser, type ExperienceLevel, type ParticipantProfile } from "@/lib/mock-data"
 import { bestHackathon } from "@/lib/talent-signals"
@@ -92,7 +93,8 @@ export function scoreRangeError(filters: TalentFilters): string | null {
 // Structured filters, then free-text fuzzy search over the survivors, then sort
 // (text relevance wins when there's a query).
 export function resolveTalent(participants: ParticipantProfile[], filters: TalentFilters): ParticipantProfile[] {
-  const structured = filterTalent(participants, filters)
+  // Only people who chose to be discoverable appear (p4b-04).
+  const structured = filterTalent(participants.filter((p) => visibilityOf(p).discoverable), filters)
   if (filters.q) {
     const fuse = new Fuse(
       structured.map((p) => ({ profile: p, name: getUser(p.userId)?.name ?? "", skills: p.skills })),

@@ -101,7 +101,7 @@ function ParticipantDashboard() {
           label="Trust score"
           value={<span style={{ color: scoreColor(trust) }}>{trust}</span>}
           hint="See what backs it"
-          to="/participant/trust-score"
+          to="/me#verification"
         />
       </div>
 
@@ -124,7 +124,7 @@ function ParticipantDashboard() {
         )}
       </Section>
 
-      <Section title="Your events" actions={<Link to="/participant/history" className={linkClass}>History →</Link>}>
+      <Section title="Your events" actions={<Link to="/participant/events" className={linkClass}>My events →</Link>}>
         {activeEvents.length === 0 ? (
           <p className="text-muted-foreground text-sm">You're not registered for anything coming up.</p>
         ) : (

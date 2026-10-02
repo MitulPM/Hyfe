@@ -14,6 +14,7 @@ import type {
   Submission,
   Conversation,
   RequestKind,
+  ProfileVisibility,
   Team,
   TeamLinkKind,
   User,
@@ -26,6 +27,7 @@ import { logTask } from "@/lib/task-log"
 import { addMessage, ensureConversation, ensureTeamConversation } from "@/lib/threads"
 import { MAX_LINKS, starterTasks, taskId } from "@/lib/rules/team-tasks"
 import { inviteExpired } from "@/lib/inbox"
+import { canContact, visibilityOf } from "@/lib/visibility"
 import { db, notify, update, type DbData } from "./store"
 
 export interface ActionResult {
@@ -116,6 +118,8 @@ export function sendMessage(conversationId: string, authorId: string, body: stri
   if (!conv || !conv.participantIds.includes(authorId)) return fail("You're not part of this conversation.")
   const others = conv.participantIds.filter((p) => p !== authorId)
   if (conv.kind === "direct" && others.some((o) => isBlocked(d0, authorId, o))) return fail("You can't message this person.")
+  if (conv.context?.kind === "candidate" && conv.context.id !== authorId && !canContact(d0, conv.context.id))
+    return fail("They've turned off contact from recruiters.")
   update((d) => {
     addMessage(d, conversationId, authorId, text)
     markReadIn(d, conversationId, authorId)
@@ -664,7 +668,7 @@ export function sendInterviewRequest(
       r.participantId === participantId &&
       (r.status === "requested" || r.status === "scheduled")
   )
-  if (active || !eventId || slots.length === 0 || isBlocked(db(), recruiterId, participantId)) return undefined
+  if (active || !eventId || slots.length === 0 || isBlocked(db(), recruiterId, participantId) || !canContact(db(), participantId)) return undefined
   const request: InterviewRequest = {
     id: newId("interview"),
     recruiterId,
@@ -730,7 +734,7 @@ export function withdrawInterview(id: string) {
 // recruiter (the same thread as any interview request). Blocked recipients are skipped.
 export function sendMessages(fromUserId: string, toUserIds: string[], bodyFor: (userId: string) => string): number {
   logTask("action", "sendMessages")
-  const reachable = toUserIds.filter((to) => !isBlocked(db(), fromUserId, to))
+  const reachable = toUserIds.filter((to) => !isBlocked(db(), fromUserId, to) && canContact(db(), to))
   update((d) => {
     const company = d.recruiterProfiles.find((r) => r.userId === fromUserId)?.companyName ?? nameOf(d, fromUserId)
     for (const toUserId of reachable) {
@@ -741,6 +745,14 @@ export function sendMessages(fromUserId: string, toUserIds: string[], bodyFor: (
     }
   })
   return reachable.length
+}
+
+export function setVisibility(userId: string, patch: Partial<ProfileVisibility>) {
+  logTask("action", "setVisibility")
+  update((d) => {
+    const p = d.participantProfiles.find((x) => x.userId === userId)
+    if (p) p.visibility = { ...visibilityOf(p), ...patch }
+  })
 }
 
 export function toggleShortlist(recruiterId: string, participantId: string) {
@@ -785,6 +797,9 @@ export function setTrustConnection(userId: string, source: "github" | "linkedin"
     const p = d.participantProfiles.find((x) => x.userId === userId)
     if (!p) return
     p.trustScore.connected[source] = connected
+    const at = (p.trustScore.connectedAt ??= {})
+    if (connected) at[source] = nowIso()
+    else delete at[source]
     p.trustScore.overallScore = computeTrustScore(p.trustScore)
   })
 }

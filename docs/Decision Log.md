@@ -644,3 +644,27 @@ Each event a participant is in now has one page, `/participant/events/:id`. It r
 - **Visibility:** a submitted project is visible to the team, the organizer and accepted judges. Judges now see submitted projects (before, they only saw published ones).
 - ⚑ **Going public (my call, flagged for Mitul).** Publishing results makes every submitted project public. After the deadline, a team can also publish its own: this covers events without judging.
 - **Seed honesty.** Seeded projects now follow the event's stage: none before kickoff, drafts while live, submitted during judging, published once past. Before, every complete team had a "published" project, even for events that hadn't started.
+
+---
+
+**P4b: Me (p4b-01 … p4b-06).**
+
+The participant's profile, trust score and history are now one page, **Me** (`/me`), in four parts.
+- **Identity:** what you say about yourself. It has a completeness meter whose suggestions never block anything.
+- **Verification:** what connected sources confirm, kept apart from identity. Each source says what it verifies and when it was connected (`connectedAt`).
+- **Track record:** what you've done on Hyfe.
+- **Visibility:** who can find and contact you.
+
+**Navigation and redirects:**
+- History and Trust score left the nav; their URLs redirect to `#track-record` and `#verification`.
+- A participant's `/profile/me` opens Me.
+- Participant nav: **Today · Discover · My events · Inbox · Me**, the plan's five.
+
+**Visibility controls:**
+- **Recruiters can find me** controls whether you appear in the talent directory.
+- **Open to contact** controls recruiter messages, interview requests and mass messages. The candidate's actions show "Not open to contact". Teammates and organizers can always reach you.
+- Both default to on: discovery is the point of the platform.
+
+**Preview as a recruiter** shows exactly the public profile body Profile renders, the same shared component.
+
+**Safety tips** cover meeting teammates, never sharing OTPs or payments, writing agreements down, and report/block. They're dismissible on the event journey while teams form, and always shown on Me.
