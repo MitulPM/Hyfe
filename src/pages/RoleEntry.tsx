@@ -39,7 +39,7 @@ export function RoleEntry() {
 
   function choose(role: Role) {
     setActiveRole(role)
-    navigate("/dashboard")
+    navigate("/today")
   }
 
   return (

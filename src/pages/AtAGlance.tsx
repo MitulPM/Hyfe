@@ -3,14 +3,13 @@ import { BookOpen } from "lucide-react"
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 import { Link } from "react-router"
 import { ListRow, listClass } from "@/components/app/ListRow"
-import { PageHeader } from "@/components/app/PageHeader"
 import { Section } from "@/components/app/Section"
 import { StatBlock } from "@/components/app/StatBlock"
 import { StatusBadge } from "@/components/app/StatusBadge"
 import { Progress } from "@/components/ui/progress"
 import { useData } from "@/lib/db/store"
 import { formatDate, formatDateShort, formatINR, statusLabel } from "@/lib/format"
-import { getEvent, getUser, type Event } from "@/lib/mock-data"
+import { getEvent, getUser, type Event, type Role } from "@/lib/mock-data"
 import { focusFit } from "@/lib/matching/focus-fit"
 import { rankEventsWithFallback } from "@/lib/matching/rank-events"
 import { PLAYBOOK } from "@/lib/playbook"
@@ -431,26 +430,15 @@ function InvestorDashboard() {
   )
 }
 
-const HOME_COPY = {
-  participant: "Your teams, invites and the events worth your weekend.",
-  organizer: "What needs you today across your events.",
-  recruiter: "Your pipeline and who's performing across every hackathon.",
-  investor: "What you've committed, what's pending, and what's worth backing next.",
-}
-
-// See docs/Page Specs - Common.md ("Home / dashboard shell") — one page,
-// role-aware content, proving one platform rather than four apps.
-export function Dashboard() {
-  const { role, user } = useViewer()
-  const firstName = user?.name.split(" ")[0]
-
+// The role's standing context — stats, suggestions, pipeline — shown on Today
+// below what needs action (p2-02 … p2-05).
+export function AtAGlance({ role }: { role: Role }) {
   return (
-    <div className="flex flex-col gap-8">
-      <PageHeader title={`Hi${firstName ? `, ${firstName}` : ""}`} documentTitle="Home" description={HOME_COPY[role ?? "participant"]} />
+    <>
       {role === "participant" && <ParticipantDashboard />}
       {role === "organizer" && <OrganizerDashboard />}
       {role === "recruiter" && <RecruiterDashboard />}
       {role === "investor" && <InvestorDashboard />}
-    </div>
+    </>
   )
 }

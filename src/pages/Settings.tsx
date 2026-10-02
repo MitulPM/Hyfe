@@ -203,7 +203,7 @@ export function Settings() {
               size="sm"
               onClick={() => {
                 setActiveRole(otherStudentMode)
-                navigate("/dashboard")
+                navigate("/today")
               }}
             >
               Switch to {otherStudentMode}

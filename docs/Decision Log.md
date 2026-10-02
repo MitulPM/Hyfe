@@ -568,3 +568,17 @@ The Inbox is now a two-way chat. Every connection between two people is one thre
 - **Block and report.** Blocking stops messages and new requests in both directions. A report is recorded for review; the mocked app has no moderation backend.
 - **Starting a thread.** "Message" buttons are on the roster row, on the candidate's actions, and on the sponsorship page ("Ask the organizer").
 - **Withdraw interest (P6) came in early.** Investors can withdraw unanswered interest from the sponsorship card.
+
+---
+
+**P2: Today (p2-01 … p2-06).**
+
+Home is now **Today** at `/today`, and `/dashboard` redirects there. The page has three parts:
+1. **Needs you:** items waiting on this person right now, newest first, each linking to where it's resolved. The first item gets the button.
+2. **Since your last visit:** recent activity.
+3. **The role's standing context:** the former dashboard widgets.
+
+- **Derived, never stored.** Items come from the same records as the Inbox and the event pages (`src/lib/today.ts`), so an item disappears the moment it's resolved anywhere. When nothing is pending the page says "You're all caught up". There's no manufactured urgency.
+- **Requests are split by hat.** Aarav is one student in two modes. Interview requests and team invites go to his participant Today; sponsorship interest goes to his organizer Today. His conversations are split the same way.
+- **Last visit** is remembered per browser, per role and per person. A first visit treats the last day as new.
+- **Spending milestones now record when they were reached** (`reachedAt`), so "released since your last visit" is honest. Milestones that were already reached in the seed carry no date and are never shown as new.

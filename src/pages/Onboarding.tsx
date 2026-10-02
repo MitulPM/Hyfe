@@ -88,7 +88,7 @@ export function Onboarding() {
     if (role === "investor") updateInvestorProfile(userId, { firmName: firmName.trim(), focusAreas })
     toast.success(`Welcome to Hyfe, ${name.trim().split(" ")[0]}.`)
     setActiveRole(role)
-    navigate("/dashboard")
+    navigate("/today")
   }
 
   return (

@@ -160,7 +160,7 @@ export interface Investment {
   status: "interested" | "confirmed" | "declined" | "withdrawn"
   createdAt: string
   history: RequestTransition[]
-  expenseLedger: { label: string; amountMock: number; milestoneReached: boolean }[]
+  expenseLedger: { label: string; amountMock: number; milestoneReached: boolean; reachedAt?: string }[]
   roiSnapshot: { impressions: number; engagement: number; leadsMock: number }
 }
 

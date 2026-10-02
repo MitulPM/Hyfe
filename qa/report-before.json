@@ -503,8 +503,8 @@
     {
       "role": "participant",
       "variant": "desktop-light",
-      "route": "/dashboard",
-      "finalUrl": "/dashboard",
+      "route": "/today",
+      "finalUrl": "/today",
       "errors": [
         "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
       ],
@@ -825,8 +825,8 @@
     {
       "role": "participant",
       "variant": "desktop-dark",
-      "route": "/dashboard",
-      "finalUrl": "/dashboard",
+      "route": "/today",
+      "finalUrl": "/today",
       "errors": [
         "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
       ],
@@ -1119,8 +1119,8 @@
     {
       "role": "participant",
       "variant": "mobile-light",
-      "route": "/dashboard",
-      "finalUrl": "/dashboard",
+      "route": "/today",
+      "finalUrl": "/today",
       "errors": [
         "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
       ],
@@ -1413,8 +1413,8 @@
     {
       "role": "organizer",
       "variant": "desktop-light",
-      "route": "/dashboard",
-      "finalUrl": "/dashboard",
+      "route": "/today",
+      "finalUrl": "/today",
       "errors": [
         "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
       ],
@@ -1749,8 +1749,8 @@
     {
       "role": "organizer",
       "variant": "desktop-dark",
-      "route": "/dashboard",
-      "finalUrl": "/dashboard",
+      "route": "/today",
+      "finalUrl": "/today",
       "errors": [
         "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
       ],
@@ -2044,8 +2044,8 @@
     {
       "role": "organizer",
       "variant": "mobile-light",
-      "route": "/dashboard",
-      "finalUrl": "/dashboard",
+      "route": "/today",
+      "finalUrl": "/today",
       "errors": [
         "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
       ],
@@ -2339,8 +2339,8 @@
     {
       "role": "recruiter",
       "variant": "desktop-light",
-      "route": "/dashboard",
-      "finalUrl": "/dashboard",
+      "route": "/today",
+      "finalUrl": "/today",
       "errors": [
         "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
       ],
@@ -2555,8 +2555,8 @@
     {
       "role": "recruiter",
       "variant": "desktop-dark",
-      "route": "/dashboard",
-      "finalUrl": "/dashboard",
+      "route": "/today",
+      "finalUrl": "/today",
       "errors": [
         "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
       ],
@@ -2744,8 +2744,8 @@
     {
       "role": "recruiter",
       "variant": "mobile-light",
-      "route": "/dashboard",
-      "finalUrl": "/dashboard",
+      "route": "/today",
+      "finalUrl": "/today",
       "errors": [
         "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
       ],
@@ -2933,8 +2933,8 @@
     {
       "role": "investor",
       "variant": "desktop-light",
-      "route": "/dashboard",
-      "finalUrl": "/dashboard",
+      "route": "/today",
+      "finalUrl": "/today",
       "errors": [
         "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
       ],
@@ -3108,8 +3108,8 @@
     {
       "role": "investor",
       "variant": "desktop-dark",
-      "route": "/dashboard",
-      "finalUrl": "/dashboard",
+      "route": "/today",
+      "finalUrl": "/today",
       "errors": [
         "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
       ],
@@ -3276,8 +3276,8 @@
     {
       "role": "investor",
       "variant": "mobile-light",
-      "route": "/dashboard",
-      "finalUrl": "/dashboard",
+      "route": "/today",
+      "finalUrl": "/today",
       "errors": [
         "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
       ],

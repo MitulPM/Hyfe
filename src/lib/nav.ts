@@ -6,7 +6,7 @@ import {
   Compass,
   FileText,
   History,
-  Home,
+  Sun,
   Inbox,
   type LucideIcon,
   MessagesSquare,
@@ -31,7 +31,7 @@ export interface NavItem {
 // bottom bar shows; the rest live under "More". See common/app-navigation.
 export const NAV: Record<Role, NavItem[]> = {
   participant: [
-    { label: "Home", to: "/dashboard", icon: Home },
+    { label: "Today", to: "/today", icon: Sun },
     { label: "Events", to: "/participant/feed", icon: Compass },
     { label: "My team", to: "/participant/my-team", icon: Users, badge: "invites" },
     { label: "Inbox", to: "/inbox", icon: Inbox, badge: "inbox" },
@@ -39,21 +39,21 @@ export const NAV: Record<Role, NavItem[]> = {
     { label: "Trust score", to: "/participant/trust-score", icon: ShieldCheck },
   ],
   organizer: [
-    { label: "Home", to: "/dashboard", icon: Home },
+    { label: "Today", to: "/today", icon: Sun },
     { label: "My events", to: "/organizer/events", icon: CalendarDays },
     { label: "Inbox", to: "/inbox", icon: Inbox, badge: "inbox" },
     { label: "Templates", to: "/organizer/templates", icon: FileText },
     { label: "Playbook", to: "/organizer/playbook", icon: BookOpen },
   ],
   recruiter: [
-    { label: "Home", to: "/dashboard", icon: Home },
+    { label: "Today", to: "/today", icon: Sun },
     { label: "Talent", to: "/recruiter/talent", icon: Users },
     { label: "Shortlist", to: "/recruiter/shortlist", icon: Star },
     { label: "Interviews", to: "/recruiter/interviews", icon: MessagesSquare },
     { label: "Inbox", to: "/inbox", icon: Inbox, badge: "inbox" },
   ],
   investor: [
-    { label: "Home", to: "/dashboard", icon: Home },
+    { label: "Today", to: "/today", icon: Sun },
     { label: "Discover", to: "/investor/discover", icon: Compass },
     { label: "Portfolio", to: "/investor/portfolio", icon: PieChart },
     { label: "Inbox", to: "/inbox", icon: Inbox, badge: "inbox" },

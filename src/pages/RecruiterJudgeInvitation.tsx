@@ -26,7 +26,7 @@ export function RecruiterJudgeInvitation() {
         title="Event not found"
         action={
           <Button variant="outline" size="sm" asChild>
-            <Link to="/dashboard">Back home</Link>
+            <Link to="/today">Back home</Link>
           </Button>
         }
       />

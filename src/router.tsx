@@ -58,7 +58,7 @@ const RecruiterShortlist = page(() => import("@/pages/RecruiterShortlist"), "Rec
 const RecruiterTalentDirectory = page(() => import("@/pages/RecruiterTalentDirectory"), "RecruiterTalentDirectory")
 const Search = page(() => import("@/pages/Search"), "Search")
 const Settings = page(() => import("@/pages/Settings"), "Settings")
-const Dashboard = page(() => import("@/pages/Dashboard"), "Dashboard")
+const Today = page(() => import("@/pages/Today"), "Today")
 const Landing = page(() => import("@/pages/Landing"), "Landing")
 const RoleEntry = page(() => import("@/pages/RoleEntry"), "RoleEntry")
 const EventDetail = page(() => import("@/pages/EventDetail"), "EventDetail")
@@ -93,7 +93,8 @@ export const router = createBrowserRouter([
     element: <DashboardLayout />,
     children: [
       // Common
-      { path: "/dashboard", element: Dashboard },
+      { path: "/today", element: Today },
+      { path: "/dashboard", element: <Navigate to="/today" replace /> },
       { path: "/events/:id", element: EventDetail },
       { path: "/projects/:id", element: ParticipantSubmission },
       { path: "/profile/me", element: Profile },

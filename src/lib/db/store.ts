@@ -103,7 +103,10 @@ export function refreshStatuses(now = Date.now()) {
       for (const inv of d.investments) {
         if (inv.eventId !== event.id || inv.status !== "confirmed") continue
         inv.expenseLedger.forEach((entry, i) => {
-          if (STAGE[event.status] >= (MILESTONE_STAGE[i] ?? 5)) entry.milestoneReached = true
+          if (!entry.milestoneReached && STAGE[event.status] >= (MILESTONE_STAGE[i] ?? 5)) {
+            entry.milestoneReached = true
+            entry.reachedAt = new Date(now).toISOString()
+          }
         })
       }
       const closesIn = new Date(event.dates.regDeadline).getTime() - now

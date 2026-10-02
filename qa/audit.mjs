@@ -19,10 +19,10 @@ const VARIANTS = [
 function routesFor(role, ids) {
   const r = {
     public: ["/", "/start", "/onboarding", "/about", `/invest/${ids.orgEvent}`, `/events/${ids.pastEvent}/report`, `/events/${ids.orgEvent}`],
-    participant: ["/dashboard", "/participant/feed", "/participant/my-team", `/participant/team-matching?eventId=${ids.unteamedEvent}`, `/participant/events/${ids.teamedEvent}/feed`, "/participant/history", "/participant/trust-score", "/inbox", "/notifications", "/profile/me", "/settings", "/search", `/events/${ids.unteamedEvent}`, `/projects/${ids.submission}`],
-    organizer: ["/dashboard", "/organizer/events", "/organizer/events/new", `/organizer/events/${ids.orgEvent}`, `/organizer/events/${ids.orgEvent}/edit`, `/organizer/events/${ids.orgEvent}/feed/compose`, `/organizer/events/${ids.orgEvent}/auto-group`, `/organizer/events/${ids.orgEvent}/roster`, `/organizer/events/${ids.orgEvent}/judging`, `/organizer/events/${ids.orgEvent}/sponsors`, `/organizer/events/${ids.orgEvent}/report`, "/organizer/templates", "/organizer/playbook", "/inbox"],
-    recruiter: ["/dashboard", "/recruiter/talent", `/recruiter/talent/${ids.candidate}`, "/recruiter/shortlist", "/recruiter/interviews", "/recruiter/talent/message?small=1", `/recruiter/judging/${ids.judgingEvent}`, "/inbox", `/company/recruiter-0`],
-    investor: ["/dashboard", "/investor/discover", `/investor/events/${ids.orgEvent}/sponsor`, `/investor/investments/${ids.activeInvestment}`, `/investor/investments/${ids.pastInvestment}/report`, "/investor/portfolio", "/inbox", `/company/investor-0`],
+    participant: ["/today", "/participant/feed", "/participant/my-team", `/participant/team-matching?eventId=${ids.unteamedEvent}`, `/participant/events/${ids.teamedEvent}/feed`, "/participant/history", "/participant/trust-score", "/inbox", "/notifications", "/profile/me", "/settings", "/search", `/events/${ids.unteamedEvent}`, `/projects/${ids.submission}`],
+    organizer: ["/today", "/organizer/events", "/organizer/events/new", `/organizer/events/${ids.orgEvent}`, `/organizer/events/${ids.orgEvent}/edit`, `/organizer/events/${ids.orgEvent}/feed/compose`, `/organizer/events/${ids.orgEvent}/auto-group`, `/organizer/events/${ids.orgEvent}/roster`, `/organizer/events/${ids.orgEvent}/judging`, `/organizer/events/${ids.orgEvent}/sponsors`, `/organizer/events/${ids.orgEvent}/report`, "/organizer/templates", "/organizer/playbook", "/inbox"],
+    recruiter: ["/today", "/recruiter/talent", `/recruiter/talent/${ids.candidate}`, "/recruiter/shortlist", "/recruiter/interviews", "/recruiter/talent/message?small=1", `/recruiter/judging/${ids.judgingEvent}`, "/inbox", `/company/recruiter-0`],
+    investor: ["/today", "/investor/discover", `/investor/events/${ids.orgEvent}/sponsor`, `/investor/investments/${ids.activeInvestment}`, `/investor/investments/${ids.pastInvestment}/report`, "/investor/portfolio", "/inbox", `/company/investor-0`],
   }
   return r[role]
 }

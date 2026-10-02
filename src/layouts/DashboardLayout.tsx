@@ -95,7 +95,7 @@ export function DashboardLayout() {
 
   function switchMode() {
     setActiveRole(otherStudentMode)
-    navigate("/dashboard")
+    navigate("/today")
   }
 
   function signOut() {
@@ -104,7 +104,7 @@ export function DashboardLayout() {
   }
 
   const isActive = (item: NavItem) =>
-    item.to === "/dashboard" ? location.pathname === "/dashboard" : location.pathname.startsWith(item.to)
+    item.to === "/today" ? location.pathname === "/today" : location.pathname.startsWith(item.to)
 
   const userMenu = (
     <DropdownMenuContent align="end" className="w-56">
@@ -133,7 +133,7 @@ export function DashboardLayout() {
   return (
     <div className="bg-background text-foreground min-h-svh md:grid md:grid-cols-[15rem_minmax(0,1fr)] print:block">
       <aside className="border-border sticky top-0 hidden h-svh flex-col gap-6 border-r p-3 md:flex print:hidden">
-        <Link to="/dashboard" className="px-2 py-1.5 text-lg font-semibold tracking-tight">
+        <Link to="/today" className="px-2 py-1.5 text-lg font-semibold tracking-tight">
           Hyfe
         </Link>
         <nav aria-label="Primary" className="flex flex-col gap-0.5">
@@ -171,7 +171,7 @@ export function DashboardLayout() {
 
       <div className="flex min-w-0 flex-col">
         <header className="border-border bg-background/95 sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b px-4 backdrop-blur print:hidden">
-          <Link to="/dashboard" className="py-2 text-lg font-semibold tracking-tight md:hidden">
+          <Link to="/today" className="py-2 text-lg font-semibold tracking-tight md:hidden">
             Hyfe
           </Link>
           <Button
