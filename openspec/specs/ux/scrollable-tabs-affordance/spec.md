@@ -2,7 +2,7 @@
 
 ## Purpose
 
-See the archived change for context.
+Mobile event tabs hide Sponsors/Report off-screen. This capability records the UI/UX upgrade rule that fixes it (see docs/UI-UX Audit.md).
 
 ## Requirements
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-See the archived change for context.
+Many controls are 24–28px tall on touch screens. This capability records the UI/UX upgrade rule that fixes it (see docs/UI-UX Audit.md).
 
 ## Requirements
 

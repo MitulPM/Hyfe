@@ -2,7 +2,7 @@
 
 ## Purpose
 
-See the archived change for context.
+Trust history counts exceed the visible on-platform list without explanation. This capability records the UI/UX upgrade rule that fixes it (see docs/UI-UX Audit.md).
 
 ## Requirements
 

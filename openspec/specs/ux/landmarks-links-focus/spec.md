@@ -2,7 +2,7 @@
 
 ## Purpose
 
-See the archived change for context.
+Bare pages lack a main landmark; inline links aren't distinguishable; focus is faint. This capability records the UI/UX upgrade rule that fixes it (see docs/UI-UX Audit.md).
 
 ## Requirements
 

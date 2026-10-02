@@ -2,7 +2,7 @@
 
 ## Purpose
 
-See the archived change for context.
+axe flags prohibited aria-label, unnamed progress bars, an invalid aria value and an unnamed QR svg. This capability records the UI/UX upgrade rule that fixes it (see docs/UI-UX Audit.md).
 
 ## Requirements
 

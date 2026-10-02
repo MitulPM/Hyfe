@@ -2,7 +2,7 @@
 
 ## Purpose
 
-See the archived change for context.
+Talent renders 34 tall rows and the filters scroll away. This capability records the UI/UX upgrade rule that fixes it (see docs/UI-UX Audit.md).
 
 ## Requirements
 

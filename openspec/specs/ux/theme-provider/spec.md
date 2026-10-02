@@ -2,7 +2,7 @@
 
 ## Purpose
 
-See the archived change for context.
+next-themes renders an inline script that React 19 warns about on every page. This capability records the UI/UX upgrade rule that fixes it (see docs/UI-UX Audit.md).
 
 ## Requirements
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-See the archived change for context.
+Team member roles still show seed-time skills for the pinned student. This capability records the UI/UX upgrade rule that fixes it (see docs/UI-UX Audit.md).
 
 ## Requirements
 

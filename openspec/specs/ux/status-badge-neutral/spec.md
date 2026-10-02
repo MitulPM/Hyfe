@@ -2,7 +2,7 @@
 
 ## Purpose
 
-See the archived change for context.
+Lime fills on every status badge dilute the accent. This capability records the UI/UX upgrade rule that fixes it (see docs/UI-UX Audit.md).
 
 ## Requirements
 

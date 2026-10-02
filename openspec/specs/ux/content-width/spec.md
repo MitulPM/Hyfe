@@ -2,7 +2,7 @@
 
 ## Purpose
 
-See the archived change for context.
+Desktop pages leave a dead right column. This capability records the UI/UX upgrade rule that fixes it (see docs/UI-UX Audit.md).
 
 ## Requirements
 

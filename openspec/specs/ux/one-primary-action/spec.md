@@ -2,7 +2,7 @@
 
 ## Purpose
 
-See the archived change for context.
+Several equal lime buttons compete on one screen. This capability records the UI/UX upgrade rule that fixes it (see docs/UI-UX Audit.md).
 
 ## Requirements
 

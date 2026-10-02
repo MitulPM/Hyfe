@@ -2,7 +2,7 @@
 
 ## Purpose
 
-See the archived change for context.
+Page titles at 24px blur into section text. This capability records the UI/UX upgrade rule that fixes it (see docs/UI-UX Audit.md).
 
 ## Requirements
 

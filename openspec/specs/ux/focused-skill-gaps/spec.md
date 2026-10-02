@@ -2,7 +2,7 @@
 
 ## Purpose
 
-See the archived change for context.
+Without a team, every unowned skill is listed as a gap. This capability records the UI/UX upgrade rule that fixes it (see docs/UI-UX Audit.md).
 
 ## Requirements
 

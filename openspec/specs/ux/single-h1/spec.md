@@ -2,7 +2,7 @@
 
 ## Purpose
 
-See the archived change for context.
+The organizer report renders two H1s. This capability records the UI/UX upgrade rule that fixes it (see docs/UI-UX Audit.md).
 
 ## Requirements
 
