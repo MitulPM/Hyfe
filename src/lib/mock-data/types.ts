@@ -38,6 +38,13 @@ export interface ParticipantProfile {
   visibility?: ProfileVisibility // defaults to discoverable and open to contact
 }
 
+// A candidate's place in one recruiter's pipeline beyond what's derived (p5-01, p5-06).
+export interface PipelineEntry {
+  addedAt: string
+  outcome?: string // e.g. "Moved forward", "Not now"
+  closedAt?: string
+}
+
 // What recruiters can do with a participant's profile (p4b-04).
 export interface ProfileVisibility {
   discoverable: boolean // appears in the recruiter talent directory

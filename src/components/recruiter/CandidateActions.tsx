@@ -40,7 +40,7 @@ export function CandidateActions({ candidateId }: { candidateId: string }) {
         <span className="text-muted-foreground self-center text-sm">Not open to contact</span>
       ) : active ? (
         <Button variant="outline" size="sm" asChild>
-          <Link to="/recruiter/interviews">Interview {statusLabel(active.status).toLowerCase()}</Link>
+          <Link to="/recruiter/pipeline">Interview {statusLabel(active.status).toLowerCase()}</Link>
         </Button>
       ) : (
         <InterviewRequestDialog

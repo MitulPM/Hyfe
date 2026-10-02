@@ -54,10 +54,9 @@ const ParticipantTeamMatching = page(() => import("@/pages/ParticipantTeamMatchi
 const Profile = page(() => import("@/pages/Profile"), "Profile")
 const PublicEventReport = page(() => import("@/pages/PublicEventReport"), "PublicEventReport")
 const RecruiterCandidateDetail = page(() => import("@/pages/RecruiterCandidateDetail"), "RecruiterCandidateDetail")
-const RecruiterInterviewRequests = page(() => import("@/pages/RecruiterInterviewRequests"), "RecruiterInterviewRequests")
+const RecruiterPipeline = page(() => import("@/pages/RecruiterPipeline"), "RecruiterPipeline")
 const RecruiterJudgeInvitation = page(() => import("@/pages/RecruiterJudgeInvitation"), "RecruiterJudgeInvitation")
 const RecruiterMassMessageComposer = page(() => import("@/pages/RecruiterMassMessageComposer"), "RecruiterMassMessageComposer")
-const RecruiterShortlist = page(() => import("@/pages/RecruiterShortlist"), "RecruiterShortlist")
 const RecruiterTalentDirectory = page(() => import("@/pages/RecruiterTalentDirectory"), "RecruiterTalentDirectory")
 const Search = page(() => import("@/pages/Search"), "Search")
 const Settings = page(() => import("@/pages/Settings"), "Settings")
@@ -179,8 +178,9 @@ export const router = createBrowserRouter([
           { path: "/recruiter/talent", element: RecruiterTalentDirectory },
           { path: "/recruiter/talent/message", element: RecruiterMassMessageComposer },
           { path: "/recruiter/talent/:id", element: RecruiterCandidateDetail },
-          { path: "/recruiter/interviews", element: RecruiterInterviewRequests },
-          { path: "/recruiter/shortlist", element: RecruiterShortlist },
+          { path: "/recruiter/pipeline", element: RecruiterPipeline },
+          { path: "/recruiter/interviews", element: <Navigate to="/recruiter/pipeline" replace /> },
+          { path: "/recruiter/shortlist", element: <Navigate to="/recruiter/pipeline?view=list" replace /> },
           { path: "/recruiter/judging/:eventId", element: RecruiterJudgeInvitation },
         ],
       },

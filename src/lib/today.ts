@@ -184,7 +184,7 @@ function recruiterItems(d: DbData, userId: string, since: string, now: number): 
   const today = new Date(now).toDateString()
   for (const r of d.interviewRequests.filter((x) => x.recruiterId === userId)) {
     const thread = d.messages.find((m) => m.request?.kind === "interview" && m.request.id === r.id)?.conversationId
-    const to = thread ? `/inbox/${thread}` : "/recruiter/interviews"
+    const to = thread ? `/inbox/${thread}` : "/recruiter/pipeline"
     const last = r.history.at(-1)
     if (last && last.by === r.participantId && last.at > since)
       items.push({

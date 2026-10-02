@@ -755,13 +755,42 @@ export function setVisibility(userId: string, patch: Partial<ProfileVisibility>)
   })
 }
 
+// Closing a candidate records how it ended (p5-06); reopening returns them to the
+// stage their records imply.
+export function closeCandidate(recruiterId: string, candidateId: string, outcome: string) {
+  logTask("action", "closeCandidate")
+  update((d) => {
+    const entries = (d.pipeline[recruiterId] ??= {})
+    const entry = (entries[candidateId] ??= { addedAt: nowIso() })
+    entry.outcome = outcome
+    entry.closedAt = nowIso()
+  })
+}
+
+export function reopenCandidate(recruiterId: string, candidateId: string) {
+  logTask("action", "reopenCandidate")
+  update((d) => {
+    const entry = d.pipeline[recruiterId]?.[candidateId]
+    if (!entry) return
+    delete entry.outcome
+    delete entry.closedAt
+  })
+}
+
 export function toggleShortlist(recruiterId: string, participantId: string) {
   logTask("action", "toggleShortlist")
   update((d) => {
     const list = (d.shortlists[recruiterId] ??= [])
     const i = list.indexOf(participantId)
-    if (i >= 0) list.splice(i, 1)
-    else list.push(participantId)
+    const entries = (d.pipeline[recruiterId] ??= {})
+    if (i >= 0) {
+      list.splice(i, 1)
+      // Un-shortlisting someone you never contacted takes them off the pipeline.
+      if (!entries[participantId]?.closedAt) delete entries[participantId]
+    } else {
+      list.push(participantId)
+      entries[participantId] ??= { addedAt: nowIso() }
+    }
   })
 }
 

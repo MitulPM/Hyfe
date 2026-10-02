@@ -52,7 +52,7 @@ export function RecruiterMassMessageComposer() {
   const sample = recipients[Math.min(sampleIndex, Math.max(0, recipients.length - 1))]
   const sampleName = sample ? getUser(sample.userId)?.name ?? "" : ""
   const typos = unknownTokens(body).filter((t) => t !== "name")
-  const backTo = picked.length ? "/recruiter/shortlist" : `/recruiter/talent${searchParams.toString() ? `?${searchParams}` : ""}`
+  const backTo = picked.length ? "/recruiter/pipeline?view=list" : `/recruiter/talent${searchParams.toString() ? `?${searchParams}` : ""}`
 
   // Sent history: one entry per send (same body, sent together).
   const sent = messages.filter((m) => m.authorId === recruiterId && m.bulk)
@@ -79,7 +79,7 @@ export function RecruiterMassMessageComposer() {
     <div className="flex max-w-3xl flex-col gap-8">
       <PageHeader
         title="Message candidates"
-        back={{ to: backTo, label: picked.length ? "Shortlist" : "Talent" }}
+        back={{ to: backTo, label: picked.length ? "Pipeline" : "Talent" }}
         description={
           `${recipients.length} ${recipients.length === 1 ? "recipient" : "recipients"} · ` +
           (picked.length ? "selected from your shortlist" : isEveryone ? "everyone on Hyfe (no filters applied)" : describeFilters(searchParams).join(" · "))
@@ -170,8 +170,8 @@ export function RecruiterMassMessageComposer() {
       {!picked.length && (
         <p className="text-muted-foreground text-sm">
           Want specific people instead?{" "}
-          <Link to="/recruiter/shortlist" className="text-foreground underline underline-offset-4">
-            Pick them from your shortlist
+          <Link to="/recruiter/pipeline?view=list" className="text-foreground underline underline-offset-4">
+            Pick them from your pipeline
           </Link>
           .
         </p>

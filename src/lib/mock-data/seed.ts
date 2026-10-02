@@ -18,6 +18,7 @@ import type {
   OrganizerProfile,
   ParticipantProfile,
   Conversation,
+  PipelineEntry,
   TeamInvite,
   RecruiterProfile,
   Submission,
@@ -55,6 +56,7 @@ export interface DbData {
     rubricEnabled: Record<string, boolean> // the optional rubric, switched on per event
   }
   shortlists: Record<string, string[]> // recruiterId -> participant userIds
+  pipeline: Record<string, Record<string, PipelineEntry>> // recruiterId -> candidateId -> when added, outcome (p5)
   playbookDone: Record<string, string[]> // eventId -> completed playbook step ids
   preferences: Record<string, { deadlineReminders: boolean; emailDigest: boolean }>
 }
@@ -96,6 +98,7 @@ for (const event of g.events) {
 // (never after kickoff), and members join an hour apart — so the organizer's team
 // progress view plots real, ordered records.
 const HOUR = 3_600_000
+const DAY = 24 * HOUR
 for (const team of g.teams) {
   const event = g.events.find((e) => e.id === team.eventId)!
   const regTimes = team.members.map((m) => new Date(event.registeredAt[m.userId] ?? event.dates.regOpen).getTime())
@@ -282,6 +285,9 @@ const snapshot: DbData = {
   reports: [],
   judging,
   shortlists: Object.fromEntries(g.recruiterProfiles.map((r) => [r.userId, r.shortlist])),
+  pipeline: Object.fromEntries(
+    g.recruiterProfiles.map((r) => [r.userId, Object.fromEntries(r.shortlist.map((c, i) => [c, { addedAt: new Date(Date.now() - (i + 2) * 2 * DAY).toISOString() }]))])
+  ),
   playbookDone: {},
   preferences: {},
 }

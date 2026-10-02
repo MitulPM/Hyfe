@@ -7,10 +7,9 @@ import {
   Sun,
   Inbox,
   type LucideIcon,
-  MessagesSquare,
   PieChart,
   UserRound,
-  Star,
+  KanbanSquare,
   Users,
 } from "lucide-react"
 import type { DbData } from "@/lib/db/store"
@@ -44,8 +43,7 @@ export const NAV: Record<Role, NavItem[]> = {
   recruiter: [
     { label: "Today", to: "/today", icon: Sun },
     { label: "Talent", to: "/recruiter/talent", icon: Users },
-    { label: "Shortlist", to: "/recruiter/shortlist", icon: Star },
-    { label: "Interviews", to: "/recruiter/interviews", icon: MessagesSquare },
+    { label: "Pipeline", to: "/recruiter/pipeline", icon: KanbanSquare },
     { label: "Inbox", to: "/inbox", icon: Inbox, badge: "inbox" },
   ],
   investor: [

@@ -276,13 +276,13 @@ function RecruiterDashboard() {
   return (
     <div className="flex flex-col gap-10">
       <div className="grid gap-3 sm:grid-cols-3">
-        <StatBlock label="Shortlisted" value={(shortlists[recruiterId] ?? []).length} to="/recruiter/shortlist" />
-        <StatBlock label="Waiting on candidates" value={awaiting} hint="Interview requests sent" to="/recruiter/interviews" />
+        <StatBlock label="Shortlisted" value={(shortlists[recruiterId] ?? []).length} to="/recruiter/pipeline?view=list" />
+        <StatBlock label="Waiting on candidates" value={awaiting} hint="Interview requests sent" to="/recruiter/pipeline" />
         <StatBlock
           label="Upcoming interviews"
           value={scheduled.length}
           hint={scheduled[0]?.scheduledAt ? `Next: ${formatDate(scheduled[0].scheduledAt)}` : undefined}
-          to="/recruiter/interviews"
+          to="/recruiter/pipeline"
           emphasis={scheduled.length > 0}
         />
       </div>

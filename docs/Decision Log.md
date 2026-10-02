@@ -668,3 +668,17 @@ The participant's profile, trust score and history are now one page, **Me** (`/m
 **Preview as a recruiter** shows exactly the public profile body Profile renders, the same shared component.
 
 **Safety tips** cover meeting teammates, never sharing OTPs or payments, writing agreements down, and report/block. They're dismissible on the event journey while teams form, and always shown on Me.
+
+---
+
+**P5: Recruiter pipeline (p5-01 … p5-09).**
+
+Shortlist and Interviews are now one **Pipeline** (`/recruiter/pipeline`). Recruiter nav: Today · Talent · Pipeline · Inbox. The old URLs redirect: Shortlist opens the list view.
+
+- **Stages are derived, not dragged.** Shortlisted → Contacted → Interview requested → Scheduled → Closed. Each comes from records that already exist: the shortlist, a plain message in the candidate thread, the interview request and its history. A board can never disagree with the Inbox.
+  - Only **Closed** is recorded, together with an outcome: Moved forward, Hired, Not now or Not a fit. It can be reopened.
+  - The only new data is `pipeline[recruiter][candidate] = { addedAt, outcome?, closedAt? }`. It gives the shortlist a date, so stage history has one.
+- **Board or list.** The list sorts by name, stage, trust or last activity, and keeps the old shortlist's selection, side-by-side compare and "Message selected".
+- **Upcoming interviews** are listed by date at the top.
+- **Candidate drawer** (`?candidate=`) in both Talent and Pipeline. It shows the record, the stage history with dates, outcome/close, and every action, so the list stays where you were. The drawer parameter is kept out of Talent's filter state, so opening one doesn't reset paging.
+- **Consent.** Talent shows only discoverable people and marks "Not open to contact". Contact actions disappear for those people, and the data layer refuses them too: interview requests, mass messages, and recruiter messages in a candidate thread.

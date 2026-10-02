@@ -1,3 +1,5 @@
+import { CandidateDrawer, useCandidateDrawer } from "@/components/recruiter/CandidateDrawer"
+import { visibilityOf } from "@/lib/visibility"
 import { useState } from "react"
 import { Mail, SlidersHorizontal, Star, Users } from "lucide-react"
 import { Link, useSearchParams } from "react-router"
@@ -28,6 +30,7 @@ const ANY = "any"
 // sponsored. Filter state lives in the URL, so the mass-message composer re-derives
 // the identical set and a search can be bookmarked or shared.
 export function RecruiterTalentDirectory() {
+  const drawer = useCandidateDrawer()
   const [searchParams, setSearchParams] = useSearchParams()
   const { userId: recruiterId } = useViewer()
   const { participantProfiles, users, events, shortlists } = useData()
@@ -39,7 +42,12 @@ export function RecruiterTalentDirectory() {
   const rangeError = scoreRangeError(filters)
   const results = rangeError ? [] : resolveTalent(participantProfiles, filters)
   const filtered = hasActiveTalentFilters(filters)
-  const queryString = searchParams.toString()
+  // The open drawer isn't part of the search: it mustn't reset paging or reach the composer.
+  const queryString = (() => {
+    const q = new URLSearchParams(searchParams)
+    q.delete("candidate")
+    return q.toString()
+  })()
   const shown = shownFor.key === queryString ? shownFor.count : PAGE
   const shortlist = shortlists[recruiterId] ?? []
 
@@ -268,7 +276,7 @@ export function RecruiterTalentDirectory() {
                       <AvatarImage src={user?.avatar} alt="" />
                       <AvatarFallback>{user?.name?.slice(0, 2)}</AvatarFallback>
                     </Avatar>
-                    <Link to={`/recruiter/talent/${candidate.userId}`} className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <button onClick={() => drawer.open(candidate.userId)} className="flex min-w-0 flex-1 flex-col gap-0.5 text-left">
                       <span className="flex flex-wrap items-center gap-2">
                         <span className="font-medium hover:underline">{user?.name}</span>
                         <span className="text-xs font-medium" style={{ color: scoreColor(candidate.trustScore.overallScore) }}>
@@ -284,7 +292,8 @@ export function RecruiterTalentDirectory() {
                           {best.outcome} · {getEvent(best.eventId)?.title ?? "Unknown event"}
                         </span>
                       )}
-                    </Link>
+                      {!visibilityOf(candidate).openToContact && <span className="text-muted-foreground text-xs">Not open to contact</span>}
+                    </button>
                     <Button
                       variant="ghost"
                       size="icon-sm"
@@ -306,6 +315,8 @@ export function RecruiterTalentDirectory() {
           )}
         </div>
       </div>
+
+      <CandidateDrawer candidateId={drawer.candidateId} onClose={drawer.close} />
 
       <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
         <SheetContent side="bottom" className="max-h-[85svh] overflow-y-auto">
