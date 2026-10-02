@@ -8,12 +8,8 @@ import { isTeamFull, teamForUserAtEvent } from "@/lib/rules/team"
 // A participant's path through one event (p4-01 … p4-15): milestones, the one next
 // action, and the rules the journey page's sections follow. Derived from the store.
 
-export type MilestoneState = "done" | "current" | "upcoming" | "optional" | "n/a"
-export interface Milestone {
-  key: "registered" | "team" | "building" | "submitted" | "results"
-  label: string
-  state: MilestoneState
-}
+import type { Milestone } from "@/components/app/Milestones"
+export type { Milestone }
 
 export const teamsCanForm = (event: Event) => event.status === "registration-open" || event.status === "registration-closed"
 export const registrationCancellable = (event: Event) => event.status === "registration-open"

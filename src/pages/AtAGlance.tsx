@@ -367,10 +367,10 @@ function InvestorDashboard() {
           label="Committed"
           value={formatINR(sum(committed))}
           hint={`${committed.length} confirmed sponsorship${committed.length === 1 ? "" : "s"}`}
-          to="/investor/portfolio"
+          to="/investor/sponsorships"
         />
-        <StatBlock label="Pending" value={formatINR(sum(pending))} hint="Waiting on organizers" to="/investor/portfolio" />
-        <StatBlock label="Reports ready" value={reportsReady.length} to="/investor/portfolio" emphasis={reportsReady.length > 0} />
+        <StatBlock label="Pending" value={formatINR(sum(pending))} hint="Waiting on organizers" to="/investor/sponsorships" />
+        <StatBlock label="Reports ready" value={reportsReady.length} to="/investor/sponsorships" emphasis={reportsReady.length > 0} />
       </div>
 
       <Section
@@ -388,7 +388,7 @@ function InvestorDashboard() {
           <ul className={listClass}>
             {matches.map((event) => (
               <li key={event.id}>
-                <ListRow to={`/investor/events/${event.id}/sponsor`}>
+                <ListRow to={`/investor/sponsorships/${event.id}`}>
                   <span className="font-medium">{event.title}</span>
                   <span className="text-muted-foreground">
                     {event.city} · from {formatINR(Math.min(...event.sponsorshipTiers.map((t) => t.price)))}
@@ -408,9 +408,9 @@ function InvestorDashboard() {
               const to =
                 i.status === "confirmed"
                   ? event?.status === "past"
-                    ? `/investor/investments/${i.id}/report`
-                    : `/investor/investments/${i.id}`
-                  : `/investor/events/${i.eventId}/sponsor`
+                    ? `/investor/sponsorships/${i.eventId}#report`
+                    : `/investor/sponsorships/${i.eventId}#spend`
+                  : `/investor/sponsorships/${i.eventId}`
               return (
                 <li key={i.id}>
                   <ListRow to={to}>

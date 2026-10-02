@@ -50,26 +50,47 @@ export function PostEventReport({ eventId, sponsorView, investmentId }: PostEven
         </Section>
       )}
 
-      <Section title={sponsorView ? "Reach" : "Turnout"}>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <Section title="Reach" description="Who the event put your name in front of.">
+        <div className="grid gap-3 sm:grid-cols-3">
           <StatBlock label="Builders registered" value={report.registered} hint={sponsorView ? undefined : `${fill}% of ${report.capacity} capacity`} />
           <StatBlock label="From tier-3+ cities" value={`${smallShare}%`} hint={`${report.fromSmallCities} builders`} emphasis={smallShare >= 30} />
-          <StatBlock label="Teams" value={report.teams} hint={`${report.autoGrouped} grouped by the organizer`} />
-          <StatBlock label="Projects shipped" value={report.projects.length} />
+          <StatBlock
+            label="Logo impressions"
+            value={report.estimatedImpressions > 0 ? report.estimatedImpressions.toLocaleString("en-IN") : "—"}
+            hint={report.estimatedImpressions > 0 ? "Estimate, organizer-reported" : "Not reported"}
+          />
         </div>
         {report.topSkills.length > 0 && (
           <p className="text-muted-foreground text-sm">Skills in the room: {report.topSkills.map(([s, n]) => `${s} (${n})`).join(" · ")}</p>
         )}
-        {report.estimatedImpressions > 0 && (
-          <p className="text-muted-foreground text-xs">
-            Estimated sponsor-logo impressions: {report.estimatedImpressions.toLocaleString("en-IN")} (organizer-reported, not measured by Hyfe).
+      </Section>
+
+      <Section title="Engagement" description="How much building actually happened.">
+        <div className="grid gap-3 sm:grid-cols-3">
+          <StatBlock label="Teams" value={report.teams} hint={`${report.autoGrouped} grouped by the organizer`} />
+          <StatBlock label="Projects shipped" value={report.projects.length} hint="Published on Hyfe" />
+          <StatBlock label="Updates posted" value={report.updatesPosted} hint="To the event feed" />
+        </div>
+      </Section>
+
+      <Section title="Talent discovery" description="Builders who placed as a finalist or better — the people a sponsor came to meet.">
+        {leads === 0 ? (
+          <p className="text-muted-foreground text-sm">No placements recorded.</p>
+        ) : (
+          <p className="text-sm">
+            <span className="text-2xl font-semibold tracking-tight">{leads}</span>{" "}
+            <span className="text-muted-foreground">
+              {sponsorView
+                ? "builders — browse them in the talent directory."
+                : `builders: ${report.talentLeads.slice(0, 6).map((p) => getUser(p.userId)?.name).join(", ")}${leads > 6 ? "…" : ""}`}
+            </span>
           </p>
         )}
       </Section>
 
-      <Section title={sponsorView ? "Standout teams" : "Results"}>
+      <Section title="Outcomes" description="What the teams built, and how judges ranked them.">
         {report.podium.length === 0 ? (
-          <p className="text-muted-foreground text-sm">Results weren't published for this event.</p>
+          <p className="text-muted-foreground text-sm">{event.judgingEnabled ? "Results weren't published for this event." : "This event didn't run judging."}</p>
         ) : (
           <ol className="border-border divide-border divide-y rounded-lg border" data-testid="report-top-three">
             {report.podium.map((entry) => {
@@ -95,21 +116,6 @@ export function PostEventReport({ eventId, sponsorView, investmentId }: PostEven
         )}
       </Section>
 
-      <Section title="Talent leads" description="Builders who placed as a finalist or better — the people a sponsor came to meet.">
-        {leads === 0 ? (
-          <p className="text-muted-foreground text-sm">No placements recorded.</p>
-        ) : (
-          <p className="text-sm">
-            <span className="text-2xl font-semibold tracking-tight">{leads}</span>{" "}
-            <span className="text-muted-foreground">
-              {sponsorView
-                ? "builders — browse them in the talent directory."
-                : `builders: ${report.talentLeads.slice(0, 6).map((p) => getUser(p.userId)?.name).join(", ")}${leads > 6 ? "…" : ""}`}
-            </span>
-          </p>
-        )}
-      </Section>
-
       {!sponsorView && (
         <Section title="Sponsors">
           {report.confirmed.length === 0 ? (
@@ -126,6 +132,22 @@ export function PostEventReport({ eventId, sponsorView, investmentId }: PostEven
           <p className="text-muted-foreground text-sm">{report.updatesPosted} updates posted to the event feed.</p>
         </Section>
       )}
+      <Section title="How these are measured">
+        <dl className="text-muted-foreground grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[10rem_1fr]">
+          <dt className="text-foreground font-medium">Builders registered</dt>
+          <dd>People who registered on Hyfe. Hyfe doesn't record check-ins, so this isn't attendance.</dd>
+          <dt className="text-foreground font-medium">Tier-3+ cities</dt>
+          <dd>From each builder's home city, using India's city-tier classification.</dd>
+          <dt className="text-foreground font-medium">Logo impressions</dt>
+          <dd>An estimate the organizer reports. Hyfe can't measure it, so it's never added to other numbers.</dd>
+          <dt className="text-foreground font-medium">Projects shipped</dt>
+          <dd>Team projects published on Hyfe; drafts and unpublished submissions aren't counted.</dd>
+          <dt className="text-foreground font-medium">Talent leads</dt>
+          <dd>Builders whose team placed as finalist, runner-up or winner here. Hiring outcomes aren't tracked.</dd>
+          <dt className="text-foreground font-medium">Outcomes</dt>
+          <dd>The published leaderboard: each team's average score across judges.</dd>
+        </dl>
+      </Section>
     </div>
   )
 }

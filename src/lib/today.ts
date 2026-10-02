@@ -220,7 +220,7 @@ function investorItems(d: DbData, userId: string, since: string, now: number): T
       items.push({
         id: `answer-${i.id}`,
         title: `${e.title} ${i.status === "confirmed" ? "confirmed" : "declined"} your ${i.tier} sponsorship`,
-        to: thread ? `/inbox/${thread}` : `/investor/events/${e.id}/sponsor`,
+        to: thread ? `/inbox/${thread}` : `/investor/sponsorships/${e.id}`,
         action: "Open",
         at: last.at,
       })
@@ -230,13 +230,13 @@ function investorItems(d: DbData, userId: string, since: string, now: number): T
         id: `milestone-${i.id}-${entry.label}`,
         title: `${entry.label} released for ${e.title}`,
         detail: "A spending milestone was reached",
-        to: `/investor/investments/${i.id}`,
+        to: `/investor/sponsorships/${i.eventId}#spend`,
         action: "Track spending",
         at: entry.reachedAt!,
       })
     const endedAgo = now - new Date(e.dates.end).getTime()
     if (e.status === "past" && endedAgo < 30 * DAY)
-      items.push({ id: `report-${i.id}`, title: `The report for ${e.title} is ready`, detail: "Reach, teams and talent from your sponsorship", to: `/investor/investments/${i.id}/report`, action: "Read report", at: e.dates.end })
+      items.push({ id: `report-${i.id}`, title: `The report for ${e.title} is ready`, detail: "Reach, teams and talent from your sponsorship", to: `/investor/sponsorships/${i.eventId}#report`, action: "Read report", at: e.dates.end })
   }
   return items
 }

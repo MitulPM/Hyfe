@@ -533,6 +533,21 @@ export function withdrawInterest(investmentId: string) {
   })
 }
 
+// Closing out a sponsorship once the event is over (p6-10): it moves to Completed.
+export function completeSponsorship(investmentId: string): ActionResult {
+  logTask("action", "completeSponsorship")
+  const inv = db().investments.find((i) => i.id === investmentId)
+  const event = inv && findEvent(db(), inv.eventId)
+  if (!inv || inv.status !== "confirmed" || !event) return fail("Only a confirmed sponsorship can be completed.")
+  if (event.status !== "past") return fail("You can complete it once the event is over.")
+  update((d) => {
+    const i = d.investments.find((x) => x.id === investmentId)!
+    i.completedAt = nowIso()
+    i.history.push({ state: "completed", at: i.completedAt, by: i.investorId })
+  })
+  return ok
+}
+
 // QR signup: a new firm becomes a real investor account.
 export function createInvestorAccount(firmName: string, focusArea: string): string {
   logTask("action", "createInvestorAccount")

@@ -196,6 +196,7 @@ export interface Investment {
   status: "interested" | "confirmed" | "declined" | "withdrawn"
   createdAt: string
   history: RequestTransition[]
+  completedAt?: string // the investor closed out a past sponsorship (p6-10)
   expenseLedger: { label: string; amountMock: number; milestoneReached: boolean; reachedAt?: string }[]
   roiSnapshot: { impressions: number; engagement: number; leadsMock: number }
 }

@@ -37,11 +37,9 @@ const OrganizerPlaybook = page(() => import("@/pages/OrganizerPlaybook"), "Organ
 const OrganizerWrapUp = page(() => import("@/pages/OrganizerWrapUp"), "OrganizerWrapUp")
 const OrganizerRoster = page(() => import("@/pages/OrganizerRoster"), "OrganizerRoster")
 const InvestorEventDiscovery = page(() => import("@/pages/InvestorEventDiscovery"), "InvestorEventDiscovery")
-const InvestorInvestmentTrackingDashboard = page(() => import("@/pages/InvestorInvestmentTrackingDashboard"), "InvestorInvestmentTrackingDashboard")
-const InvestorPortfolioView = page(() => import("@/pages/InvestorPortfolioView"), "InvestorPortfolioView")
-const InvestorRoiReport = page(() => import("@/pages/InvestorRoiReport"), "InvestorRoiReport")
+const InvestorSponsorshipRoom = page(() => import("@/pages/InvestorSponsorshipRoom"), "InvestorSponsorshipRoom")
+const InvestorSponsorships = page(() => import("@/pages/InvestorSponsorships"), "InvestorSponsorships")
 const InvestorSignupLanding = page(() => import("@/pages/InvestorSignupLanding"), "InvestorSignupLanding")
-const InvestorSponsorshipTierDetail = page(() => import("@/pages/InvestorSponsorshipTierDetail"), "InvestorSponsorshipTierDetail")
 const ParticipantEventJourney = page(() => import("@/pages/ParticipantEventJourney"), "ParticipantEventJourney")
 const ParticipantMyEvents = page(() => import("@/pages/ParticipantMyEvents"), "ParticipantMyEvents")
 const LegacyMyTeamRedirect = page(() => import("@/pages/ParticipantMyEvents"), "LegacyMyTeamRedirect")
@@ -76,6 +74,14 @@ function LegacySubmissionRedirect() {
 function LegacyFeedRedirect() {
   const { id } = useParams()
   return <Navigate to={`/participant/events/${id}#updates`} replace />
+}
+
+// Packages, tracking and the ROI report are sections of the sponsorship room (p6-12).
+function LegacyRoomRedirect({ section }: { section?: "spend" | "report" }) {
+  const { id } = useParams()
+  const investment = useData().investments.find((i) => i.id === id)
+  const eventId = section ? investment?.eventId : id
+  return <Navigate to={eventId ? `/investor/sponsorships/${eventId}${section ? `#${section}` : ""}` : "/investor/sponsorships"} replace />
 }
 
 // Former organizer tabs now live under the workspace groups (p3-12).
@@ -189,10 +195,12 @@ export const router = createBrowserRouter([
         element: <RequireRole role="investor" />,
         children: [
           { path: "/investor/discover", element: InvestorEventDiscovery },
-          { path: "/investor/events/:id/sponsor", element: InvestorSponsorshipTierDetail },
-          { path: "/investor/investments/:id", element: InvestorInvestmentTrackingDashboard },
-          { path: "/investor/investments/:id/report", element: InvestorRoiReport },
-          { path: "/investor/portfolio", element: InvestorPortfolioView },
+          { path: "/investor/sponsorships", element: InvestorSponsorships },
+          { path: "/investor/sponsorships/:eventId", element: InvestorSponsorshipRoom },
+          { path: "/investor/events/:id/sponsor", element: <LegacyRoomRedirect /> },
+          { path: "/investor/investments/:id", element: <LegacyRoomRedirect section="spend" /> },
+          { path: "/investor/investments/:id/report", element: <LegacyRoomRedirect section="report" /> },
+          { path: "/investor/portfolio", element: <Navigate to="/investor/sponsorships" replace /> },
         ],
       },
     ],

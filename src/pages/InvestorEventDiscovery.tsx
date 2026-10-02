@@ -122,7 +122,7 @@ export function InvestorEventDiscovery() {
             return (
               <li key={event.id}>
                 <Link
-                  to={`/investor/events/${event.id}/sponsor`}
+                  to={`/investor/sponsorships/${event.id}`}
                   className="border-border hover:border-foreground/30 flex gap-4 overflow-hidden rounded-xl border p-3 transition-colors active:translate-y-px"
                 >
                   <CoverImage src={event.coverImage} className="bg-muted hidden h-24 w-36 shrink-0 rounded-lg object-cover sm:block" />

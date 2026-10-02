@@ -682,3 +682,35 @@ Shortlist and Interviews are now one **Pipeline** (`/recruiter/pipeline`). Recru
 - **Upcoming interviews** are listed by date at the top.
 - **Candidate drawer** (`?candidate=`) in both Talent and Pipeline. It shows the record, the stage history with dates, outcome/close, and every action, so the list stays where you were. The drawer parameter is kept out of Talent's filter state, so opening one doesn't reset paging.
 - **Consent.** Talent shows only discoverable people and marks "Not open to contact". Contact actions disappear for those people, and the data layer refuses them too: interview requests, mass messages, and recruiter messages in a candidate thread.
+
+---
+
+**P6: Investor sponsorship room (p6-01 … p6-12).**
+
+Packages, tracking and the ROI report are now one **room per event**, `/investor/sponsorships/:eventId`.
+
+**The room:**
+- **Milestones:** Exploring · Interest sent · Confirmed · Spending · Report.
+- **Status line:** shows what's happening now, with Withdraw interest or Mark completed where they apply.
+- **Sections:**
+  - **Packages**, with the organizer's track record: past events and builders registered.
+  - **The organizer conversation**, embedded. It's the same thread as the Inbox; "Start a conversation" creates it in place.
+  - **Spending**, once confirmed. The disclosure is unchanged, and released milestones now show their dates.
+  - **Impact report.**
+  - **Activity:** interest, switches, the organizer's decisions, money released, completion — all dated.
+
+**Sponsorships list.** It replaces Portfolio, and the nav is now Today · Discover · Sponsorships · Inbox. It has four groups:
+1. Active
+2. Waiting on the organizer
+3. Completed
+4. Not going ahead (declined or withdrawn)
+
+Committed and pending money are still never added together.
+
+**Report regrouped, for every audience.** The organizer report, the public sponsor link and the room all use the same component, now grouped into **Reach / Engagement / Talent discovery / Outcomes**.
+- A **"How these are measured"** note defines each number.
+- It flags what's an estimate (logo impressions are organizer-reported) and what isn't measured (attendance isn't check-ins; hiring outcomes aren't tracked).
+
+**Completing a sponsorship** records `completedAt` and keeps the status `confirmed`. Completion is a close-out, not a different commitment.
+
+**Redirects.** The old URLs go to the room: tiers → the room, tracking → `#spend`, ROI → `#report`, Portfolio → the list.

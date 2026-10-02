@@ -11,6 +11,7 @@ import { Section } from "@/components/app/Section"
 import { StatusBadge } from "@/components/app/StatusBadge"
 import { BroadcastFeedItem } from "@/components/broadcast/BroadcastFeedItem"
 import { RequestCard } from "@/components/inbox/RequestCard"
+import { Milestones } from "@/components/app/Milestones"
 import { TeamSection } from "@/components/journey/TeamSection"
 import { SafetyTips } from "@/components/participant/SafetyTips"
 import { Button } from "@/components/ui/button"
@@ -28,7 +29,6 @@ import {
   submissionChecklist,
   teamsCanForm,
   type JourneyContext,
-  type Milestone,
 } from "@/lib/journey"
 import { rankEventsWithFallback } from "@/lib/matching/rank-events"
 import { useNow } from "@/lib/use-now"
@@ -154,37 +154,6 @@ export function ParticipantEventJourney() {
 
       {ctx.registered && registrationCancellable(event) && <CancelRegistration ctx={ctx} userId={userId} />}
     </div>
-  )
-}
-
-const MILESTONE_HINT: Record<Milestone["state"], string> = {
-  done: "Done",
-  current: "Now",
-  upcoming: "Later",
-  optional: "Not used",
-  "n/a": "Skipped",
-}
-
-function Milestones({ steps }: { steps: Milestone[] }) {
-  return (
-    <ol className="grid grid-cols-5 gap-1" aria-label="Your progress">
-      {steps.map((m) => (
-        <li key={m.key} className="flex flex-col gap-1.5" aria-current={m.state === "current" ? "step" : undefined}>
-          <span
-            className={cn(
-              "h-1.5 rounded-full",
-              m.state === "done" ? "bg-foreground" : m.state === "current" ? "bg-primary" : "bg-muted",
-              (m.state === "optional" || m.state === "n/a") && "bg-muted/50"
-            )}
-          />
-          <span className={cn("flex items-center gap-1 text-xs", m.state === "current" ? "font-medium" : "text-muted-foreground")}>
-            {m.state === "done" && <Check className="size-3" />}
-            {m.label}
-          </span>
-          <span className="text-muted-foreground text-[11px]">{MILESTONE_HINT[m.state]}</span>
-        </li>
-      ))}
-    </ol>
   )
 }
 

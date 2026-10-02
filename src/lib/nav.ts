@@ -49,7 +49,7 @@ export const NAV: Record<Role, NavItem[]> = {
   investor: [
     { label: "Today", to: "/today", icon: Sun },
     { label: "Discover", to: "/investor/discover", icon: Compass },
-    { label: "Portfolio", to: "/investor/portfolio", icon: PieChart },
+    { label: "Sponsorships", to: "/investor/sponsorships", icon: PieChart },
     { label: "Inbox", to: "/inbox", icon: Inbox, badge: "inbox" },
   ],
 }

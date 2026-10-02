@@ -145,7 +145,7 @@ function contextOf(data: DbData, conversation: Conversation, viewerId: string): 
     case "sponsorship":
       return {
         label: `Sponsorship · ${event?.title ?? "an event"}`,
-        to: event?.organizerId === viewerId ? `/organizer/events/${ctx.id}/sponsorships` : `/investor/events/${ctx.id}/sponsor`,
+        to: event?.organizerId === viewerId ? `/organizer/events/${ctx.id}/sponsorships` : `/investor/sponsorships/${ctx.id}`,
       }
     case "judging":
       return {

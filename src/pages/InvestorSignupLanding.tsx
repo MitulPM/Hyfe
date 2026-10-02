@@ -47,7 +47,7 @@ export function InvestorSignupLanding() {
   const organizer = organizerProfiles.find((o) => o.userId === event.organizerId)
   const fromSmallCities = event.registeredParticipantIds.filter((uid) => (users.find((u) => u.id === uid)?.cityTier ?? 1) >= 3).length
   const cheapest = Math.min(...event.sponsorshipTiers.map((t) => t.price))
-  const tiersUrl = `/investor/events/${event.id}/sponsor`
+  const tiersUrl = `/investor/sponsorships/${event.id}`
 
   function submit(e: React.FormEvent) {
     e.preventDefault()

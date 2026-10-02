@@ -196,7 +196,7 @@ export function applyPersonas() {
   }
   const pastInvestment = investments.find((i) => i.investorId === INVESTOR_ID && events.find((e) => e.id === i.eventId)?.status === "past")
   if (pastInvestment) {
-    seeded.push({ userId: INVESTOR_ID, type: "report", message: "Your ROI report is ready.", read: false, createdAt: daysAgo(3), linkTo: `/investor/investments/${pastInvestment.id}/report` })
+    seeded.push({ userId: INVESTOR_ID, type: "report", message: "Your ROI report is ready.", read: false, createdAt: daysAgo(3), linkTo: `/investor/sponsorships/${pastInvestment.eventId}#report` })
   }
   seeded.forEach((n, i) => notifications.push({ ...n, id: `notif-seed-${i}` }))
 }

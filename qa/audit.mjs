@@ -22,7 +22,7 @@ function routesFor(role, ids) {
     participant: ["/today", "/participant/feed", "/participant/events", `/participant/team-matching?eventId=${ids.unteamedEvent}`, `/participant/events/${ids.teamedEvent}`, "/me", "/inbox", "/notifications", "/profile/me", "/settings", "/search", `/events/${ids.unteamedEvent}`, `/projects/${ids.submission}`],
     organizer: ["/today", "/organizer/events", "/organizer/events/new", `/organizer/events/${ids.orgEvent}`, `/organizer/events/${ids.orgEvent}/setup`, `/organizer/events/${ids.orgEvent}/communication`, `/organizer/events/${ids.orgEvent}/people/teams`, `/organizer/events/${ids.orgEvent}/people`, `/organizer/events/${ids.orgEvent}/judging`, `/organizer/events/${ids.orgEvent}/sponsorships`, `/organizer/events/${ids.orgEvent}/wrap-up`, `/organizer/events/${ids.orgEvent}/communication/templates`, "/organizer/playbook", "/inbox"],
     recruiter: ["/today", "/recruiter/talent", `/recruiter/talent/${ids.candidate}`, "/recruiter/pipeline", "/recruiter/pipeline?view=list", "/recruiter/talent/message?small=1", `/recruiter/judging/${ids.judgingEvent}`, "/inbox", `/company/recruiter-0`],
-    investor: ["/today", "/investor/discover", `/investor/events/${ids.orgEvent}/sponsor`, `/investor/investments/${ids.activeInvestment}`, `/investor/investments/${ids.pastInvestment}/report`, "/investor/portfolio", "/inbox", `/company/investor-0`],
+    investor: ["/today", "/investor/discover", `/investor/sponsorships/${ids.orgEvent}`, "/investor/sponsorships", "/inbox", `/company/investor-0`],
   }
   return r[role]
 }

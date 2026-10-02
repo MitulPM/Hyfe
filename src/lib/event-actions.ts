@@ -58,7 +58,7 @@ export function getEventActions(
     }
     case "investor":
       // One action: both of the old buttons went to the same page.
-      return [{ label: "View sponsorship tiers", to: `/investor/events/${event.id}/sponsor` }]
+      return [{ label: "Open sponsorship room", to: `/investor/sponsorships/${event.id}` }]
     default:
       return []
   }
