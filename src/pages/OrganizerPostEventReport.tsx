@@ -16,6 +16,7 @@ export function OrganizerPostEventReport() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Post-event report"
+        as="h2"
         actions={
           <>
             <Button variant="outline" size="sm" asChild>

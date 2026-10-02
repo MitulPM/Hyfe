@@ -11,6 +11,7 @@ import { formatDate, formatINR } from "@/lib/format"
 import { getEvent, type Investment } from "@/lib/mock-data"
 import { eventReport } from "@/lib/report"
 import { useViewer } from "@/lib/viewer"
+import { ListRow } from "@/components/app/ListRow"
 
 // See docs/Page Specs - Investor.md ("Portfolio view") and
 // openspec/specs/investor/portfolio-view. Committed money and pending interest are
@@ -79,7 +80,7 @@ export function InvestorPortfolioView() {
                     : `/investor/events/${investment.eventId}/sponsor`
                 return (
                   <li key={investment.id}>
-                    <Link to={to} className="hover:bg-muted/60 flex flex-wrap items-center justify-between gap-3 p-3 text-sm transition-colors">
+                    <ListRow to={to}>
                       <span className="flex min-w-0 flex-col">
                         <span className="font-medium">{event?.title ?? "Unknown event"}</span>
                         <span className="text-muted-foreground">
@@ -93,7 +94,7 @@ export function InvestorPortfolioView() {
                           <span className="text-xs font-medium underline-offset-4">Report ready</span>
                         )}
                       </span>
-                    </Link>
+                    </ListRow>
                   </li>
                 )
               })}

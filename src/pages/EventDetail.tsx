@@ -80,7 +80,7 @@ export function EventDetail() {
   ]
 
   return (
-    <div className="flex max-w-3xl flex-col gap-10">
+    <div className="flex flex-col gap-10">
       <div className="flex flex-col gap-5">
         <CoverImage src={event.coverImage} className="bg-muted h-48 w-full rounded-xl object-cover sm:h-60" />
         <PageHeader
@@ -126,11 +126,10 @@ export function EventDetail() {
         )
       )}
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <StatBlock label="Registered" value={`${registered} / ${event.capacity}`} hint={`${Math.max(0, event.capacity - registered)} seats left`} />
-        <StatBlock label="Team size" value={`${event.teamSize.min}–${event.teamSize.max}`} hint={`${event.teams.length} teams so far`} />
-        <StatBlock label="Theme" value={<span className="text-lg">{event.theme}</span>} />
-      </div>
+      {/* Main column plus a side rail on wide screens (ux-17): the facts people
+          glance at (numbers, dates) sit beside the content they read. */}
+      <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="flex min-w-0 flex-col gap-10">
 
       <Section title="About">
         <p className="text-sm leading-relaxed">{event.description}</p>
@@ -142,20 +141,6 @@ export function EventDetail() {
             </Link>
           </p>
         )}
-      </Section>
-
-      <Section title="Timeline">
-        <ol className="flex flex-col gap-0">
-          {timeline.map((step) => {
-            const done = new Date(step.at).getTime() <= now
-            return (
-              <li key={step.label} className="border-border flex items-center gap-3 border-l-2 py-2 pl-4 text-sm">
-                <span className={done ? "text-muted-foreground line-through decoration-1" : "font-medium"}>{step.label}</span>
-                <span className="text-muted-foreground ml-auto">{formatDateTime(step.at)}</span>
-              </li>
-            )
-          })}
-        </ol>
       </Section>
 
       <Section title="Rules & prizes">
@@ -230,6 +215,29 @@ export function EventDetail() {
           )}
         </Section>
       )}
+        </div>
+        <aside className="flex flex-col gap-10 xl:sticky xl:top-20 xl:self-start">
+      <div className="grid gap-3 sm:grid-cols-3 xl:grid-cols-1">
+        <StatBlock label="Registered" value={`${registered} / ${event.capacity}`} hint={`${Math.max(0, event.capacity - registered)} seats left`} />
+        <StatBlock label="Team size" value={`${event.teamSize.min}–${event.teamSize.max}`} hint={`${event.teams.length} teams so far`} />
+        <StatBlock label="Theme" value={<span className="text-lg">{event.theme}</span>} />
+      </div>
+
+      <Section title="Timeline">
+        <ol className="flex flex-col gap-0">
+          {timeline.map((step) => {
+            const done = new Date(step.at).getTime() <= now
+            return (
+              <li key={step.label} className="border-border flex items-center gap-3 border-l-2 py-2 pl-4 text-sm">
+                <span className={done ? "text-muted-foreground line-through decoration-1" : "font-medium"}>{step.label}</span>
+                <span className="text-muted-foreground ml-auto">{formatDateTime(step.at)}</span>
+              </li>
+            )
+          })}
+        </ol>
+      </Section>
+        </aside>
+      </div>
     </div>
   )
 }

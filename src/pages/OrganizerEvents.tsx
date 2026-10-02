@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { useData } from "@/lib/db/store"
 import { formatDate } from "@/lib/format"
 import { useViewer } from "@/lib/viewer"
+import { ListRow } from "@/components/app/ListRow"
 
 // The organizer's home for their events (common/app-navigation): every event they
 // run, its status, how full it is and anything waiting on them, one click from
@@ -44,10 +45,7 @@ export function OrganizerEvents() {
             const pending = investments.filter((i) => i.eventId === event.id && i.status === "interested").length
             return (
               <li key={event.id}>
-                <Link
-                  to={`/organizer/events/${event.id}`}
-                  className="hover:bg-muted/60 flex flex-wrap items-center justify-between gap-3 p-4 transition-colors active:translate-y-px"
-                >
+                <ListRow to={`/organizer/events/${event.id}`}>
                   <div className="flex min-w-0 flex-col gap-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium">{event.title}</span>
@@ -67,7 +65,7 @@ export function OrganizerEvents() {
                       </span>
                     )}
                   </div>
-                </Link>
+                </ListRow>
               </li>
             )
           })}

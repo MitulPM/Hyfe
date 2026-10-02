@@ -69,7 +69,7 @@ export function Profile() {
           <Section title="Skills & interests">
             <div className="flex flex-wrap gap-2">
               {participant.skills.map((skill) => (
-                <Badge key={skill}>{skill}</Badge>
+                <Badge key={skill} variant="secondary">{skill}</Badge>
               ))}
               {participant.interests.map((i) => (
                 <Badge key={i} variant="outline">
@@ -103,7 +103,7 @@ export function Profile() {
               )
             }
           >
-            <TrustSummary trust={participant.trustScore} />
+            <TrustSummary trust={participant.trustScore} onHyfe={participant.pastHackathons.length} />
           </Section>
           <Section title="Hackathons">
             <HackathonHistoryList profile={participant} />

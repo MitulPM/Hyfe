@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react"
 import Fuse from "fuse.js"
-import { Link } from "react-router"
 import { Badge } from "@/components/ui/badge"
 import { PageHeader } from "@/components/app/PageHeader"
 import { Input } from "@/components/ui/input"
@@ -8,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useData } from "@/lib/db/store"
 import { getUser } from "@/lib/mock-data"
 import { statusLabel } from "@/lib/format"
+import { ListRow } from "@/components/app/ListRow"
 
 // Shared filter-and-browse shell — see docs/Page Specs - Common.md ("Search
 // / discovery"). Deeper role-specific discovery (talent directory, sponsor
@@ -67,12 +67,12 @@ export function Search() {
             <ul className="border-border divide-border divide-y rounded-lg border">
               {eventResults.map((event) => (
                 <li key={event.id}>
-                  <Link to={`/events/${event.id}`} className="hover:bg-muted/60 flex flex-wrap items-center justify-between gap-3 p-3 text-sm transition-colors">
+                  <ListRow to={`/events/${event.id}`}>
                     <span className="font-medium">{event.title}</span>
                     <span className="text-muted-foreground">
                       {event.city} · {event.mode} · {statusLabel(event.status)}
                     </span>
-                  </Link>
+                  </ListRow>
                 </li>
               ))}
             </ul>
@@ -86,7 +86,7 @@ export function Search() {
             <ul className="border-border divide-border divide-y rounded-lg border">
               {peopleResults.map((person) => (
                 <li key={person.userId}>
-                  <Link to={`/profile/${person.userId}`} className="hover:bg-muted/60 flex flex-wrap items-center justify-between gap-3 p-3 text-sm transition-colors">
+                  <ListRow to={`/profile/${person.userId}`}>
                     <span className="font-medium">{person.name}</span>
                     <span className="flex flex-wrap gap-1">
                       {person.skills.map((skill) => (
@@ -95,7 +95,7 @@ export function Search() {
                         </Badge>
                       ))}
                     </span>
-                  </Link>
+                  </ListRow>
                 </li>
               ))}
             </ul>

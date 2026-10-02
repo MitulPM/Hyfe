@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { Search, Users } from "lucide-react"
 import { Link, useSearchParams } from "react-router"
 import { toast } from "sonner"
@@ -11,6 +12,7 @@ import { Button } from "@/components/ui/button"
 import { sendInvite } from "@/lib/db/actions"
 import { useData } from "@/lib/db/store"
 import { computeSkillGap } from "@/lib/matching/compute-skill-gap"
+import { THEME_SKILL_MAP } from "@/lib/matching/theme-skill-map"
 import { rankCandidates } from "@/lib/matching/rank-candidates"
 import { getEvent, getUser, type ParticipantProfile } from "@/lib/mock-data"
 import { isTeamFull, teamForUserAtEvent } from "@/lib/rules/team"
@@ -36,6 +38,7 @@ export function ParticipantTeamMatching() {
   const event = eventId ? getEvent(eventId) : undefined
   const { userId: viewerId, participant: viewer } = useViewer()
   const { participantProfiles, teams, invites, events } = useData()
+  const [showAllGaps, setShowAllGaps] = useState(false)
 
   if (!viewer) return <EmptyState title="No participant profile" />
 
@@ -123,8 +126,16 @@ export function ParticipantTeamMatching() {
     .filter((p): p is ParticipantProfile => Boolean(p))
     .filter((p) => !viewerTeam?.members.some((m) => m.userId === p.userId))
   const ranked = rankCandidates(viewer, registrants, event.id)
-  const gaps = computeSkillGap(viewer, viewerTeam).filter((entry) => !entry.present)
-  const gapSet = new Set(gaps.map((g) => g.skill))
+  // Most-needed first: the event theme's key skills, then the roles almost every team
+  // needs; only the top three lead (Hick's law, ux-14).
+  const themeSkills = THEME_SKILL_MAP[event.theme] ?? []
+  const CORE = ["Frontend", "Backend", "Design", "Product"]
+  const rank = (skill: string) => (themeSkills.includes(skill) ? 0 : CORE.includes(skill) ? 1 : 2)
+  const gaps = computeSkillGap(viewer, viewerTeam)
+    .filter((entry) => !entry.present)
+    .sort((a, b) => rank(a.skill) - rank(b.skill))
+  const mostNeeded = gaps.slice(0, 3)
+  const gapSet = new Set(mostNeeded.map((g) => g.skill))
   const hasPendingInvite = (candidateId: string) =>
     invites.some((i) => i.eventId === event.id && i.candidateUserId === candidateId && i.senderUserId === viewerId)
 
@@ -146,17 +157,26 @@ export function ParticipantTeamMatching() {
             : `Teams here are ${event.teamSize.min}–${event.teamSize.max} people.`
         }
       >
-        <div className="flex flex-wrap gap-2">
-          {gaps.length === 0 ? (
-            <p className="text-muted-foreground text-sm">Your team covers every core skill.</p>
-          ) : (
-            gaps.map((entry) => (
-              <Badge key={entry.skill} variant="outline">
-                {entry.skill}
-              </Badge>
-            ))
-          )}
-        </div>
+        {gaps.length === 0 ? (
+          <p className="text-muted-foreground text-sm">Your team covers every core skill.</p>
+        ) : (
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm font-medium">Most needed:</span>
+              {mostNeeded.map((entry) => (
+                <Badge key={entry.skill}>{entry.skill}</Badge>
+              ))}
+            </div>
+            {gaps.length > 3 &&
+              (showAllGaps ? (
+                <p className="text-muted-foreground text-sm">Also missing: {gaps.slice(3).map((g) => g.skill).join(", ")}</p>
+              ) : (
+                <button className="text-muted-foreground w-fit text-sm underline underline-offset-4" onClick={() => setShowAllGaps(true)}>
+                  Show {gaps.length - 3} more
+                </button>
+              ))}
+          </div>
+        )}
       </Section>
 
       <Section title={`Suggested teammates (${ranked.length})`} description="Ranked by how well their skills complement yours, then by verified trust.">
@@ -194,7 +214,7 @@ export function ParticipantTeamMatching() {
                       <p className="text-sm font-medium">{complementReason(viewer, candidate, gapSet)}</p>
                     </div>
                   </div>
-                  <Button size="sm" disabled={pending || teamFull} onClick={() => invite(candidate)}>
+                  <Button size="sm" variant="outline" disabled={pending || teamFull} onClick={() => invite(candidate)}>
                     {pending ? "Invite sent" : "Send invite"}
                   </Button>
                 </li>

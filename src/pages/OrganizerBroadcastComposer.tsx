@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { postBroadcast } from "@/lib/db/actions"
 import { useData } from "@/lib/db/store"
@@ -101,15 +100,22 @@ export function OrganizerBroadcastComposer() {
   return (
     <div className="flex flex-col gap-10">
       <Section title="New update" description={`Goes to the event feed and notifies all ${reach} registrants.`}>
-        <Tabs value={type} onValueChange={(v) => changeType(v as BroadcastItemType)}>
-          <TabsList className="flex-wrap">
-            {(Object.keys(TYPE_LABELS) as BroadcastItemType[]).map((t) => (
-              <TabsTrigger key={t} value={t}>
-                {TYPE_LABELS[t]}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+        <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Update type">
+          {(Object.keys(TYPE_LABELS) as BroadcastItemType[]).map((t) => (
+            <Button
+              key={t}
+              type="button"
+              size="sm"
+              role="radio"
+              aria-checked={type === t}
+              variant={type === t ? "secondary" : "ghost"}
+              className={type === t ? "ring-foreground/20 ring-1" : undefined}
+              onClick={() => changeType(t)}
+            >
+              {TYPE_LABELS[t]}
+            </Button>
+          ))}
+        </div>
 
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="flex flex-col gap-4">

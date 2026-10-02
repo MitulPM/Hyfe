@@ -112,7 +112,7 @@ export function OrganizerSponsorMatching() {
                     </span>
                   </span>
                   <span className="flex gap-2">
-                    <Button size="sm" onClick={() => accept(investment)}>
+                    <Button size="sm" variant="outline" onClick={() => accept(investment)}>
                       Accept
                     </Button>
                     <Button size="sm" variant="outline" onClick={() => setToDecline(investment)}>

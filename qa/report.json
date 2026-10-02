@@ -16,22 +16,13 @@
       "variant": "desktop-light",
       "route": "/",
       "finalUrl": "/",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
-      "axe": [
-        {
-          "id": "landmark-one-main",
-          "impact": "moderate",
-          "n": 1,
-          "sample": "html"
-        }
-      ],
+      "errors": [],
+      "axe": [],
       "title": "Hyfe — Hackathon Lyfe",
       "overflowX": false,
       "scrollWidth": 1440,
-      "height": 2302,
-      "interactive": 0,
+      "height": 1869,
+      "interactive": 19,
       "brokenImages": [],
       "h1": [
         "Hyfe"
@@ -44,22 +35,13 @@
       "variant": "desktop-light",
       "route": "/start",
       "finalUrl": "/start",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
-      "axe": [
-        {
-          "id": "landmark-one-main",
-          "impact": "moderate",
-          "n": 1,
-          "sample": "html"
-        }
-      ],
+      "errors": [],
+      "axe": [],
       "title": "Continue as… · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
       "height": 900,
-      "interactive": 0,
+      "interactive": 6,
       "brokenImages": [],
       "h1": [
         "Continue as…"
@@ -72,22 +54,13 @@
       "variant": "desktop-light",
       "route": "/onboarding",
       "finalUrl": "/onboarding",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
-      "axe": [
-        {
-          "id": "landmark-one-main",
-          "impact": "moderate",
-          "n": 1,
-          "sample": "html"
-        }
-      ],
+      "errors": [],
+      "axe": [],
       "title": "Set up your profile · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
       "height": 1022,
-      "interactive": 0,
+      "interactive": 34,
       "brokenImages": [],
       "h1": [
         "Set up your profile"
@@ -100,17 +73,8 @@
       "variant": "desktop-light",
       "route": "/about",
       "finalUrl": "/about",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
-      "axe": [
-        {
-          "id": "landmark-one-main",
-          "impact": "moderate",
-          "n": 1,
-          "sample": "html"
-        }
-      ],
+      "errors": [],
+      "axe": [],
       "title": "Hyfe — Hackathon Lyfe",
       "overflowX": false,
       "scrollWidth": 1440,
@@ -128,28 +92,13 @@
       "variant": "desktop-light",
       "route": "/invest/event-6",
       "finalUrl": "/invest/event-6",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
-      "axe": [
-        {
-          "id": "landmark-one-main",
-          "impact": "moderate",
-          "n": 1,
-          "sample": "html"
-        },
-        {
-          "id": "link-in-text-block",
-          "impact": "serious",
-          "n": 1,
-          "sample": ".underline-offset-4"
-        }
-      ],
+      "errors": [],
+      "axe": [],
       "title": "Back Aligarh Hack Day 2026 · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
       "height": 900,
-      "interactive": 0,
+      "interactive": 14,
       "brokenImages": [],
       "h1": [
         "Aligarh Hack Day 2026"
@@ -162,22 +111,13 @@
       "variant": "desktop-light",
       "route": "/events/event-4/report",
       "finalUrl": "/events/event-4/report",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
-      "axe": [
-        {
-          "id": "landmark-one-main",
-          "impact": "moderate",
-          "n": 1,
-          "sample": "html"
-        }
-      ],
+      "errors": [],
+      "axe": [],
       "title": "Fintech for Bharat 2026 report · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
       "height": 900,
-      "interactive": 0,
+      "interactive": 3,
       "brokenImages": [],
       "h1": [
         "What your sponsorship delivered"
@@ -190,14 +130,12 @@
       "variant": "desktop-light",
       "route": "/events/event-6",
       "finalUrl": "/events/event-6",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Aligarh Hack Day 2026 · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
-      "height": 1340,
+      "height": 1118,
       "interactive": 2,
       "brokenImages": [],
       "h1": [
@@ -211,15 +149,13 @@
       "variant": "desktop-dark",
       "route": "/",
       "finalUrl": "/",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Hyfe — Hackathon Lyfe",
       "overflowX": false,
       "scrollWidth": 1440,
-      "height": 2302,
-      "interactive": 0,
+      "height": 1869,
+      "interactive": 19,
       "brokenImages": [],
       "h1": [
         "Hyfe"
@@ -232,15 +168,13 @@
       "variant": "desktop-dark",
       "route": "/start",
       "finalUrl": "/start",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Continue as… · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
       "height": 900,
-      "interactive": 0,
+      "interactive": 6,
       "brokenImages": [],
       "h1": [
         "Continue as…"
@@ -253,15 +187,13 @@
       "variant": "desktop-dark",
       "route": "/onboarding",
       "finalUrl": "/onboarding",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Set up your profile · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
       "height": 1022,
-      "interactive": 0,
+      "interactive": 34,
       "brokenImages": [],
       "h1": [
         "Set up your profile"
@@ -274,9 +206,7 @@
       "variant": "desktop-dark",
       "route": "/about",
       "finalUrl": "/about",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Hyfe — Hackathon Lyfe",
       "overflowX": false,
@@ -295,15 +225,13 @@
       "variant": "desktop-dark",
       "route": "/invest/event-6",
       "finalUrl": "/invest/event-6",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Back Aligarh Hack Day 2026 · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
       "height": 900,
-      "interactive": 0,
+      "interactive": 14,
       "brokenImages": [],
       "h1": [
         "Aligarh Hack Day 2026"
@@ -316,15 +244,13 @@
       "variant": "desktop-dark",
       "route": "/events/event-4/report",
       "finalUrl": "/events/event-4/report",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Fintech for Bharat 2026 report · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
       "height": 900,
-      "interactive": 0,
+      "interactive": 3,
       "brokenImages": [],
       "h1": [
         "What your sponsorship delivered"
@@ -337,14 +263,12 @@
       "variant": "desktop-dark",
       "route": "/events/event-6",
       "finalUrl": "/events/event-6",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Aligarh Hack Day 2026 · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
-      "height": 1340,
+      "height": 1118,
       "interactive": 2,
       "brokenImages": [],
       "h1": [
@@ -358,15 +282,13 @@
       "variant": "mobile-light",
       "route": "/",
       "finalUrl": "/",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Hyfe — Hackathon Lyfe",
       "overflowX": false,
       "scrollWidth": 390,
-      "height": 2929,
-      "interactive": 0,
+      "height": 2508,
+      "interactive": 19,
       "brokenImages": [],
       "h1": [
         "Hyfe"
@@ -379,15 +301,13 @@
       "variant": "mobile-light",
       "route": "/start",
       "finalUrl": "/start",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Continue as… · Hyfe",
       "overflowX": false,
       "scrollWidth": 390,
       "height": 976,
-      "interactive": 0,
+      "interactive": 6,
       "brokenImages": [],
       "h1": [
         "Continue as…"
@@ -400,20 +320,18 @@
       "variant": "mobile-light",
       "route": "/onboarding",
       "finalUrl": "/onboarding",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Set up your profile · Hyfe",
       "overflowX": false,
       "scrollWidth": 390,
-      "height": 1116,
-      "interactive": 0,
+      "height": 1242,
+      "interactive": 34,
       "brokenImages": [],
       "h1": [
         "Set up your profile"
       ],
-      "smallTapTargets": 27,
+      "smallTapTargets": 1,
       "file": "qa/screenshots/public/onboarding--mobile-light.png"
     },
     {
@@ -421,9 +339,7 @@
       "variant": "mobile-light",
       "route": "/about",
       "finalUrl": "/about",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Hyfe — Hackathon Lyfe",
       "overflowX": false,
@@ -442,20 +358,18 @@
       "variant": "mobile-light",
       "route": "/invest/event-6",
       "finalUrl": "/invest/event-6",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Back Aligarh Hack Day 2026 · Hyfe",
       "overflowX": false,
       "scrollWidth": 390,
-      "height": 1037,
-      "interactive": 0,
+      "height": 1085,
+      "interactive": 14,
       "brokenImages": [],
       "h1": [
         "Aligarh Hack Day 2026"
       ],
-      "smallTapTargets": 12,
+      "smallTapTargets": 2,
       "file": "qa/screenshots/public/invest_event-6--mobile-light.png"
     },
     {
@@ -463,15 +377,13 @@
       "variant": "mobile-light",
       "route": "/events/event-4/report",
       "finalUrl": "/events/event-4/report",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Fintech for Bharat 2026 report · Hyfe",
       "overflowX": false,
       "scrollWidth": 390,
-      "height": 1059,
-      "interactive": 0,
+      "height": 1099,
+      "interactive": 3,
       "brokenImages": [],
       "h1": [
         "What your sponsorship delivered"
@@ -484,20 +396,18 @@
       "variant": "mobile-light",
       "route": "/events/event-6",
       "finalUrl": "/events/event-6",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Aligarh Hack Day 2026 · Hyfe",
       "overflowX": false,
       "scrollWidth": 390,
-      "height": 1629,
+      "height": 1643,
       "interactive": 2,
       "brokenImages": [],
       "h1": [
         "Aligarh Hack Day 2026"
       ],
-      "smallTapTargets": 3,
+      "smallTapTargets": 2,
       "file": "qa/screenshots/public/events_event-6--mobile-light.png"
     },
     {
@@ -505,17 +415,8 @@
       "variant": "desktop-light",
       "route": "/dashboard",
       "finalUrl": "/dashboard",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
-      "axe": [
-        {
-          "id": "color-contrast",
-          "impact": "serious",
-          "n": 1,
-          "sample": ".p-4.hover\\:border-foreground\\/30[href$=\"trust-score\"] > .text-2xl.tracking-tight.font-semibold > span"
-        }
-      ],
+      "errors": [],
+      "axe": [],
       "title": "Home · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
@@ -533,14 +434,12 @@
       "variant": "desktop-light",
       "route": "/participant/feed",
       "finalUrl": "/participant/feed",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Events for you · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
-      "height": 1740,
+      "height": 1748,
       "interactive": 15,
       "brokenImages": [],
       "h1": [
@@ -554,9 +453,7 @@
       "variant": "desktop-light",
       "route": "/participant/my-team",
       "finalUrl": "/participant/my-team",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "My team · Hyfe",
       "overflowX": false,
@@ -575,27 +472,18 @@
       "variant": "desktop-light",
       "route": "/participant/team-matching?eventId=event-5",
       "finalUrl": "/participant/team-matching?eventId=event-5",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
-      "axe": [
-        {
-          "id": "color-contrast",
-          "impact": "serious",
-          "n": 2,
-          "sample": "li:nth-child(1) > .gap-3.min-w-0 > .min-w-0.gap-0\\.5.flex-col > .gap-2.flex-wrap > .text-xs"
-        }
-      ],
+      "errors": [],
+      "axe": [],
       "title": "Find your team · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
       "height": 900,
-      "interactive": 5,
+      "interactive": 6,
       "brokenImages": [],
       "h1": [
         "Find your team"
       ],
-      "smallTapTargets": 6,
+      "smallTapTargets": 7,
       "file": "qa/screenshots/participant/participant_team-matching_eventId_event-5--desktop-light.png"
     },
     {
@@ -603,9 +491,7 @@
       "variant": "desktop-light",
       "route": "/participant/events/event-2/feed",
       "finalUrl": "/participant/events/event-2/feed",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "EdTech for Tier-3 India 2026 updates · Hyfe",
       "overflowX": false,
@@ -624,9 +510,7 @@
       "variant": "desktop-light",
       "route": "/participant/history",
       "finalUrl": "/participant/history",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Hackathon history · Hyfe",
       "overflowX": false,
@@ -645,17 +529,8 @@
       "variant": "desktop-light",
       "route": "/participant/trust-score",
       "finalUrl": "/participant/trust-score",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
-      "axe": [
-        {
-          "id": "color-contrast",
-          "impact": "serious",
-          "n": 1,
-          "sample": ".text-6xl"
-        }
-      ],
+      "errors": [],
+      "axe": [],
       "title": "Trust score · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
@@ -673,9 +548,7 @@
       "variant": "desktop-light",
       "route": "/inbox",
       "finalUrl": "/inbox",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Inbox · Hyfe",
       "overflowX": false,
@@ -694,9 +567,7 @@
       "variant": "desktop-light",
       "route": "/notifications",
       "finalUrl": "/notifications",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Notifications · Hyfe",
       "overflowX": false,
@@ -715,17 +586,8 @@
       "variant": "desktop-light",
       "route": "/profile/me",
       "finalUrl": "/profile/me",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
-      "axe": [
-        {
-          "id": "color-contrast",
-          "impact": "serious",
-          "n": 1,
-          "sample": ".text-3xl"
-        }
-      ],
+      "errors": [],
+      "axe": [],
       "title": "Aarav Gupta · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
@@ -743,14 +605,12 @@
       "variant": "desktop-light",
       "route": "/settings",
       "finalUrl": "/settings",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Settings · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
-      "height": 1336,
+      "height": 1344,
       "interactive": 35,
       "brokenImages": [],
       "h1": [
@@ -764,9 +624,7 @@
       "variant": "desktop-light",
       "route": "/search",
       "finalUrl": "/search",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Search · Hyfe",
       "overflowX": false,
@@ -785,14 +643,19 @@
       "variant": "desktop-light",
       "route": "/events/event-5",
       "finalUrl": "/events/event-5",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
+      "errors": [],
+      "axe": [
+        {
+          "id": "landmark-unique",
+          "impact": "moderate",
+          "n": 1,
+          "sample": ".h-svh"
+        }
       ],
-      "axe": [],
       "title": "Open Source Weekend 2026 · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
-      "height": 1287,
+      "height": 1126,
       "interactive": 3,
       "brokenImages": [],
       "h1": [
@@ -806,9 +669,7 @@
       "variant": "desktop-light",
       "route": "/projects/submission-team-0",
       "finalUrl": "/projects/submission-team-0",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "KisanLedger · Hyfe",
       "overflowX": false,
@@ -827,9 +688,7 @@
       "variant": "desktop-dark",
       "route": "/dashboard",
       "finalUrl": "/dashboard",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Home · Hyfe",
       "overflowX": false,
@@ -848,14 +707,12 @@
       "variant": "desktop-dark",
       "route": "/participant/feed",
       "finalUrl": "/participant/feed",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Events for you · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
-      "height": 1740,
+      "height": 1748,
       "interactive": 15,
       "brokenImages": [],
       "h1": [
@@ -869,9 +726,7 @@
       "variant": "desktop-dark",
       "route": "/participant/my-team",
       "finalUrl": "/participant/my-team",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "My team · Hyfe",
       "overflowX": false,
@@ -890,20 +745,18 @@
       "variant": "desktop-dark",
       "route": "/participant/team-matching?eventId=event-5",
       "finalUrl": "/participant/team-matching?eventId=event-5",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Find your team · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
       "height": 900,
-      "interactive": 5,
+      "interactive": 6,
       "brokenImages": [],
       "h1": [
         "Find your team"
       ],
-      "smallTapTargets": 6,
+      "smallTapTargets": 7,
       "file": "qa/screenshots/participant/participant_team-matching_eventId_event-5--desktop-dark.png"
     },
     {
@@ -911,9 +764,7 @@
       "variant": "desktop-dark",
       "route": "/participant/events/event-2/feed",
       "finalUrl": "/participant/events/event-2/feed",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "EdTech for Tier-3 India 2026 updates · Hyfe",
       "overflowX": false,
@@ -932,9 +783,7 @@
       "variant": "desktop-dark",
       "route": "/participant/history",
       "finalUrl": "/participant/history",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Hackathon history · Hyfe",
       "overflowX": false,
@@ -953,9 +802,7 @@
       "variant": "desktop-dark",
       "route": "/participant/trust-score",
       "finalUrl": "/participant/trust-score",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Trust score · Hyfe",
       "overflowX": false,
@@ -974,9 +821,7 @@
       "variant": "desktop-dark",
       "route": "/inbox",
       "finalUrl": "/inbox",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Inbox · Hyfe",
       "overflowX": false,
@@ -995,9 +840,7 @@
       "variant": "desktop-dark",
       "route": "/notifications",
       "finalUrl": "/notifications",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Notifications · Hyfe",
       "overflowX": false,
@@ -1016,9 +859,7 @@
       "variant": "desktop-dark",
       "route": "/profile/me",
       "finalUrl": "/profile/me",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Aarav Gupta · Hyfe",
       "overflowX": false,
@@ -1037,14 +878,12 @@
       "variant": "desktop-dark",
       "route": "/settings",
       "finalUrl": "/settings",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Settings · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
-      "height": 1336,
+      "height": 1344,
       "interactive": 35,
       "brokenImages": [],
       "h1": [
@@ -1058,9 +897,7 @@
       "variant": "desktop-dark",
       "route": "/search",
       "finalUrl": "/search",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Search · Hyfe",
       "overflowX": false,
@@ -1079,14 +916,12 @@
       "variant": "desktop-dark",
       "route": "/events/event-5",
       "finalUrl": "/events/event-5",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Open Source Weekend 2026 · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
-      "height": 1287,
+      "height": 1126,
       "interactive": 3,
       "brokenImages": [],
       "h1": [
@@ -1100,9 +935,7 @@
       "variant": "desktop-dark",
       "route": "/projects/submission-team-0",
       "finalUrl": "/projects/submission-team-0",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "KisanLedger · Hyfe",
       "overflowX": false,
@@ -1121,14 +954,12 @@
       "variant": "mobile-light",
       "route": "/dashboard",
       "finalUrl": "/dashboard",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Home · Hyfe",
       "overflowX": false,
       "scrollWidth": 390,
-      "height": 1207,
+      "height": 1239,
       "interactive": 11,
       "brokenImages": [],
       "h1": [
@@ -1142,20 +973,18 @@
       "variant": "mobile-light",
       "route": "/participant/feed",
       "finalUrl": "/participant/feed",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Events for you · Hyfe",
       "overflowX": false,
       "scrollWidth": 390,
-      "height": 2096,
+      "height": 2150,
       "interactive": 15,
       "brokenImages": [],
       "h1": [
         "Events for you"
       ],
-      "smallTapTargets": 5,
+      "smallTapTargets": 1,
       "file": "qa/screenshots/participant/participant_feed--mobile-light.png"
     },
     {
@@ -1163,20 +992,18 @@
       "variant": "mobile-light",
       "route": "/participant/my-team",
       "finalUrl": "/participant/my-team",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "My team · Hyfe",
       "overflowX": false,
       "scrollWidth": 390,
-      "height": 925,
+      "height": 983,
       "interactive": 11,
       "brokenImages": [],
       "h1": [
         "My team"
       ],
-      "smallTapTargets": 9,
+      "smallTapTargets": 6,
       "file": "qa/screenshots/participant/participant_my-team--mobile-light.png"
     },
     {
@@ -1184,20 +1011,18 @@
       "variant": "mobile-light",
       "route": "/participant/team-matching?eventId=event-5",
       "finalUrl": "/participant/team-matching?eventId=event-5",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Find your team · Hyfe",
       "overflowX": false,
       "scrollWidth": 390,
-      "height": 844,
-      "interactive": 5,
+      "height": 845,
+      "interactive": 6,
       "brokenImages": [],
       "h1": [
         "Find your team"
       ],
-      "smallTapTargets": 6,
+      "smallTapTargets": 5,
       "file": "qa/screenshots/participant/participant_team-matching_eventId_event-5--mobile-light.png"
     },
     {
@@ -1205,9 +1030,7 @@
       "variant": "mobile-light",
       "route": "/participant/events/event-2/feed",
       "finalUrl": "/participant/events/event-2/feed",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "EdTech for Tier-3 India 2026 updates · Hyfe",
       "overflowX": false,
@@ -1226,9 +1049,7 @@
       "variant": "mobile-light",
       "route": "/participant/history",
       "finalUrl": "/participant/history",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Hackathon history · Hyfe",
       "overflowX": false,
@@ -1247,20 +1068,18 @@
       "variant": "mobile-light",
       "route": "/participant/trust-score",
       "finalUrl": "/participant/trust-score",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Trust score · Hyfe",
       "overflowX": false,
       "scrollWidth": 390,
-      "height": 966,
+      "height": 994,
       "interactive": 3,
       "brokenImages": [],
       "h1": [
         "Trust score"
       ],
-      "smallTapTargets": 4,
+      "smallTapTargets": 2,
       "file": "qa/screenshots/participant/participant_trust-score--mobile-light.png"
     },
     {
@@ -1268,9 +1087,7 @@
       "variant": "mobile-light",
       "route": "/inbox",
       "finalUrl": "/inbox",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Inbox · Hyfe",
       "overflowX": false,
@@ -1289,9 +1106,7 @@
       "variant": "mobile-light",
       "route": "/notifications",
       "finalUrl": "/notifications",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Notifications · Hyfe",
       "overflowX": false,
@@ -1302,7 +1117,7 @@
       "h1": [
         "Notifications"
       ],
-      "smallTapTargets": 2,
+      "smallTapTargets": 1,
       "file": "qa/screenshots/participant/notifications--mobile-light.png"
     },
     {
@@ -1310,9 +1125,7 @@
       "variant": "mobile-light",
       "route": "/profile/me",
       "finalUrl": "/profile/me",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Aarav Gupta · Hyfe",
       "overflowX": false,
@@ -1323,7 +1136,7 @@
       "h1": [
         "Aarav Gupta"
       ],
-      "smallTapTargets": 8,
+      "smallTapTargets": 7,
       "file": "qa/screenshots/participant/profile_me--mobile-light.png"
     },
     {
@@ -1331,20 +1144,18 @@
       "variant": "mobile-light",
       "route": "/settings",
       "finalUrl": "/settings",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Settings · Hyfe",
       "overflowX": false,
       "scrollWidth": 390,
-      "height": 1684,
+      "height": 1818,
       "interactive": 35,
       "brokenImages": [],
       "h1": [
         "Settings"
       ],
-      "smallTapTargets": 29,
+      "smallTapTargets": 3,
       "file": "qa/screenshots/participant/settings--mobile-light.png"
     },
     {
@@ -1352,14 +1163,12 @@
       "variant": "mobile-light",
       "route": "/search",
       "finalUrl": "/search",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Search · Hyfe",
       "overflowX": false,
       "scrollWidth": 390,
-      "height": 969,
+      "height": 949,
       "interactive": 11,
       "brokenImages": [],
       "h1": [
@@ -1373,14 +1182,12 @@
       "variant": "mobile-light",
       "route": "/events/event-5",
       "finalUrl": "/events/event-5",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Open Source Weekend 2026 · Hyfe",
       "overflowX": false,
       "scrollWidth": 390,
-      "height": 1586,
+      "height": 1636,
       "interactive": 3,
       "brokenImages": [],
       "h1": [
@@ -1394,9 +1201,7 @@
       "variant": "mobile-light",
       "route": "/projects/submission-team-0",
       "finalUrl": "/projects/submission-team-0",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "KisanLedger · Hyfe",
       "overflowX": false,
@@ -1407,7 +1212,7 @@
       "h1": [
         "KisanLedger"
       ],
-      "smallTapTargets": 7,
+      "smallTapTargets": 6,
       "file": "qa/screenshots/participant/projects_submission-team-0--mobile-light.png"
     },
     {
@@ -1415,17 +1220,8 @@
       "variant": "desktop-light",
       "route": "/dashboard",
       "finalUrl": "/dashboard",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
-      "axe": [
-        {
-          "id": "aria-progressbar-name",
-          "impact": "serious",
-          "n": 1,
-          "sample": ".overflow-x-hidden"
-        }
-      ],
+      "errors": [],
+      "axe": [],
       "title": "Home · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
@@ -1443,9 +1239,7 @@
       "variant": "desktop-light",
       "route": "/organizer/events",
       "finalUrl": "/organizer/events",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "My events · Hyfe",
       "overflowX": false,
@@ -1464,14 +1258,12 @@
       "variant": "desktop-light",
       "route": "/organizer/events/new",
       "finalUrl": "/organizer/events/new",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Create event · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
-      "height": 1936,
+      "height": 1944,
       "interactive": 32,
       "brokenImages": [],
       "h1": [
@@ -1485,9 +1277,7 @@
       "variant": "desktop-light",
       "route": "/organizer/events/event-6",
       "finalUrl": "/organizer/events/event-6",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Hyfe — Hackathon Lyfe",
       "overflowX": false,
@@ -1506,14 +1296,12 @@
       "variant": "desktop-light",
       "route": "/organizer/events/event-6/edit",
       "finalUrl": "/organizer/events/event-6/edit",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Hyfe — Hackathon Lyfe",
       "overflowX": false,
       "scrollWidth": 1440,
-      "height": 2024,
+      "height": 2032,
       "interactive": 40,
       "brokenImages": [],
       "h1": [
@@ -1527,17 +1315,8 @@
       "variant": "desktop-light",
       "route": "/organizer/events/event-6/feed/compose",
       "finalUrl": "/organizer/events/event-6/feed/compose",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
-      "axe": [
-        {
-          "id": "aria-valid-attr-value",
-          "impact": "critical",
-          "n": 1,
-          "sample": "#radix-_r_c_-trigger-text"
-        }
-      ],
+      "errors": [],
+      "axe": [],
       "title": "Hyfe — Hackathon Lyfe",
       "overflowX": false,
       "scrollWidth": 1440,
@@ -1555,9 +1334,7 @@
       "variant": "desktop-light",
       "route": "/organizer/events/event-6/auto-group",
       "finalUrl": "/organizer/events/event-6/auto-group",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Hyfe — Hackathon Lyfe",
       "overflowX": false,
@@ -1576,21 +1353,12 @@
       "variant": "desktop-light",
       "route": "/organizer/events/event-6/roster",
       "finalUrl": "/organizer/events/event-6/roster",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
-      "axe": [
-        {
-          "id": "color-contrast",
-          "impact": "serious",
-          "n": 15,
-          "sample": "li:nth-child(1) > .min-w-0.gap-0\\.5.flex-col > .gap-2.flex-wrap.items-center > .text-xs.font-medium"
-        }
-      ],
+      "errors": [],
+      "axe": [],
       "title": "Hyfe — Hackathon Lyfe",
       "overflowX": false,
       "scrollWidth": 1440,
-      "height": 1396,
+      "height": 1404,
       "interactive": 37,
       "brokenImages": [],
       "h1": [
@@ -1604,14 +1372,12 @@
       "variant": "desktop-light",
       "route": "/organizer/events/event-6/judging",
       "finalUrl": "/organizer/events/event-6/judging",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Hyfe — Hackathon Lyfe",
       "overflowX": false,
       "scrollWidth": 1440,
-      "height": 1118,
+      "height": 1146,
       "interactive": 22,
       "brokenImages": [],
       "h1": [
@@ -1625,21 +1391,12 @@
       "variant": "desktop-light",
       "route": "/organizer/events/event-6/sponsors",
       "finalUrl": "/organizer/events/event-6/sponsors",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
-      "axe": [
-        {
-          "id": "svg-img-alt",
-          "impact": "serious",
-          "n": 1,
-          "sample": "svg[height=\"112\"]"
-        }
-      ],
+      "errors": [],
+      "axe": [],
       "title": "Hyfe — Hackathon Lyfe",
       "overflowX": false,
       "scrollWidth": 1440,
-      "height": 1122,
+      "height": 1130,
       "interactive": 16,
       "brokenImages": [],
       "h1": [
@@ -1653,9 +1410,7 @@
       "variant": "desktop-light",
       "route": "/organizer/events/event-6/report",
       "finalUrl": "/organizer/events/event-6/report",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Post-event report · Hyfe",
       "overflowX": false,
@@ -1664,8 +1419,7 @@
       "interactive": 11,
       "brokenImages": [],
       "h1": [
-        "Aligarh Hack Day 2026",
-        "Post-event report"
+        "Aligarh Hack Day 2026"
       ],
       "smallTapTargets": 5,
       "file": "qa/screenshots/organizer/organizer_events_event-6_report--desktop-light.png"
@@ -1675,9 +1429,7 @@
       "variant": "desktop-light",
       "route": "/organizer/templates",
       "finalUrl": "/organizer/templates",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Message templates · Hyfe",
       "overflowX": false,
@@ -1696,27 +1448,12 @@
       "variant": "desktop-light",
       "route": "/organizer/playbook",
       "finalUrl": "/organizer/playbook",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
-      "axe": [
-        {
-          "id": "aria-progressbar-name",
-          "impact": "serious",
-          "n": 1,
-          "sample": ".overflow-x-hidden"
-        },
-        {
-          "id": "aria-prohibited-attr",
-          "impact": "serious",
-          "n": 5,
-          "sample": "section:nth-child(3) > ol > li:nth-child(1) > .bg-foreground.text-background.rounded-sm"
-        }
-      ],
+      "errors": [],
+      "axe": [],
       "title": "Your hackathon, step by step · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
-      "height": 1216,
+      "height": 1224,
       "interactive": 6,
       "brokenImages": [],
       "h1": [
@@ -1730,9 +1467,7 @@
       "variant": "desktop-light",
       "route": "/inbox",
       "finalUrl": "/inbox",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Inbox · Hyfe",
       "overflowX": false,
@@ -1751,9 +1486,7 @@
       "variant": "desktop-dark",
       "route": "/dashboard",
       "finalUrl": "/dashboard",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Home · Hyfe",
       "overflowX": false,
@@ -1772,9 +1505,7 @@
       "variant": "desktop-dark",
       "route": "/organizer/events",
       "finalUrl": "/organizer/events",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "My events · Hyfe",
       "overflowX": false,
@@ -1793,14 +1524,12 @@
       "variant": "desktop-dark",
       "route": "/organizer/events/new",
       "finalUrl": "/organizer/events/new",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Create event · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
-      "height": 1936,
+      "height": 1944,
       "interactive": 32,
       "brokenImages": [],
       "h1": [
@@ -1814,9 +1543,7 @@
       "variant": "desktop-dark",
       "route": "/organizer/events/event-6",
       "finalUrl": "/organizer/events/event-6",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Hyfe — Hackathon Lyfe",
       "overflowX": false,
@@ -1835,14 +1562,12 @@
       "variant": "desktop-dark",
       "route": "/organizer/events/event-6/edit",
       "finalUrl": "/organizer/events/event-6/edit",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Hyfe — Hackathon Lyfe",
       "overflowX": false,
       "scrollWidth": 1440,
-      "height": 2024,
+      "height": 2032,
       "interactive": 40,
       "brokenImages": [],
       "h1": [
@@ -1856,9 +1581,7 @@
       "variant": "desktop-dark",
       "route": "/organizer/events/event-6/feed/compose",
       "finalUrl": "/organizer/events/event-6/feed/compose",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Hyfe — Hackathon Lyfe",
       "overflowX": false,
@@ -1877,9 +1600,7 @@
       "variant": "desktop-dark",
       "route": "/organizer/events/event-6/auto-group",
       "finalUrl": "/organizer/events/event-6/auto-group",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Hyfe — Hackathon Lyfe",
       "overflowX": false,
@@ -1898,14 +1619,12 @@
       "variant": "desktop-dark",
       "route": "/organizer/events/event-6/roster",
       "finalUrl": "/organizer/events/event-6/roster",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Hyfe — Hackathon Lyfe",
       "overflowX": false,
       "scrollWidth": 1440,
-      "height": 1396,
+      "height": 1404,
       "interactive": 37,
       "brokenImages": [],
       "h1": [
@@ -1919,14 +1638,12 @@
       "variant": "desktop-dark",
       "route": "/organizer/events/event-6/judging",
       "finalUrl": "/organizer/events/event-6/judging",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Hyfe — Hackathon Lyfe",
       "overflowX": false,
       "scrollWidth": 1440,
-      "height": 1118,
+      "height": 1146,
       "interactive": 22,
       "brokenImages": [],
       "h1": [
@@ -1940,14 +1657,12 @@
       "variant": "desktop-dark",
       "route": "/organizer/events/event-6/sponsors",
       "finalUrl": "/organizer/events/event-6/sponsors",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Hyfe — Hackathon Lyfe",
       "overflowX": false,
       "scrollWidth": 1440,
-      "height": 1122,
+      "height": 1130,
       "interactive": 16,
       "brokenImages": [],
       "h1": [
@@ -1961,9 +1676,7 @@
       "variant": "desktop-dark",
       "route": "/organizer/events/event-6/report",
       "finalUrl": "/organizer/events/event-6/report",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Post-event report · Hyfe",
       "overflowX": false,
@@ -1972,8 +1685,7 @@
       "interactive": 11,
       "brokenImages": [],
       "h1": [
-        "Aligarh Hack Day 2026",
-        "Post-event report"
+        "Aligarh Hack Day 2026"
       ],
       "smallTapTargets": 5,
       "file": "qa/screenshots/organizer/organizer_events_event-6_report--desktop-dark.png"
@@ -1983,9 +1695,7 @@
       "variant": "desktop-dark",
       "route": "/organizer/templates",
       "finalUrl": "/organizer/templates",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Message templates · Hyfe",
       "overflowX": false,
@@ -2004,14 +1714,12 @@
       "variant": "desktop-dark",
       "route": "/organizer/playbook",
       "finalUrl": "/organizer/playbook",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Your hackathon, step by step · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
-      "height": 1216,
+      "height": 1224,
       "interactive": 6,
       "brokenImages": [],
       "h1": [
@@ -2025,9 +1733,7 @@
       "variant": "desktop-dark",
       "route": "/inbox",
       "finalUrl": "/inbox",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Inbox · Hyfe",
       "overflowX": false,
@@ -2046,14 +1752,12 @@
       "variant": "mobile-light",
       "route": "/dashboard",
       "finalUrl": "/dashboard",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Home · Hyfe",
       "overflowX": false,
       "scrollWidth": 390,
-      "height": 1158,
+      "height": 1162,
       "interactive": 6,
       "brokenImages": [],
       "h1": [
@@ -2067,9 +1771,7 @@
       "variant": "mobile-light",
       "route": "/organizer/events",
       "finalUrl": "/organizer/events",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "My events · Hyfe",
       "overflowX": false,
@@ -2088,20 +1790,18 @@
       "variant": "mobile-light",
       "route": "/organizer/events/new",
       "finalUrl": "/organizer/events/new",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Create event · Hyfe",
       "overflowX": false,
       "scrollWidth": 390,
-      "height": 2448,
+      "height": 2612,
       "interactive": 32,
       "brokenImages": [],
       "h1": [
         "Create event"
       ],
-      "smallTapTargets": 12,
+      "smallTapTargets": 2,
       "file": "qa/screenshots/organizer/organizer_events_new--mobile-light.png"
     },
     {
@@ -2109,20 +1809,18 @@
       "variant": "mobile-light",
       "route": "/organizer/events/event-6",
       "finalUrl": "/organizer/events/event-6",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Hyfe — Hackathon Lyfe",
       "overflowX": false,
       "scrollWidth": 390,
-      "height": 1344,
+      "height": 1362,
       "interactive": 15,
       "brokenImages": [],
       "h1": [
         "Aligarh Hack Day 2026"
       ],
-      "smallTapTargets": 3,
+      "smallTapTargets": 1,
       "file": "qa/screenshots/organizer/organizer_events_event-6--mobile-light.png"
     },
     {
@@ -2130,20 +1828,18 @@
       "variant": "mobile-light",
       "route": "/organizer/events/event-6/edit",
       "finalUrl": "/organizer/events/event-6/edit",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Hyfe — Hackathon Lyfe",
       "overflowX": false,
       "scrollWidth": 390,
-      "height": 2666,
+      "height": 2844,
       "interactive": 40,
       "brokenImages": [],
       "h1": [
         "Aligarh Hack Day 2026"
       ],
-      "smallTapTargets": 13,
+      "smallTapTargets": 1,
       "file": "qa/screenshots/organizer/organizer_events_event-6_edit--mobile-light.png"
     },
     {
@@ -2151,20 +1847,18 @@
       "variant": "mobile-light",
       "route": "/organizer/events/event-6/feed/compose",
       "finalUrl": "/organizer/events/event-6/feed/compose",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Hyfe — Hackathon Lyfe",
       "overflowX": false,
       "scrollWidth": 390,
-      "height": 844,
+      "height": 910,
       "interactive": 17,
       "brokenImages": [],
       "h1": [
         "Aligarh Hack Day 2026"
       ],
-      "smallTapTargets": 9,
+      "smallTapTargets": 1,
       "file": "qa/screenshots/organizer/organizer_events_event-6_feed_compose--mobile-light.png"
     },
     {
@@ -2172,20 +1866,18 @@
       "variant": "mobile-light",
       "route": "/organizer/events/event-6/auto-group",
       "finalUrl": "/organizer/events/event-6/auto-group",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Hyfe — Hackathon Lyfe",
       "overflowX": false,
       "scrollWidth": 390,
-      "height": 898,
+      "height": 924,
       "interactive": 13,
       "brokenImages": [],
       "h1": [
         "Aligarh Hack Day 2026"
       ],
-      "smallTapTargets": 3,
+      "smallTapTargets": 1,
       "file": "qa/screenshots/organizer/organizer_events_event-6_auto-group--mobile-light.png"
     },
     {
@@ -2193,20 +1885,18 @@
       "variant": "mobile-light",
       "route": "/organizer/events/event-6/roster",
       "finalUrl": "/organizer/events/event-6/roster",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Hyfe — Hackathon Lyfe",
       "overflowX": false,
       "scrollWidth": 390,
-      "height": 2332,
+      "height": 2484,
       "interactive": 37,
       "brokenImages": [],
       "h1": [
         "Aligarh Hack Day 2026"
       ],
-      "smallTapTargets": 26,
+      "smallTapTargets": 16,
       "file": "qa/screenshots/organizer/organizer_events_event-6_roster--mobile-light.png"
     },
     {
@@ -2214,20 +1904,18 @@
       "variant": "mobile-light",
       "route": "/organizer/events/event-6/judging",
       "finalUrl": "/organizer/events/event-6/judging",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Hyfe — Hackathon Lyfe",
       "overflowX": false,
       "scrollWidth": 390,
-      "height": 1366,
+      "height": 1428,
       "interactive": 22,
       "brokenImages": [],
       "h1": [
         "Aligarh Hack Day 2026"
       ],
-      "smallTapTargets": 12,
+      "smallTapTargets": 10,
       "file": "qa/screenshots/organizer/organizer_events_event-6_judging--mobile-light.png"
     },
     {
@@ -2235,20 +1923,18 @@
       "variant": "mobile-light",
       "route": "/organizer/events/event-6/sponsors",
       "finalUrl": "/organizer/events/event-6/sponsors",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Hyfe — Hackathon Lyfe",
       "overflowX": false,
       "scrollWidth": 390,
-      "height": 1710,
+      "height": 1752,
       "interactive": 16,
       "brokenImages": [],
       "h1": [
         "Aligarh Hack Day 2026"
       ],
-      "smallTapTargets": 10,
+      "smallTapTargets": 4,
       "file": "qa/screenshots/organizer/organizer_events_event-6_sponsors--mobile-light.png"
     },
     {
@@ -2256,9 +1942,7 @@
       "variant": "mobile-light",
       "route": "/organizer/events/event-6/report",
       "finalUrl": "/organizer/events/event-6/report",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Post-event report · Hyfe",
       "overflowX": false,
@@ -2267,10 +1951,9 @@
       "interactive": 11,
       "brokenImages": [],
       "h1": [
-        "Aligarh Hack Day 2026",
-        "Post-event report"
+        "Aligarh Hack Day 2026"
       ],
-      "smallTapTargets": 5,
+      "smallTapTargets": 1,
       "file": "qa/screenshots/organizer/organizer_events_event-6_report--mobile-light.png"
     },
     {
@@ -2278,9 +1961,7 @@
       "variant": "mobile-light",
       "route": "/organizer/templates",
       "finalUrl": "/organizer/templates",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Message templates · Hyfe",
       "overflowX": false,
@@ -2291,7 +1972,7 @@
       "h1": [
         "Message templates"
       ],
-      "smallTapTargets": 7,
+      "smallTapTargets": 1,
       "file": "qa/screenshots/organizer/organizer_templates--mobile-light.png"
     },
     {
@@ -2299,14 +1980,12 @@
       "variant": "mobile-light",
       "route": "/organizer/playbook",
       "finalUrl": "/organizer/playbook",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Your hackathon, step by step · Hyfe",
       "overflowX": false,
       "scrollWidth": 390,
-      "height": 1600,
+      "height": 1640,
       "interactive": 6,
       "brokenImages": [],
       "h1": [
@@ -2320,9 +1999,7 @@
       "variant": "mobile-light",
       "route": "/inbox",
       "finalUrl": "/inbox",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Inbox · Hyfe",
       "overflowX": false,
@@ -2341,17 +2018,8 @@
       "variant": "desktop-light",
       "route": "/dashboard",
       "finalUrl": "/dashboard",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
-      "axe": [
-        {
-          "id": "color-contrast",
-          "impact": "serious",
-          "n": 5,
-          "sample": "a[href$=\"user-3\"] > .gap-3.items-center > .font-medium"
-        }
-      ],
+      "errors": [],
+      "axe": [],
       "title": "Home · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
@@ -2369,16 +2037,8 @@
       "variant": "desktop-light",
       "route": "/recruiter/talent",
       "finalUrl": "/recruiter/talent",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [
-        {
-          "id": "color-contrast",
-          "impact": "serious",
-          "n": 34,
-          "sample": "a[href$=\"user-4\"] > .flex-wrap.gap-2.items-center > .text-xs.font-medium"
-        },
         {
           "id": "landmark-unique",
           "impact": "moderate",
@@ -2389,13 +2049,13 @@
       "title": "Talent · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
-      "height": 3433,
-      "interactive": 91,
+      "height": 2107,
+      "interactive": 64,
       "brokenImages": [],
       "h1": [
         "Talent"
       ],
-      "smallTapTargets": 49,
+      "smallTapTargets": 35,
       "file": "qa/screenshots/recruiter/recruiter_talent--desktop-light.png"
     },
     {
@@ -2403,9 +2063,7 @@
       "variant": "desktop-light",
       "route": "/recruiter/talent/user-1",
       "finalUrl": "/recruiter/talent/user-1",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Priya Rao · Hyfe",
       "overflowX": false,
@@ -2424,9 +2082,7 @@
       "variant": "desktop-light",
       "route": "/recruiter/shortlist",
       "finalUrl": "/recruiter/shortlist",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Shortlist · Hyfe",
       "overflowX": false,
@@ -2445,9 +2101,7 @@
       "variant": "desktop-light",
       "route": "/recruiter/interviews",
       "finalUrl": "/recruiter/interviews",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Interviews · Hyfe",
       "overflowX": false,
@@ -2466,17 +2120,8 @@
       "variant": "desktop-light",
       "route": "/recruiter/talent/message?small=1",
       "finalUrl": "/recruiter/talent/message?small=1",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
-      "axe": [
-        {
-          "id": "link-in-text-block",
-          "impact": "serious",
-          "n": 1,
-          "sample": ".underline-offset-4"
-        }
-      ],
+      "errors": [],
+      "axe": [],
       "title": "Message candidates · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
@@ -2494,9 +2139,7 @@
       "variant": "desktop-light",
       "route": "/recruiter/judging/event-8",
       "finalUrl": "/recruiter/judging/event-8",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Judging · Fintech for Bharat 2026 · Hyfe",
       "overflowX": false,
@@ -2515,9 +2158,7 @@
       "variant": "desktop-light",
       "route": "/inbox",
       "finalUrl": "/inbox",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Inbox · Hyfe",
       "overflowX": false,
@@ -2536,9 +2177,7 @@
       "variant": "desktop-light",
       "route": "/company/recruiter-0",
       "finalUrl": "/company/recruiter-0",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Nimbus Labs · Hyfe",
       "overflowX": false,
@@ -2557,9 +2196,7 @@
       "variant": "desktop-dark",
       "route": "/dashboard",
       "finalUrl": "/dashboard",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Home · Hyfe",
       "overflowX": false,
@@ -2578,20 +2215,18 @@
       "variant": "desktop-dark",
       "route": "/recruiter/talent",
       "finalUrl": "/recruiter/talent",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Talent · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
-      "height": 3433,
-      "interactive": 91,
+      "height": 2107,
+      "interactive": 64,
       "brokenImages": [],
       "h1": [
         "Talent"
       ],
-      "smallTapTargets": 49,
+      "smallTapTargets": 35,
       "file": "qa/screenshots/recruiter/recruiter_talent--desktop-dark.png"
     },
     {
@@ -2599,9 +2234,7 @@
       "variant": "desktop-dark",
       "route": "/recruiter/talent/user-1",
       "finalUrl": "/recruiter/talent/user-1",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Priya Rao · Hyfe",
       "overflowX": false,
@@ -2620,9 +2253,7 @@
       "variant": "desktop-dark",
       "route": "/recruiter/shortlist",
       "finalUrl": "/recruiter/shortlist",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Shortlist · Hyfe",
       "overflowX": false,
@@ -2641,9 +2272,7 @@
       "variant": "desktop-dark",
       "route": "/recruiter/interviews",
       "finalUrl": "/recruiter/interviews",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Interviews · Hyfe",
       "overflowX": false,
@@ -2662,9 +2291,7 @@
       "variant": "desktop-dark",
       "route": "/recruiter/talent/message?small=1",
       "finalUrl": "/recruiter/talent/message?small=1",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Message candidates · Hyfe",
       "overflowX": false,
@@ -2683,9 +2310,7 @@
       "variant": "desktop-dark",
       "route": "/recruiter/judging/event-8",
       "finalUrl": "/recruiter/judging/event-8",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Judging · Fintech for Bharat 2026 · Hyfe",
       "overflowX": false,
@@ -2704,9 +2329,7 @@
       "variant": "desktop-dark",
       "route": "/inbox",
       "finalUrl": "/inbox",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Inbox · Hyfe",
       "overflowX": false,
@@ -2725,9 +2348,7 @@
       "variant": "desktop-dark",
       "route": "/company/recruiter-0",
       "finalUrl": "/company/recruiter-0",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Nimbus Labs · Hyfe",
       "overflowX": false,
@@ -2746,14 +2367,12 @@
       "variant": "mobile-light",
       "route": "/dashboard",
       "finalUrl": "/dashboard",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Home · Hyfe",
       "overflowX": false,
       "scrollWidth": 390,
-      "height": 1230,
+      "height": 1204,
       "interactive": 10,
       "brokenImages": [],
       "h1": [
@@ -2767,20 +2386,18 @@
       "variant": "mobile-light",
       "route": "/recruiter/talent",
       "finalUrl": "/recruiter/talent",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Talent · Hyfe",
       "overflowX": false,
-      "scrollWidth": 437,
-      "height": 3561,
-      "interactive": 91,
+      "scrollWidth": 449,
+      "height": 2259,
+      "interactive": 64,
       "brokenImages": [],
       "h1": [
         "Talent"
       ],
-      "smallTapTargets": 36,
+      "smallTapTargets": 1,
       "file": "qa/screenshots/recruiter/recruiter_talent--mobile-light.png"
     },
     {
@@ -2788,20 +2405,18 @@
       "variant": "mobile-light",
       "route": "/recruiter/talent/user-1",
       "finalUrl": "/recruiter/talent/user-1",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Priya Rao · Hyfe",
       "overflowX": false,
       "scrollWidth": 390,
-      "height": 1608,
+      "height": 1620,
       "interactive": 15,
       "brokenImages": [],
       "h1": [
         "Priya Rao"
       ],
-      "smallTapTargets": 16,
+      "smallTapTargets": 14,
       "file": "qa/screenshots/recruiter/recruiter_talent_user-1--mobile-light.png"
     },
     {
@@ -2809,9 +2424,7 @@
       "variant": "mobile-light",
       "route": "/recruiter/shortlist",
       "finalUrl": "/recruiter/shortlist",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Shortlist · Hyfe",
       "overflowX": false,
@@ -2822,7 +2435,7 @@
       "h1": [
         "Shortlist"
       ],
-      "smallTapTargets": 16,
+      "smallTapTargets": 7,
       "file": "qa/screenshots/recruiter/recruiter_shortlist--mobile-light.png"
     },
     {
@@ -2830,9 +2443,7 @@
       "variant": "mobile-light",
       "route": "/recruiter/interviews",
       "finalUrl": "/recruiter/interviews",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Interviews · Hyfe",
       "overflowX": false,
@@ -2843,7 +2454,7 @@
       "h1": [
         "Interviews"
       ],
-      "smallTapTargets": 5,
+      "smallTapTargets": 1,
       "file": "qa/screenshots/recruiter/recruiter_interviews--mobile-light.png"
     },
     {
@@ -2851,20 +2462,18 @@
       "variant": "mobile-light",
       "route": "/recruiter/talent/message?small=1",
       "finalUrl": "/recruiter/talent/message?small=1",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Message candidates · Hyfe",
       "overflowX": false,
       "scrollWidth": 390,
-      "height": 868,
+      "height": 896,
       "interactive": 6,
       "brokenImages": [],
       "h1": [
         "Message candidates"
       ],
-      "smallTapTargets": 4,
+      "smallTapTargets": 2,
       "file": "qa/screenshots/recruiter/recruiter_talent_message_small_1--mobile-light.png"
     },
     {
@@ -2872,9 +2481,7 @@
       "variant": "mobile-light",
       "route": "/recruiter/judging/event-8",
       "finalUrl": "/recruiter/judging/event-8",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Judging · Fintech for Bharat 2026 · Hyfe",
       "overflowX": false,
@@ -2893,9 +2500,7 @@
       "variant": "mobile-light",
       "route": "/inbox",
       "finalUrl": "/inbox",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Inbox · Hyfe",
       "overflowX": false,
@@ -2914,9 +2519,7 @@
       "variant": "mobile-light",
       "route": "/company/recruiter-0",
       "finalUrl": "/company/recruiter-0",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Nimbus Labs · Hyfe",
       "overflowX": false,
@@ -2935,9 +2538,7 @@
       "variant": "desktop-light",
       "route": "/dashboard",
       "finalUrl": "/dashboard",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Home · Hyfe",
       "overflowX": false,
@@ -2956,14 +2557,12 @@
       "variant": "desktop-light",
       "route": "/investor/discover",
       "finalUrl": "/investor/discover",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Discover events · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
-      "height": 1772,
+      "height": 1780,
       "interactive": 15,
       "brokenImages": [],
       "h1": [
@@ -2977,9 +2576,7 @@
       "variant": "desktop-light",
       "route": "/investor/events/event-6/sponsor",
       "finalUrl": "/investor/events/event-6/sponsor",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Packages · Aligarh Hack Day 2026 · Hyfe",
       "overflowX": false,
@@ -2998,17 +2595,8 @@
       "variant": "desktop-light",
       "route": "/investor/investments/investment-0",
       "finalUrl": "/investor/investments/investment-0",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
-      "axe": [
-        {
-          "id": "aria-prohibited-attr",
-          "impact": "serious",
-          "n": 1,
-          "sample": ".bg-foreground"
-        }
-      ],
+      "errors": [],
+      "axe": [],
       "title": "Investment tracking · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
@@ -3026,14 +2614,12 @@
       "variant": "desktop-light",
       "route": "/investor/investments/investment-past-demo/report",
       "finalUrl": "/investor/investments/investment-past-demo/report",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "ROI · Fintech for Bharat 2026 · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
-      "height": 915,
+      "height": 923,
       "interactive": 3,
       "brokenImages": [],
       "h1": [
@@ -3047,9 +2633,7 @@
       "variant": "desktop-light",
       "route": "/investor/portfolio",
       "finalUrl": "/investor/portfolio",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Portfolio · Hyfe",
       "overflowX": false,
@@ -3068,9 +2652,7 @@
       "variant": "desktop-light",
       "route": "/inbox",
       "finalUrl": "/inbox",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Inbox · Hyfe",
       "overflowX": false,
@@ -3089,9 +2671,7 @@
       "variant": "desktop-light",
       "route": "/company/investor-0",
       "finalUrl": "/company/investor-0",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Banyan Capital · Hyfe",
       "overflowX": false,
@@ -3110,9 +2690,7 @@
       "variant": "desktop-dark",
       "route": "/dashboard",
       "finalUrl": "/dashboard",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Home · Hyfe",
       "overflowX": false,
@@ -3131,14 +2709,12 @@
       "variant": "desktop-dark",
       "route": "/investor/discover",
       "finalUrl": "/investor/discover",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Discover events · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
-      "height": 1772,
+      "height": 1780,
       "interactive": 15,
       "brokenImages": [],
       "h1": [
@@ -3152,9 +2728,7 @@
       "variant": "desktop-dark",
       "route": "/investor/events/event-6/sponsor",
       "finalUrl": "/investor/events/event-6/sponsor",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Packages · Aligarh Hack Day 2026 · Hyfe",
       "overflowX": false,
@@ -3173,9 +2747,7 @@
       "variant": "desktop-dark",
       "route": "/investor/investments/investment-0",
       "finalUrl": "/investor/investments/investment-0",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Investment tracking · Hyfe",
       "overflowX": false,
@@ -3194,14 +2766,12 @@
       "variant": "desktop-dark",
       "route": "/investor/investments/investment-past-demo/report",
       "finalUrl": "/investor/investments/investment-past-demo/report",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "ROI · Fintech for Bharat 2026 · Hyfe",
       "overflowX": false,
       "scrollWidth": 1440,
-      "height": 915,
+      "height": 923,
       "interactive": 3,
       "brokenImages": [],
       "h1": [
@@ -3215,9 +2785,7 @@
       "variant": "desktop-dark",
       "route": "/investor/portfolio",
       "finalUrl": "/investor/portfolio",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Portfolio · Hyfe",
       "overflowX": false,
@@ -3236,9 +2804,7 @@
       "variant": "desktop-dark",
       "route": "/inbox",
       "finalUrl": "/inbox",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Inbox · Hyfe",
       "overflowX": false,
@@ -3257,9 +2823,7 @@
       "variant": "desktop-dark",
       "route": "/company/investor-0",
       "finalUrl": "/company/investor-0",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Banyan Capital · Hyfe",
       "overflowX": false,
@@ -3278,14 +2842,12 @@
       "variant": "mobile-light",
       "route": "/dashboard",
       "finalUrl": "/dashboard",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Home · Hyfe",
       "overflowX": false,
       "scrollWidth": 390,
-      "height": 1153,
+      "height": 1187,
       "interactive": 9,
       "brokenImages": [],
       "h1": [
@@ -3299,14 +2861,12 @@
       "variant": "mobile-light",
       "route": "/investor/discover",
       "finalUrl": "/investor/discover",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Discover events · Hyfe",
       "overflowX": false,
       "scrollWidth": 390,
-      "height": 1968,
+      "height": 2036,
       "interactive": 15,
       "brokenImages": [],
       "h1": [
@@ -3320,14 +2880,12 @@
       "variant": "mobile-light",
       "route": "/investor/events/event-6/sponsor",
       "finalUrl": "/investor/events/event-6/sponsor",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Packages · Aligarh Hack Day 2026 · Hyfe",
       "overflowX": false,
       "scrollWidth": 390,
-      "height": 1640,
+      "height": 1704,
       "interactive": 4,
       "brokenImages": [],
       "h1": [
@@ -3341,14 +2899,12 @@
       "variant": "mobile-light",
       "route": "/investor/investments/investment-0",
       "finalUrl": "/investor/investments/investment-0",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Investment tracking · Hyfe",
       "overflowX": false,
       "scrollWidth": 390,
-      "height": 1166,
+      "height": 1172,
       "interactive": 1,
       "brokenImages": [],
       "h1": [
@@ -3362,14 +2918,12 @@
       "variant": "mobile-light",
       "route": "/investor/investments/investment-past-demo/report",
       "finalUrl": "/investor/investments/investment-past-demo/report",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "ROI · Fintech for Bharat 2026 · Hyfe",
       "overflowX": false,
       "scrollWidth": 390,
-      "height": 1549,
+      "height": 1589,
       "interactive": 3,
       "brokenImages": [],
       "h1": [
@@ -3383,14 +2937,12 @@
       "variant": "mobile-light",
       "route": "/investor/portfolio",
       "finalUrl": "/investor/portfolio",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Portfolio · Hyfe",
       "overflowX": false,
       "scrollWidth": 390,
-      "height": 1177,
+      "height": 1163,
       "interactive": 3,
       "brokenImages": [],
       "h1": [
@@ -3404,9 +2956,7 @@
       "variant": "mobile-light",
       "route": "/inbox",
       "finalUrl": "/inbox",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Inbox · Hyfe",
       "overflowX": false,
@@ -3425,14 +2975,12 @@
       "variant": "mobile-light",
       "route": "/company/investor-0",
       "finalUrl": "/company/investor-0",
-      "errors": [
-        "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozill"
-      ],
+      "errors": [],
       "axe": [],
       "title": "Banyan Capital · Hyfe",
       "overflowX": false,
       "scrollWidth": 390,
-      "height": 877,
+      "height": 881,
       "interactive": 2,
       "brokenImages": [],
       "h1": [

@@ -3,13 +3,15 @@ import type { TrustScoreBreakdown } from "@/lib/mock-data"
 import { scoreColor } from "@/lib/score-color"
 
 // The trust score with what backs it — never a bare number (critique 02/04).
-export function TrustSummary({ trust }: { trust: TrustScoreBreakdown }) {
+// `onHyfe` is how many of those hackathons happened on Hyfe; the totals can include
+// events elsewhere, and the UI says so rather than leaving the numbers to disagree.
+export function TrustSummary({ trust, onHyfe }: { trust: TrustScoreBreakdown; onHyfe?: number }) {
   const sources = [
     trust.connected.github &&
       `GitHub: ${trust.github.reposShown} repos, ${trust.github.contributionsShown} contributions, ${trust.github.starsShown} stars`,
     trust.connected.linkedin &&
       `LinkedIn: ${trust.linkedin.endorsementsShown} endorsements, ${trust.linkedin.connectionsShown} connections`,
-    `Hackathons: ${trust.hackathonHistory.participations} entered, ${trust.hackathonHistory.wins} won`,
+    `Hackathons: ${trust.hackathonHistory.participations} entered${onHyfe !== undefined && onHyfe < trust.hackathonHistory.participations ? ` (${onHyfe} on Hyfe)` : ""}, ${trust.hackathonHistory.wins} won`,
   ].filter(Boolean) as string[]
 
   return (

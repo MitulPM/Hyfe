@@ -63,6 +63,13 @@ export function applyPersonas() {
   studentProfile.trustScore.github = { reposShown: 18, contributionsShown: 412, starsShown: 37 }
   studentProfile.trustScore.linkedin = { endorsementsShown: 11, connectionsShown: 240 }
 
+  // Their role on every team is one of their (pinned) skills, not whatever the
+  // generator assigned before the persona was applied (ux-12).
+  for (const team of teams) {
+    const me = team.members.find((m) => m.userId === STUDENT_ID)
+    if (me && !studentProfile.skills.includes(me.role)) me.role = studentProfile.skills[0]
+  }
+
   // Organizer side: exactly one event, their first — registration open, in Aligarh.
   const organizer = organizerProfiles.find((o) => o.userId === STUDENT_ID)!
   const firstEvent =

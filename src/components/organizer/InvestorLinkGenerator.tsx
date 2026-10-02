@@ -29,7 +29,7 @@ export function InvestorLinkGenerator({ eventId }: { eventId: string }) {
     <Section title="Your investor link" description="Anyone who scans or opens it lands on your event's packages and can sign up in under a minute.">
       <div className="border-border flex flex-wrap items-center gap-5 rounded-lg border p-4">
         <div ref={qrRef} className="rounded-md bg-white p-2">
-          <QRCodeSVG value={url} size={112} />
+          <QRCodeSVG value={url} size={112} title={`QR code for ${url}`} role="img" />
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <code className="bg-muted rounded px-2 py-1 text-xs break-all">{url}</code>

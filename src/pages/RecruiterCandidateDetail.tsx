@@ -62,7 +62,7 @@ export function RecruiterCandidateDetail() {
         </div>
         <div className="flex flex-wrap gap-2">
           {candidate.skills.map((skill) => (
-            <Badge key={skill}>{skill}</Badge>
+            <Badge key={skill} variant="secondary">{skill}</Badge>
           ))}
           {candidate.interests.map((i) => (
             <Badge key={i} variant="outline">
@@ -73,7 +73,7 @@ export function RecruiterCandidateDetail() {
       </div>
 
       <Section title="Trust score">
-        <TrustSummary trust={candidate.trustScore} />
+        <TrustSummary trust={candidate.trustScore} onHyfe={candidate.pastHackathons.length} />
       </Section>
 
       <Section title={`Projects (${projects.length})`}>

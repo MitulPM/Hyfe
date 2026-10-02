@@ -106,11 +106,11 @@ export function InvestorInvestmentTrackingDashboard() {
           {investment.expenseLedger.map((entry, i) => (
             <li key={entry.label} className={cn("flex items-start gap-3 border-l-2 py-3 pl-4", entry.milestoneReached ? "border-foreground" : "border-border")}>
               {entry.milestoneReached ? (
-                <span className="bg-foreground text-background mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full" aria-label="Reached">
+                <span className="bg-foreground text-background mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full" role="img" aria-label="Reached">
                   <Check className="size-3" />
                 </span>
               ) : (
-                <Circle className="text-muted-foreground mt-0.5 size-5 shrink-0" aria-label="Not yet" />
+                <Circle className="text-muted-foreground mt-0.5 size-5 shrink-0" role="img" aria-label="Not yet" />
               )}
               <span className="flex flex-1 flex-col gap-0.5">
                 <span className={cn("text-sm font-medium", !entry.milestoneReached && "text-muted-foreground")}>{entry.label}</span>

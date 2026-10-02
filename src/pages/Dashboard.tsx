@@ -1,6 +1,7 @@
 import { BookOpen } from "lucide-react"
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 import { Link } from "react-router"
+import { ListRow, listClass } from "@/components/app/ListRow"
 import { PageHeader } from "@/components/app/PageHeader"
 import { Section } from "@/components/app/Section"
 import { StatBlock } from "@/components/app/StatBlock"
@@ -32,8 +33,6 @@ function registrationSeries(event: Event) {
 }
 
 const linkClass = "text-sm font-medium underline-offset-4 hover:underline"
-const listClass = "border-border divide-border divide-y rounded-lg border"
-const rowLinkClass = "hover:bg-muted/60 flex flex-wrap items-center justify-between gap-3 p-3 text-sm transition-colors"
 
 function ParticipantDashboard() {
   const { userId, user: viewerUser, participant } = useViewer()
@@ -113,12 +112,12 @@ function ParticipantDashboard() {
           <ul className={listClass}>
             {suggested.map(({ event }) => (
               <li key={event.id}>
-                <Link to={`/events/${event.id}`} className={rowLinkClass}>
+                <ListRow to={`/events/${event.id}`}>
                   <span className="font-medium">{event.title}</span>
                   <span className="text-muted-foreground">
                     {event.mode === "online" ? "Online" : event.city} · closes {formatDate(event.dates.regDeadline)}
                   </span>
-                </Link>
+                </ListRow>
               </li>
             ))}
           </ul>
@@ -132,10 +131,10 @@ function ParticipantDashboard() {
           <ul className={listClass}>
             {activeEvents.map((e) => (
               <li key={e.id}>
-                <Link to={`/participant/my-team?eventId=${e.id}`} className={rowLinkClass}>
+                <ListRow to={`/participant/my-team?eventId=${e.id}`}>
                   <span className="font-medium">{e.title}</span>
                   <StatusBadge status={e.status} />
-                </Link>
+                </ListRow>
               </li>
             ))}
           </ul>
@@ -172,7 +171,7 @@ function OrganizerDashboard() {
             <span className="text-muted-foreground text-sm">
               Timeline, budget and sponsor outreach — {done} of {PLAYBOOK.length} steps done.
             </span>
-            <Progress value={(done / PLAYBOOK.length) * 100} className="h-1.5 max-w-xs" />
+            <Progress value={(done / PLAYBOOK.length) * 100} className="h-1.5 max-w-xs" aria-label="Playbook progress" />
           </span>
         </Link>
       )}
@@ -246,10 +245,10 @@ function OrganizerDashboard() {
               <ul className={listClass}>
                 {mine.map((e) => (
                   <li key={e.id}>
-                    <Link to={`/organizer/events/${e.id}`} className={rowLinkClass}>
+                    <ListRow to={`/organizer/events/${e.id}`}>
                       <span className="font-medium">{e.title}</span>
                       <StatusBadge status={e.status} />
-                    </Link>
+                    </ListRow>
                   </li>
                 ))}
               </ul>
@@ -302,7 +301,7 @@ function RecruiterDashboard() {
             const best = bestHackathon(p)
             return (
               <li key={p.userId}>
-                <Link to={`/recruiter/talent/${p.userId}`} className={rowLinkClass}>
+                <ListRow to={`/recruiter/talent/${p.userId}`}>
                   <span>
                     <span className="font-medium">{getUser(p.userId)?.name}</span>
                     <span className="text-muted-foreground"> · {p.skills.join(", ")}</span>
@@ -313,7 +312,7 @@ function RecruiterDashboard() {
                       Trust {p.trustScore.overallScore}
                     </span>
                   </span>
-                </Link>
+                </ListRow>
               </li>
             )
           })}
@@ -329,10 +328,10 @@ function RecruiterDashboard() {
               const event = getEvent(inv.eventId)
               return (
                 <li key={inv.eventId}>
-                  <Link to={inv.status === "pending" ? "/inbox" : `/recruiter/judging/${inv.eventId}`} className={rowLinkClass}>
+                  <ListRow to={inv.status === "pending" ? "/inbox" : `/recruiter/judging/${inv.eventId}`}>
                     <span className="font-medium">{event?.title}</span>
-                    {inv.status === "pending" ? <StatusBadge status="pending" /> : event && <StatusBadge status={event.status} />}
-                  </Link>
+                    {inv.status === "pending" ? <StatusBadge status="pending" attention /> : event && <StatusBadge status={event.status} />}
+                  </ListRow>
                 </li>
               )
             })}
@@ -389,12 +388,12 @@ function InvestorDashboard() {
           <ul className={listClass}>
             {matches.map((event) => (
               <li key={event.id}>
-                <Link to={`/investor/events/${event.id}/sponsor`} className={rowLinkClass}>
+                <ListRow to={`/investor/events/${event.id}/sponsor`}>
                   <span className="font-medium">{event.title}</span>
                   <span className="text-muted-foreground">
                     {event.city} · from {formatINR(Math.min(...event.sponsorshipTiers.map((t) => t.price)))}
                   </span>
-                </Link>
+                </ListRow>
               </li>
             ))}
           </ul>
@@ -414,13 +413,13 @@ function InvestorDashboard() {
                   : `/investor/events/${i.eventId}/sponsor`
               return (
                 <li key={i.id}>
-                  <Link to={to} className={rowLinkClass}>
+                  <ListRow to={to}>
                     <span>
                       <span className="font-medium">{event?.title}</span>
                       <span className="text-muted-foreground"> · {i.tier}</span>
                     </span>
                     <StatusBadge status={i.status} />
-                  </Link>
+                  </ListRow>
                 </li>
               )
             })}

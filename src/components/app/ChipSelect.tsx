@@ -27,7 +27,7 @@ export function ChipSelect({ options, value, onChange, label, max }: ChipSelectP
             aria-pressed={selected}
             onClick={() => toggle(option)}
             className={cn(
-              "inline-flex items-center gap-1 rounded-full border px-3 py-1 text-sm transition-colors active:translate-y-px",
+              "inline-flex items-center gap-1 rounded-full border px-3 py-1 text-sm transition-colors active:translate-y-px pointer-coarse:min-h-10",
               selected
                 ? "border-foreground bg-foreground text-background"
                 : "border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground"

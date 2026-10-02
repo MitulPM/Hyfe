@@ -87,7 +87,7 @@ export function OrganizerPlaybook() {
       />
 
       <div className="flex items-center gap-3">
-        <Progress value={(completed / PLAYBOOK.length) * 100} className="h-2" />
+        <Progress value={(completed / PLAYBOOK.length) * 100} className="h-2" aria-label="Playbook progress" />
         <span className="shrink-0 text-sm" data-testid="playbook-progress">
           {completed} of {PLAYBOOK.length} done
         </span>
@@ -119,7 +119,7 @@ export function OrganizerPlaybook() {
               return (
                 <li key={item.id} className="border-border flex items-start gap-3 border-l-2 py-3 pl-4">
                   {auto ? (
-                    <span className="bg-foreground text-background mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-sm" aria-label="Done">
+                    <span className="bg-foreground text-background mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-sm" role="img" aria-label="Done">
                       <Check className="size-3" />
                     </span>
                   ) : (

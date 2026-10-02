@@ -129,7 +129,7 @@ export function DashboardLayout() {
   return (
     <div className="bg-background text-foreground min-h-svh md:grid md:grid-cols-[15rem_minmax(0,1fr)] print:block">
       <aside className="border-border sticky top-0 hidden h-svh flex-col gap-6 border-r p-3 md:flex print:hidden">
-        <Link to="/dashboard" className="px-2 pt-1 text-lg font-semibold tracking-tight">
+        <Link to="/dashboard" className="px-2 py-1.5 text-lg font-semibold tracking-tight">
           Hyfe
         </Link>
         <nav aria-label="Primary" className="flex flex-col gap-0.5">
@@ -167,7 +167,7 @@ export function DashboardLayout() {
 
       <div className="flex min-w-0 flex-col">
         <header className="border-border bg-background/95 sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b px-4 backdrop-blur print:hidden">
-          <Link to="/dashboard" className="text-lg font-semibold tracking-tight md:hidden">
+          <Link to="/dashboard" className="py-2 text-lg font-semibold tracking-tight md:hidden">
             Hyfe
           </Link>
           <Button
@@ -205,7 +205,7 @@ export function DashboardLayout() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-5xl px-4 pt-6 pb-28 md:pb-12">
+        <main className="mx-auto w-full max-w-6xl px-4 pt-6 pb-28 md:px-8 md:pb-12">
           {isLoading ? (
             <PageSkeleton />
           ) : (
@@ -219,7 +219,7 @@ export function DashboardLayout() {
       </div>
 
       <nav
-        aria-label="Primary"
+        aria-label="Primary (mobile)"
         className="border-border bg-background/95 fixed inset-x-0 bottom-0 z-30 grid border-t pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden print:hidden"
         style={{ gridTemplateColumns: `repeat(${Math.min(items.length, MOBILE_PRIMARY) + (items.length > MOBILE_PRIMARY ? 1 : 0)}, minmax(0, 1fr))` }}
       >
@@ -235,7 +235,7 @@ export function DashboardLayout() {
             <item.icon className="size-5" />
             {item.label}
             {item.badge && counts[item.badge] > 0 && (
-              <span className="bg-primary absolute top-1.5 left-1/2 ml-2 size-2 rounded-full" aria-label="Needs attention" />
+              <span className="bg-primary absolute top-1.5 left-1/2 ml-2 size-2 rounded-full" role="img" aria-label="Needs attention" />
             )}
           </NavLink>
         ))}

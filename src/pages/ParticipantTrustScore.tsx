@@ -94,7 +94,7 @@ export function ParticipantTrustScore() {
               <span className="flex flex-col gap-0.5">
                 <span className="font-medium">Hackathon history</span>
                 <span className="text-muted-foreground text-sm">
-                  {score.hackathonHistory.participations} entered · {score.hackathonHistory.wins} won
+                  {score.hackathonHistory.participations} entered ({profile.pastHackathons.length} on Hyfe) · {score.hackathonHistory.wins} won
                 </span>
               </span>
             </span>

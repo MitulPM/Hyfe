@@ -1,5 +1,5 @@
 import { useEffect } from "react"
-import { ThemeProvider } from "next-themes"
+import { ThemeProvider } from "@/lib/theme"
 import { RouterProvider } from "react-router"
 import { refreshStatuses } from "@/lib/db/store"
 import { SessionProvider } from "@/lib/session"
@@ -17,7 +17,7 @@ function App() {
 
   return (
     // Follows the OS color scheme by default; the toggle stores an override.
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+    <ThemeProvider>
       <SessionProvider>
         <RouterProvider router={router} />
       </SessionProvider>

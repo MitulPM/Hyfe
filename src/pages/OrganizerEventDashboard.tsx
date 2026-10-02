@@ -1,4 +1,3 @@
-import { ArrowRight } from "lucide-react"
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 import { Link, useParams } from "react-router"
 import { Section } from "@/components/app/Section"
@@ -7,6 +6,7 @@ import { useData } from "@/lib/db/store"
 import { formatDate } from "@/lib/format"
 import { getEvent } from "@/lib/mock-data"
 import { judgesWhoScored } from "@/lib/rules/leaderboard"
+import { ListRow } from "@/components/app/ListRow"
 
 const DAY_MS = 86_400_000
 
@@ -76,10 +76,9 @@ export function OrganizerEventDashboard() {
           <ul className="border-border divide-border divide-y rounded-lg border">
             {next.slice(0, 3).map((item, i) => (
               <li key={item.label}>
-                <Link to={item.to} className="hover:bg-muted/60 flex items-center justify-between gap-3 p-3 text-sm transition-colors">
+                <ListRow to={item.to}>
                   <span className={i === 0 ? "font-medium" : undefined}>{item.label}</span>
-                  <ArrowRight className="size-4 shrink-0" />
-                </Link>
+                </ListRow>
               </li>
             ))}
           </ul>

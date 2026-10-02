@@ -168,15 +168,23 @@ export function JudgingPanel({ event, judgeId, isOrganizer = false, memberHref =
                 Unpublish to correct
               </Button>
             ) : (
-              <Button
-                disabled={leaderboard.length === 0}
-                onClick={() => {
-                  publishLeaderboard(event.id)
-                  toast.success("Results published — teams and judges have been notified.")
-                }}
-              >
-                Publish results
-              </Button>
+              <span className="flex flex-col items-end gap-1">
+                <Button
+                  disabled={leaderboard.length === 0}
+                  aria-describedby={leaderboard.length === 0 ? "publish-reason" : undefined}
+                  onClick={() => {
+                    publishLeaderboard(event.id)
+                    toast.success("Results published — teams and judges have been notified.")
+                  }}
+                >
+                  Publish results
+                </Button>
+                {leaderboard.length === 0 && (
+                  <span id="publish-reason" className="text-muted-foreground text-xs">
+                    Score at least one team first
+                  </span>
+                )}
+              </span>
             )}
           </div>
         )}

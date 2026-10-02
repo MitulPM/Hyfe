@@ -82,6 +82,7 @@ function NotificationList({ title, items }: { title: string; items: Notification
             >
               <span
                 className={cn("mt-1.5 size-2 shrink-0 rounded-full", n.read ? "bg-transparent" : "bg-primary")}
+                role={n.read ? undefined : "img"}
                 aria-label={n.read ? undefined : "Unread"}
               />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">

@@ -103,7 +103,10 @@ export function InvestorSponsorshipTierDetail() {
       <Section title="Packages">
         {!sponsorable && <p className="text-muted-foreground text-sm">This event is already underway, so new sponsorships are closed.</p>}
         <ul className="grid gap-3 md:grid-cols-3">
-          {tiers.map((tier) => {
+          {tiers.map((tier, index) => {
+            // One recommended package gets the primary button (one primary action per
+            // view): the middle of the price ladder, unless the investor already chose.
+            const recommended = !existing && index === Math.floor((tiers.length - 1) / 2)
             const isThisTier = existing?.tier === tier.name && existing.status !== "declined"
             const taken = investments.filter((i) => i.eventId === event.id && i.tier === tier.name && i.status === "confirmed").length
             const full = tier.slots !== undefined && taken >= tier.slots && !isThisTier
@@ -114,7 +117,10 @@ export function InvestorSponsorshipTierDetail() {
                 className={cn("flex flex-col gap-3 rounded-xl border p-5", isThisTier ? "border-primary bg-primary/5" : "border-border")}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold">{tier.name}</span>
+                  <span className="flex items-center gap-2 font-semibold">
+                    {tier.name}
+                    {recommended && <span className="bg-primary text-primary-foreground rounded px-1.5 text-[11px] font-semibold">Recommended</span>}
+                  </span>
                   {tier.slots !== undefined && (
                     <span className="text-muted-foreground text-xs">
                       {Math.max(0, tier.slots - taken)} of {tier.slots} left
@@ -135,13 +141,24 @@ export function InvestorSponsorshipTierDetail() {
                 {isThisTier ? (
                   <StatusBadge status={existing!.status} />
                 ) : (
-                  <Button
-                    variant={existing?.status === "interested" ? "outline" : "default"}
-                    disabled={full || locked || !sponsorable}
-                    onClick={() => choose(tier)}
-                  >
-                    {full ? "Taken" : locked ? "You're confirmed elsewhere" : existing?.status === "interested" ? `Switch to ${tier.name}` : "Express interest"}
-                  </Button>
+                  <div className="flex flex-col gap-1">
+                    <Button
+                      variant={recommended ? "default" : "outline"}
+                      disabled={full || locked || !sponsorable}
+                      onClick={() => choose(tier)}
+                    >
+                      {existing?.status === "interested" ? `Switch to ${tier.name}` : "Express interest"}
+                    </Button>
+                    {(full || locked || !sponsorable) && (
+                      <p className="text-muted-foreground text-xs">
+                        {locked
+                          ? `You're already confirmed at ${existing!.tier}.`
+                          : full
+                            ? "All slots in this package are taken."
+                            : "This event is underway — sponsorships are closed."}
+                      </p>
+                    )}
+                  </div>
                 )}
               </li>
             )

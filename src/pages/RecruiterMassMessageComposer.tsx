@@ -170,7 +170,7 @@ export function RecruiterMassMessageComposer() {
       {!picked.length && (
         <p className="text-muted-foreground text-sm">
           Want specific people instead?{" "}
-          <Link to="/recruiter/shortlist" className="text-foreground underline-offset-4 hover:underline">
+          <Link to="/recruiter/shortlist" className="text-foreground underline underline-offset-4">
             Pick them from your shortlist
           </Link>
           .

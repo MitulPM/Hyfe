@@ -127,7 +127,7 @@ export function InvestorSignupLanding() {
           </Button>
           <p className="text-muted-foreground text-center text-xs">
             Already on Hyfe?{" "}
-            <Link to="/start?role=investor" className="text-foreground underline-offset-4 hover:underline">
+            <Link to="/start?role=investor" className="text-foreground underline underline-offset-4">
               Sign in
             </Link>
           </p>

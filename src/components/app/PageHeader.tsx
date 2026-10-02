@@ -9,11 +9,14 @@ interface PageHeaderProps {
   back?: { to: string; label: string }
   // Overrides the browser tab title when the visible title is too generic.
   documentTitle?: string
+  // Pages inside a layout that already has the page's H1 (the organizer event
+  // layout) use h2, so every page keeps exactly one H1.
+  as?: "h1" | "h2"
 }
 
 // The one page header pattern (Style Guide: hierarchy from weight and size, not
 // boxes). It also names the browser tab, so history and tabs are readable.
-export function PageHeader({ title, description, actions, back, documentTitle }: PageHeaderProps) {
+export function PageHeader({ title, description, actions, back, documentTitle, as: Heading = "h1" }: PageHeaderProps) {
   useEffect(() => {
     document.title = `${documentTitle ?? title} · Hyfe`
   }, [title, documentTitle])
@@ -31,7 +34,11 @@ export function PageHeader({ title, description, actions, back, documentTitle }:
       )}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+          <Heading
+            className={Heading === "h1" ? "text-3xl font-semibold tracking-tight text-balance md:text-4xl" : "text-xl font-semibold tracking-tight"}
+          >
+            {title}
+          </Heading>
           {description && <div className="text-muted-foreground text-sm">{description}</div>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

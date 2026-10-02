@@ -114,6 +114,11 @@
   [role="button"] {
     @apply transition-colors;
   }
+  /* One visible focus ring for everything focusable by keyboard. */
+  :where(a, button, input, select, textarea, [tabindex], [role="button"], [role="radio"], [role="tab"]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
 }
 
 /* Style Guide: motion is the polish layer, but never for people who opt out. */

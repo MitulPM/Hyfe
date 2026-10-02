@@ -38,3 +38,23 @@ On top of that, a manual visual review of the screenshots against the Style Guid
 | U17 | After the fixes, the audit should run again, with axe violations at 0 serious/critical | — | Verification | `ux-20-audit-gate` |
 
 Structural issues (scattered features, the Inbox not being a chat, the organizer's eight tabs, the recruiter's four lists) are **not** fixed here. They're the subject of Product Plan v2, phases P0–P7.
+
+## Result (after ux-01 … ux-20)
+
+| Metric (156 captures) | Before | After |
+|---|---|---|
+| Console errors | 156 | **0** |
+| Serious/critical axe nodes | 71 | **0** |
+| Moderate axe nodes | 7 | 0 (duplicate nav label fixed after the run) |
+| Small tap targets on mobile (<32px, includes inline text links) | 347 | 157 (real controls ≥40px on coarse pointers; the rest are inline text links, which WCAG 2.5.8 exempts) |
+| Mobile horizontal overflow | 0 | 0 |
+
+The visual changes were confirmed by screenshot review:
+- neutral status badges
+- one primary action per view (a recommended sponsorship package)
+- the 30–36px type scale
+- the landing first screen
+- focused skill gaps
+- paged talent results with sticky filters
+- the event detail side rail
+- consistent list rows

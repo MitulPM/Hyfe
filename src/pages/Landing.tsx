@@ -27,12 +27,15 @@ const HOW_IT_WORKS = [
 ]
 
 const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
+  // Content is never hidden: if the reveal never fires (print, link previews,
+  // full-page capture, reduced motion), the section is simply already in place.
+  hidden: { opacity: 1, y: 16 },
   show: { opacity: 1, y: 0 },
 }
 
-// Full marketing page — see docs/Page Specs - Common.md. Hero uses a
-// word-by-word reveal (SplitHeading), the rest fades in on scroll.
+// Full marketing page — see docs/Page Specs - Common.md. The first screen carries
+// the pitch, the way in for each role and live numbers (ux-09); the headline uses a
+// word-by-word reveal (SplitHeading) and later sections slide in on scroll.
 export function Landing() {
   useLenis()
   const { events, participantProfiles } = useData()
@@ -44,26 +47,46 @@ export function Landing() {
 
   return (
     <div>
-      <section className="mx-auto flex min-h-svh max-w-3xl flex-col items-center justify-center gap-6 px-4 text-center">
-        <SplitHeading text="Hyfe" className="text-6xl font-semibold tracking-tight sm:text-7xl" />
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.5, duration: 0.5 }}
-          className="text-muted-foreground max-w-lg text-lg"
-        >
-          Hackathon Lyfe — one platform connecting participants, organizers, recruiters, and
-          investors, reaching the cities the walled networks don't.
-        </motion.p>
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.7, duration: 0.4 }}
-        >
-          <Button size="lg" asChild>
-            <Link to="/start">Enter Hyfe</Link>
-          </Button>
-        </motion.div>
+      <section className="mx-auto flex min-h-[78svh] max-w-4xl flex-col items-center justify-center gap-7 px-4 pt-16 pb-10 text-center">
+        <SplitHeading text="Hyfe" className="text-6xl font-semibold tracking-tight sm:text-8xl" />
+        <p className="text-muted-foreground max-w-xl text-lg text-balance sm:text-xl">
+          One platform for hackathon builders, organizers, recruiters and sponsors — reaching the cities the walled
+          networks don't.
+        </p>
+        <Button size="lg" className="h-11 px-6 text-base" asChild>
+          <Link to="/start">Enter Hyfe</Link>
+        </Button>
+        <nav aria-label="Start as" className="flex flex-wrap justify-center gap-2">
+          {WHO_ARE_YOU.map((tile) => (
+            <Link
+              key={tile.role}
+              to={`/start?role=${tile.role}`}
+              className="border-border hover:border-foreground/40 rounded-full border px-3.5 py-1.5 text-sm transition-colors pointer-coarse:py-2.5"
+            >
+              I'm {tile.role === "investor" ? "a sponsor" : `a${tile.role === "organizer" ? "n" : ""} ${tile.role}`}
+            </Link>
+          ))}
+        </nav>
+        <dl className="text-muted-foreground mt-4 flex flex-wrap justify-center gap-x-8 gap-y-2 text-sm">
+          <div>
+            <dt className="sr-only">Hackathons</dt>
+            <dd>
+              <span className="text-foreground font-semibold">{events.length}</span> hackathons
+            </dd>
+          </div>
+          <div>
+            <dt className="sr-only">In tier-3/4/5 cities</dt>
+            <dd>
+              <span className="text-foreground font-semibold">{underserved}</span> in tier-3/4/5 cities
+            </dd>
+          </div>
+          <div>
+            <dt className="sr-only">Builders</dt>
+            <dd>
+              <span className="text-foreground font-semibold">{participantProfiles.length}</span> builders
+            </dd>
+          </div>
+        </dl>
       </section>
 
       <motion.section
@@ -72,7 +95,7 @@ export function Landing() {
         viewport={{ once: true, margin: "-80px" }}
         variants={fadeUp}
         transition={{ duration: 0.5 }}
-        className="mx-auto max-w-5xl px-4 py-20"
+        className="mx-auto max-w-5xl px-4 py-16"
       >
         <h2 className="mb-8 text-center text-sm font-medium tracking-wide text-muted-foreground uppercase">
           Who are you?
@@ -100,7 +123,7 @@ export function Landing() {
         viewport={{ once: true, margin: "-80px" }}
         variants={fadeUp}
         transition={{ duration: 0.5 }}
-        className="mx-auto max-w-5xl px-4 py-20"
+        className="mx-auto max-w-5xl px-4 py-16"
       >
         <div className="mb-10 flex items-end justify-between gap-4">
           <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">How it works</h2>
@@ -119,20 +142,6 @@ export function Landing() {
             </li>
           ))}
         </ol>
-        <dl className="border-border mt-14 grid grid-cols-3 gap-4 border-t pt-8">
-          <div>
-            <dt className="text-muted-foreground text-xs">Hackathons</dt>
-            <dd className="text-3xl font-semibold tracking-tight">{events.length}</dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground text-xs">In tier-3/4/5 cities</dt>
-            <dd className="text-3xl font-semibold tracking-tight">{underserved}</dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground text-xs">Builders</dt>
-            <dd className="text-3xl font-semibold tracking-tight">{participantProfiles.length}</dd>
-          </div>
-        </dl>
       </motion.section>
 
       {featured.length > 0 && (
@@ -142,7 +151,7 @@ export function Landing() {
           viewport={{ once: true, margin: "-80px" }}
           variants={fadeUp}
           transition={{ duration: 0.5 }}
-          className="mx-auto max-w-5xl px-4 py-20"
+          className="mx-auto max-w-5xl px-4 py-16"
         >
           <div className="mb-8 flex items-center justify-between">
             <h2 className="text-sm font-medium tracking-wide text-muted-foreground uppercase">

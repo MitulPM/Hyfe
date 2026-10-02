@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { useTheme } from "next-themes"
+import { useTheme } from "@/lib/theme"
 import { useNavigate } from "react-router"
 import { toast } from "sonner"
 import { ChipSelect } from "@/components/app/ChipSelect"
@@ -35,7 +35,7 @@ const rowClass = "border-border flex items-center justify-between gap-4 rounded-
 export function Settings() {
   const { activeRole, setActiveRole } = useSession()
   const navigate = useNavigate()
-  const { theme = "system", setTheme } = useTheme()
+  const { theme, setTheme } = useTheme()
   const { userId, user, participant, organizer, recruiter, investor } = useViewer()
   const { preferences } = useData()
   const prefs = preferences[userId] ?? { deadlineReminders: true, emailDigest: true }

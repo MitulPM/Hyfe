@@ -32,11 +32,15 @@ export function RecruiterTalentDirectory() {
   const { userId: recruiterId } = useViewer()
   const { participantProfiles, users, events, shortlists } = useData()
   const [filtersOpen, setFiltersOpen] = useState(false)
+  // Paging keeps the list scannable (ux-15); it resets when the query changes.
+  const PAGE = 20
+  const [shownFor, setShownFor] = useState({ key: "", count: PAGE })
   const filters = parseTalentFilters(searchParams)
   const rangeError = scoreRangeError(filters)
   const results = rangeError ? [] : resolveTalent(participantProfiles, filters)
   const filtered = hasActiveTalentFilters(filters)
   const queryString = searchParams.toString()
+  const shown = shownFor.key === queryString ? shownFor.count : PAGE
   const shortlist = shortlists[recruiterId] ?? []
 
   // Option lists come from live data, so people and events added this session appear.
@@ -208,7 +212,9 @@ export function RecruiterTalentDirectory() {
       />
 
       <div className="grid gap-8 lg:grid-cols-[18rem_minmax(0,1fr)]">
-        <aside className="hidden lg:block">{filterPanel}</aside>
+        <aside className="hidden lg:block">
+          <div className="sticky top-20 max-h-[calc(100svh-6rem)] overflow-y-auto pb-4">{filterPanel}</div>
+        </aside>
 
         <div className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center gap-2">
@@ -252,12 +258,12 @@ export function RecruiterTalentDirectory() {
             />
           ) : (
             <ul className="border-border divide-border divide-y rounded-lg border">
-              {results.map((candidate) => {
+              {results.slice(0, shown).map((candidate) => {
                 const user = getUser(candidate.userId)
                 const best = bestHackathon(candidate)
                 const isShortlisted = shortlist.includes(candidate.userId)
                 return (
-                  <li key={candidate.userId} className="hover:bg-muted/40 flex items-center gap-3 p-3 transition-colors">
+                  <li key={candidate.userId} className="hover:bg-muted/40 flex items-center gap-3 px-3 py-2.5 transition-colors">
                     <Avatar>
                       <AvatarImage src={user?.avatar} alt="" />
                       <AvatarFallback>{user?.name?.slice(0, 2)}</AvatarFallback>
@@ -292,6 +298,11 @@ export function RecruiterTalentDirectory() {
                 )
               })}
             </ul>
+          )}
+          {results.length > shown && (
+            <Button variant="outline" className="self-center" onClick={() => setShownFor({ key: queryString, count: shown + PAGE })}>
+              Show {Math.min(PAGE, results.length - shown)} more of {results.length - shown}
+            </Button>
           )}
         </div>
       </div>

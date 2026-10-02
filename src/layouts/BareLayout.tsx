@@ -6,7 +6,9 @@ import { Toaster } from "@/components/ui/sonner"
 export function BareLayout() {
   return (
     <div className="min-h-svh bg-background text-foreground">
-      <Outlet />
+      <main>
+        <Outlet />
+      </main>
       <Toaster />
     </div>
   )
