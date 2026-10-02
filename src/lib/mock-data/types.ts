@@ -1,0 +1,249 @@
+// Mirrors docs/Data Model.md — the single source of truth for entity shapes.
+// Seeded client-side, then owned by the persisted data layer in src/lib/db/.
+
+export type CityTier = 1 | 2 | 3 | 4 | 5
+
+export type Role = "participant" | "organizer" | "recruiter" | "investor"
+
+export interface User {
+  id: string
+  name: string
+  avatar: string
+  email: string
+  city: string
+  cityTier: CityTier
+  roles: Role[] // student pool can hold ["participant", "organizer"]; recruiter/investor are single-role
+  joinedDate: string
+}
+
+export interface TrustScoreBreakdown {
+  overallScore: number // 0-100
+  github: { reposShown: number; contributionsShown: number; starsShown: number }
+  linkedin: { endorsementsShown: number; connectionsShown: number }
+  hackathonHistory: { wins: number; participations: number }
+  connected: { github: boolean; linkedin: boolean }
+}
+
+export type ExperienceLevel = "newcomer" | "intermediate" | "experienced"
+
+export interface ParticipantProfile {
+  userId: string
+  skills: string[]
+  interests: string[]
+  experienceLevel: ExperienceLevel
+  portfolioLinks: { github?: string; linkedin?: string; website?: string }
+  trustScore: TrustScoreBreakdown
+  pastHackathons: { eventId: string; teamId: string; outcome: string }[]
+}
+
+export interface OrganizerProfile {
+  userId: string
+  orgName: string
+  isFirstTimeOrganizer: boolean
+  eventsRun: string[]
+}
+
+export interface RecruiterProfile {
+  userId: string
+  companyName: string
+  companyLogo: string
+  industryTags: string[]
+  savedSearches: { label: string; filters: Record<string, string> }[]
+  shortlist: string[]
+  openRoles: string[] // roles the company is hiring for, shown on its company page
+}
+
+export interface InvestorProfile {
+  userId: string
+  firmName: string
+  firmLogo: string
+  focusAreas: string[]
+  followedEvents: string[]
+  investments: string[] // Investment ids
+}
+
+export type EventMode = "online" | "offline" | "hybrid"
+export type EventStatus =
+  | "upcoming"
+  | "registration-open"
+  | "registration-closed"
+  | "live"
+  | "judging"
+  | "past"
+
+export interface SponsorshipTier {
+  id: string
+  name: string
+  price: number
+  perks: string[]
+  slots?: number // how many sponsors this tier can take; unlimited when absent
+}
+
+// What an organizer is looking for from sponsors (Features.md: "organizer lists needs").
+export type SponsorNeed = "Prize money" | "Venue" | "Mentors" | "Food & logistics" | "Swag" | "Cloud credits"
+
+export interface EventSponsor {
+  name: string
+  logo: string
+  tier: string
+}
+
+export interface Event {
+  id: string
+  title: string
+  theme: string
+  description: string
+  rules: string
+  coverImage: string
+  mode: EventMode
+  city: string
+  cityTier: CityTier
+  isUnderservedRegion: boolean
+  dates: { regOpen: string; regDeadline: string; start: string; end: string }
+  status: EventStatus
+  organizerId: string
+  capacity: number
+  registeredParticipantIds: string[] // participant userIds registered for this event
+  registeredAt: Record<string, string> // userId -> ISO time they registered (drives the real registration chart)
+  teamSize: { min: number; max: number } // a team is complete at min, never larger than max
+  sponsorNeeds: SponsorNeed[]
+  prizes: string[]
+  sponsors: EventSponsor[]
+  sponsorshipTiers: SponsorshipTier[]
+  teams: string[]
+  leaderboard: { teamId: string; score: number; rank: number }[]
+}
+
+export interface TeamMember {
+  userId: string
+  role: string // the skill-role they fill, e.g. "backend"
+  joinedAt: string
+}
+
+export interface Team {
+  id: string
+  eventId: string
+  name: string
+  members: TeamMember[]
+  status: "forming" | "complete"
+  formedVia: "self-formed" | "auto-grouped"
+  createdAt: string
+}
+
+export type BroadcastItemType = "text" | "template" | "doc" | "photo" | "group" | "timer"
+
+export interface BroadcastItem {
+  id: string
+  eventId: string
+  authorId: string
+  createdAt: string
+  type: BroadcastItemType
+  content: string
+  attachmentUrl?: string
+  teamId?: string
+  timerEndsAt?: string
+}
+
+export interface MessageTemplate {
+  id: string
+  organizerId: string
+  label: string
+  body: string
+}
+
+export interface Investment {
+  id: string
+  eventId: string
+  investorId: string
+  tier: string
+  amountMock: number
+  status: "interested" | "confirmed" | "declined"
+  createdAt: string
+  expenseLedger: { label: string; amountMock: number; milestoneReached: boolean }[]
+  roiSnapshot: { impressions: number; engagement: number; leadsMock: number }
+}
+
+export interface InterviewRequest {
+  id: string
+  recruiterId: string
+  participantId: string
+  eventId: string
+  // requested → scheduled (participant picked a slot) | declined (participant) | withdrawn (recruiter)
+  status: "requested" | "scheduled" | "declined" | "withdrawn"
+  createdAt: string
+  slots: string[] // up to three ISO times the recruiter proposes
+  scheduledAt?: string
+  note?: string // recruiter's message with the request (recruiter/interview-requests form)
+}
+
+export type NotificationType =
+  | "invite"
+  | "team"
+  | "deadline"
+  | "broadcast"
+  | "results"
+  | "interest"
+  | "sponsorship"
+  | "interview"
+  | "judging"
+  | "report"
+
+export interface Notification {
+  id: string
+  userId: string
+  type: NotificationType
+  message: string
+  read: boolean
+  createdAt: string
+  linkTo: string
+}
+
+// A recruiter invited to score one event through the shared judging panel
+// (recruiter/judge-invitation).
+export interface JudgeInvitation {
+  eventId: string
+  recruiterId: string
+  status: "pending" | "accepted" | "declined"
+  createdAt: string
+}
+
+// One judge's score for one team. Hyfe doesn't dictate how events are judged
+// (Mitul): an overall 0–100 score by default, or the optional four-part rubric
+// (each 1–10) when the organizer switches it on for the event.
+export interface JudgeScore {
+  overall?: number
+  rubric?: { innovation: number; execution: number; impact: number; presentation: number }
+  scoredAt: string
+}
+
+// A direct message: recruiter outreach (one record per recipient) or a reply.
+export interface Message {
+  id: string
+  fromUserId: string
+  toUserId: string
+  body: string
+  createdAt: string
+  read: boolean
+}
+
+// A participant inviting another registrant to team up at one event.
+export interface PendingInvite {
+  id: string
+  eventId: string
+  candidateUserId: string
+  senderUserId: string
+}
+
+// A team's project for one event (participant/submission-showcase). Not in the
+// original Data Model doc — added there by the platform-foundations change.
+export interface Submission {
+  id: string
+  teamId: string
+  eventId: string
+  title: string
+  description: string
+  demoLink: string
+  repoLink?: string
+  techTags: string[]
+  status: "draft" | "published"
+}

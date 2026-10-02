@@ -1,0 +1,84 @@
+schema: spec-driven
+
+context: |
+  Hyfe ("Hackathon Lyfe") is a frontend-first real app with a mocked backend — a
+  portfolio project (see ../CLAUDE.md), NOT a startup or production SaaS, and NOT a demo.
+  The mock replaces the backend, never the product behavior: actions reach their
+  recipients, session state persists across reloads, loading states are designed, and
+  nothing is labelled "demo only". No backend, no database, no real auth, no real
+  payments, no real third-party API integrations. Every entity is seeded client-side per
+  docs/Data Model.md and written only through the shared data layer's actions.
+  Features not in docs/Features.md / Pages.md / Page Specs go to docs/Feature Backlog.md,
+  not into a change, unless Mitul pulls them into scope.
+
+  Stack: Vite + React 19 + TypeScript + React Router v7 + Tailwind v4 + shadcn/ui on Radix.
+  Full breakdown, including what's deliberately excluded (3D/WebGL/physics libs) and why:
+  docs/Tech Stack.md.
+
+  Visual direction: High Contrast, Fresh, Modern, Simple, Minimal Structure, Maximal Polish.
+  Full spec: docs/Style Guide.md.
+
+  Product concept, the 3-role model (student pool dual-mode participant/organizer,
+  recruiter, investor/sponsor), and why each feature exists (research-backed, not
+  assumed): docs/Product Idea.md, docs/Target User.md, docs/Problem Statement.md,
+  docs/Features.md. Full page inventory with priority tags: docs/Pages.md, and detailed
+  per-page specs already drafted (treat as a starting point to sharpen, not to contradict
+  without a documented reason): docs/Page Specs - Common.md, - Participant.md,
+  - Organizer.md, - Recruiter.md, - Investor.md.
+
+  "Production grade" here means precise, complete, unambiguous specs and clean,
+  correctly-typed, verified-in-browser implementation code — NOT production infrastructure.
+  Do not introduce auth systems, real API integrations, payment processing, test suites,
+  CI/CD, or backend services. Every decision and its reasoning must be logged in
+  docs/Decision Log.md as you go — that log feeds the eventual case-study write-up.
+
+rules:
+  proposal:
+    - State which existing doc(s) (Product Idea/Target User/Problem Statement/Features/
+      Pages/Page Specs) this change is grounded in, and what it sharpens or adds beyond
+      what's already written there.
+  specs:
+    - Every cross-persona action (one role's action that affects another user) must
+      specify the notification it emits and where the recipient sees it.
+    - Every number shown must be derived from data the app holds, or explicitly
+      labelled as an estimate — never an invented series presented as real.
+    - Requirements must be precise and testable in a browser (exact states, exact data
+      fields from docs/Data Model.md, exact empty/loading/error states) — no vague
+      language like "nice UI" or "handle appropriately."
+  design:
+    - Name the exact shadcn/ui components, and libraries from docs/Tech Stack.md, used.
+      Do not introduce a new dependency without saying so explicitly and why the existing
+      stack doesn't cover it.
+  tasks:
+    - Verification is a code-level sweep plus a clean `npm run build` (type-check
+      included). Browser/Playwright verification only when a blocking issue appears or
+      Mitul asks for it (his standing instruction, 2026-10).
+    - Every tasks.md must open with the standing "Product-direction checkpoint" note (see
+      any existing change's tasks.md for the exact wording) before its first numbered
+      section. Do not omit it and do not water down its wording.
+
+# Mitul's explicit instruction, given before approving any build/apply work: he must be
+# asked for input whenever something touching product direction comes up during
+# implementation — not just when a task is technically unclear. Silently picking a
+# reasonable default on a product-direction call is not acceptable here, even if it would
+# be fine engineering practice elsewhere. This applies across every change, present and
+# future, and is not satisfied by a change's own design.md already existing — a design.md
+# decision was made during planning with him not yet in the loop on that specific
+# implementation detail, so it still needs a check unless he explicitly reviewed and
+# approved that exact decision.
+operations:
+  apply:
+    guidance:
+      - Before implementing any task, check whether it requires a product-direction
+        judgment call, a UX/copy choice, or any decision not already resolved explicitly
+        in the change's proposal.md/design.md/spec delta AND not already reviewed by
+        Mitul. If so, stop and ask him before deciding and continuing.
+      - Being codeable without further research is not the same as it being outside his
+        call. When in doubt about whether something counts as product direction, ask
+        rather than assume it doesn't.
+      - This is stricter than the built-in "pause if task is unclear" guardrail — a task
+        can be perfectly clear to implement and still need his input, because the
+        ambiguity is about what the product should do, not how to code it.
+      - Do not treat a change's own design.md as pre-approval for every judgment call it
+        contains. design.md was written during planning, without his review of that
+        specific detail; surface it now rather than assuming it was already settled.
