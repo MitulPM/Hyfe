@@ -22,9 +22,15 @@ export function getEventActions(
     case "participant":
       // Registration is only possible while it's open: "upcoming" means it hasn't
       // opened yet (see Decision Log), and later statuses mean it has closed.
-      if (isOnTeamForEvent) return [{ label: "View my team", to: `/participant/my-team?eventId=${event.id}` }]
+      if (isOnTeamForEvent) return [{ label: "Open my event page", to: `/participant/events/${event.id}#team` }]
       // Registered but unteamed: the next step is finding teammates, not registering again.
-      if (isRegistered) return [{ label: "Find teammates", to: `/participant/team-matching?eventId=${event.id}` }]
+      if (isRegistered)
+        return [
+          { label: "Open my event page", to: `/participant/events/${event.id}` },
+          ...(event.status === "registration-open" || event.status === "registration-closed"
+            ? [{ label: "Find teammates", to: `/participant/team-matching?eventId=${event.id}` }]
+            : []),
+        ]
       if (event.status === "registration-open") return [{ label: "Register", action: "register" }]
       if (event.status === "upcoming") {
         return [

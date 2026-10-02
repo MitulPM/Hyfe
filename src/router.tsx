@@ -42,14 +42,15 @@ const InvestorPortfolioView = page(() => import("@/pages/InvestorPortfolioView")
 const InvestorRoiReport = page(() => import("@/pages/InvestorRoiReport"), "InvestorRoiReport")
 const InvestorSignupLanding = page(() => import("@/pages/InvestorSignupLanding"), "InvestorSignupLanding")
 const InvestorSponsorshipTierDetail = page(() => import("@/pages/InvestorSponsorshipTierDetail"), "InvestorSponsorshipTierDetail")
-const ParticipantBroadcastFeed = page(() => import("@/pages/ParticipantBroadcastFeed"), "ParticipantBroadcastFeed")
+const ParticipantEventJourney = page(() => import("@/pages/ParticipantEventJourney"), "ParticipantEventJourney")
+const ParticipantMyEvents = page(() => import("@/pages/ParticipantMyEvents"), "ParticipantMyEvents")
+const LegacyMyTeamRedirect = page(() => import("@/pages/ParticipantMyEvents"), "LegacyMyTeamRedirect")
 const ParticipantEventFeed = page(() => import("@/pages/ParticipantEventFeed"), "ParticipantEventFeed")
 const ParticipantHistory = page(() => import("@/pages/ParticipantHistory"), "ParticipantHistory")
 const ParticipantSubmission = page(() => import("@/pages/ParticipantSubmission"), "ParticipantSubmission")
 const ParticipantTrustScore = page(() => import("@/pages/ParticipantTrustScore"), "ParticipantTrustScore")
 const OrganizerSponsorMatching = page(() => import("@/pages/OrganizerSponsorMatching"), "OrganizerSponsorMatching")
 const OrganizerTemplateLibrary = page(() => import("@/pages/OrganizerTemplateLibrary"), "OrganizerTemplateLibrary")
-const ParticipantMyTeam = page(() => import("@/pages/ParticipantMyTeam"), "ParticipantMyTeam")
 const ParticipantTeamMatching = page(() => import("@/pages/ParticipantTeamMatching"), "ParticipantTeamMatching")
 const Profile = page(() => import("@/pages/Profile"), "Profile")
 const PublicEventReport = page(() => import("@/pages/PublicEventReport"), "PublicEventReport")
@@ -71,6 +72,12 @@ const About = page(() => import("@/pages/About"), "About")
 function LegacySubmissionRedirect() {
   const { id } = useParams()
   return <Navigate to={`/projects/${id}`} replace />
+}
+
+// The event feed is now the journey page's Updates section (p4-16).
+function LegacyFeedRedirect() {
+  const { id } = useParams()
+  return <Navigate to={`/participant/events/${id}#updates`} replace />
 }
 
 // Former organizer tabs now live under the workspace groups (p3-12).
@@ -131,8 +138,10 @@ export const router = createBrowserRouter([
         children: [
           { path: "/participant/feed", element: ParticipantEventFeed },
           { path: "/participant/team-matching", element: ParticipantTeamMatching },
-          { path: "/participant/my-team", element: ParticipantMyTeam },
-          { path: "/participant/events/:id/feed", element: ParticipantBroadcastFeed },
+          { path: "/participant/events", element: ParticipantMyEvents },
+          { path: "/participant/events/:id", element: ParticipantEventJourney },
+          { path: "/participant/events/:id/feed", element: <LegacyFeedRedirect /> },
+          { path: "/participant/my-team", element: LegacyMyTeamRedirect },
           { path: "/participant/trust-score", element: ParticipantTrustScore },
           { path: "/participant/history", element: ParticipantHistory },
         ],

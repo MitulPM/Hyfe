@@ -291,6 +291,8 @@ for (const event of events) {
       status: members.length >= 2 ? "complete" : "forming",
       formedVia: rng() > 0.5 ? "auto-grouped" : "self-formed",
       createdAt: "", // derived in seed.ts from registration times
+      tasks: [],
+      links: [],
     }
     teams.push(team)
     event.teams.push(team.id)
@@ -491,6 +493,8 @@ if (formingEvent) {
       status: "forming",
       formedVia: "self-formed",
       createdAt: "",
+      tasks: [],
+      links: [],
     }
     teams.push(formingTeam)
     formingEvent.teams.push(formingTeam.id)

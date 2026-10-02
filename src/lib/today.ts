@@ -112,7 +112,7 @@ function participantItems(d: DbData, userId: string, since: string, now: number)
         id: `start-${e.id}`,
         title: `${e.title} starts ${formatDateTime(e.dates.start)}`,
         detail: team ? `With ${team.name}` : undefined,
-        to: `/participant/events/${e.id}/feed`,
+        to: `/participant/events/${e.id}#updates`,
         action: "See updates",
         at: new Date(now).toISOString(),
       })
@@ -124,7 +124,7 @@ function participantItems(d: DbData, userId: string, since: string, now: number)
         id: `updates-${e.id}`,
         title: `${updates.length} new update${updates.length === 1 ? "" : "s"} in ${e.title}`,
         detail: updates[updates.length - 1].content.slice(0, 80),
-        to: `/participant/events/${e.id}/feed`,
+        to: `/participant/events/${e.id}#updates`,
         action: "Read",
         at: updates.map((u) => u.createdAt).sort().at(-1)!,
       })

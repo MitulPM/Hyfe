@@ -77,7 +77,7 @@ function ParticipantDashboard() {
           }
           to={
             team
-              ? `/participant/my-team?eventId=${team.eventId}`
+              ? `/participant/events/${team.eventId}#team`
               : unteamedEvent
                 ? `/participant/team-matching?eventId=${unteamedEvent.id}`
                 : "/participant/feed"
@@ -88,7 +88,7 @@ function ParticipantDashboard() {
           label="Invites & interviews"
           value={pendingInvites + pendingInterviews}
           hint={`${pendingInvites} team invite${pendingInvites === 1 ? "" : "s"} · ${pendingInterviews} interview${pendingInterviews === 1 ? "" : "s"}`}
-          to={pendingInterviews ? "/inbox" : "/participant/my-team"}
+          to={pendingInterviews ? "/inbox" : "/participant/events"}
           emphasis={pendingInvites + pendingInterviews > 0}
         />
         <StatBlock
@@ -131,7 +131,7 @@ function ParticipantDashboard() {
           <ul className={listClass}>
             {activeEvents.map((e) => (
               <li key={e.id}>
-                <ListRow to={`/participant/my-team?eventId=${e.id}`}>
+                <ListRow to={`/participant/events/${e.id}#team`}>
                   <span className="font-medium">{e.title}</span>
                   <StatusBadge status={e.status} />
                 </ListRow>

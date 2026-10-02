@@ -181,7 +181,7 @@ export function applyPersonas() {
   // --- Notifications for each persona, all backed by real records above ---
   const seeded: Omit<Notification, "id">[] = []
   if (unteamedAt && seedInvites.length) {
-    seeded.push({ userId: STUDENT_ID, type: "invite", message: `You've been invited to team up for ${unteamedAt.title}.`, read: false, createdAt: daysAgo(1), linkTo: `/participant/my-team?eventId=${unteamedAt.id}` })
+    seeded.push({ userId: STUDENT_ID, type: "invite", message: `You've been invited to team up for ${unteamedAt.title}.`, read: false, createdAt: daysAgo(1), linkTo: `/participant/events/${unteamedAt.id}#team` })
   }
   if (pastEvent) {
     seeded.push({ userId: STUDENT_ID, type: "interview", message: `${otherRecruiter.companyName} wants to fast-track you to an interview.`, read: false, createdAt: daysAgo(1), linkTo: "/inbox" })

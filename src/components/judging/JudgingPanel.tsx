@@ -202,7 +202,7 @@ export function JudgingPanel({ event, judgeId, isOrganizer = false, memberHref =
       >
         <ul className="border-border divide-border divide-y rounded-lg border">
           {eventTeams.map((team) => {
-            const submission = submissions.find((s) => s.teamId === team.id && s.status === "published")
+            const submission = submissions.find((s) => s.teamId === team.id && s.status !== "draft")
             const judges = judgesWhoScored(team.id, scores).length
             const avg = teamScore(team.id, scores, rubric)
             const current = mine[team.id]

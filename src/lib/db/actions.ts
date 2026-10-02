@@ -15,6 +15,7 @@ import type {
   Conversation,
   RequestKind,
   Team,
+  TeamLinkKind,
   User,
 } from "@/lib/mock-data/types"
 import { deriveStatus } from "@/lib/rules/event-status"
@@ -22,7 +23,8 @@ import { computeLeaderboard } from "@/lib/rules/leaderboard"
 import { isTeamFull, teamForUserAtEvent, teamStatusFor } from "@/lib/rules/team"
 import { computeTrustScore } from "@/lib/rules/trust"
 import { logTask } from "@/lib/task-log"
-import { addMessage, ensureConversation } from "@/lib/threads"
+import { addMessage, ensureConversation, ensureTeamConversation } from "@/lib/threads"
+import { MAX_LINKS, starterTasks, taskId } from "@/lib/rules/team-tasks"
 import { inviteExpired } from "@/lib/inbox"
 import { db, notify, update, type DbData } from "./store"
 
@@ -176,6 +178,7 @@ function addMember(d: DbData, event: Event, team: Team, userId: string) {
   const profile = d.participantProfiles.find((p) => p.userId === userId)
   team.members.push({ userId, role: profile?.skills[0] ?? "Generalist", joinedAt: new Date().toISOString() })
   team.status = teamStatusFor(event, team.members.length)
+  ensureTeamConversation(d, team.id, team.members.map((m) => m.userId))
 }
 
 // ---------- registration ----------
@@ -246,6 +249,8 @@ export function acceptInvite(inviteId: string): ActionResult {
         status: "forming",
         formedVia: "self-formed",
         createdAt: new Date().toISOString(),
+        tasks: starterTasks(),
+        links: [],
       }
       addMember(d, e, team, invite.senderUserId)
       d.teams.push(team)
@@ -286,7 +291,7 @@ export function assignToTeam(teamId: string, userId: string): ActionResult {
   update((d) => {
     const t = d.teams.find((x) => x.id === teamId)!
     addMember(d, findEvent(d, event.id)!, t, userId)
-    notify(d, userId, "team", `The organizer added you to ${t.name} for ${event.title}.`, `/participant/my-team?eventId=${event.id}`)
+    notify(d, userId, "team", `The organizer added you to ${t.name} for ${event.title}.`, `/participant/events/${event.id}#team`)
   })
   return ok
 }
@@ -310,6 +315,8 @@ export function formTeams(eventId: string, groups: string[][]): Team[] {
         status: "forming",
         formedVia: "auto-grouped",
         createdAt: new Date().toISOString(),
+        tasks: starterTasks(),
+        links: [],
       }
       members.forEach((userId) => addMember(d, e, team, userId))
       d.teams.push(team)
@@ -324,7 +331,7 @@ export function formTeams(eventId: string, groups: string[][]): Team[] {
         teamId: team.id,
       })
       members.forEach((userId) =>
-        notify(d, userId, "team", `You've been grouped into ${team.name} for ${e.title}.`, `/participant/my-team?eventId=${eventId}`)
+        notify(d, userId, "team", `You've been grouped into ${team.name} for ${e.title}.`, `/participant/events/${eventId}#team`)
       )
       created.push(structuredClone(team))
     }
@@ -342,7 +349,7 @@ export function postBroadcast(item: Omit<BroadcastItem, "id" | "createdAt">): Br
     const e = findEvent(d, item.eventId)
     if (!e) return
     for (const userId of e.registeredParticipantIds) {
-      notify(d, userId, "broadcast", `New update from ${e.title}.`, `/participant/events/${e.id}/feed`)
+      notify(d, userId, "broadcast", `New update from ${e.title}.`, `/participant/events/${e.id}#updates`)
     }
   })
   return posted
@@ -583,6 +590,9 @@ export function publishLeaderboard(eventId: string) {
     d.judging.published[eventId] = true
     const e = findEvent(d, eventId)
     if (!e) return
+    d.submissions.forEach((sub) => {
+      if (sub.eventId === eventId && sub.status === "submitted") sub.status = "published"
+    })
     e.status = deriveStatus(e.dates, true)
     const members = new Set(d.teams.filter((t) => t.eventId === eventId).flatMap((t) => t.members.map((m) => m.userId)))
     members.forEach((userId) => notify(d, userId, "results", `Results for ${e.title} are out.`, `/events/${e.id}#leaderboard`))
@@ -844,6 +854,165 @@ export function updateSubmission(
   update((d) => {
     const sub = d.submissions.find((x) => x.id === id)
     if (sub) Object.assign(sub, patch)
+  })
+}
+
+// ---------- team space (p4-06 … p4-11) ----------
+
+const findTeam = (d: DbData, teamId: string) => d.teams.find((t) => t.id === teamId)
+const isMemberOf = (d: DbData, teamId: string, userId: string) => !!findTeam(d, teamId)?.members.some((m) => m.userId === userId)
+
+export function addTask(teamId: string, actorId: string, title: string, ownerId?: string, due?: string): ActionResult {
+  logTask("action", "addTask")
+  if (!title.trim()) return fail("Name the task.")
+  if (!isMemberOf(db(), teamId, actorId)) return fail("Only team members can edit the checklist.")
+  update((d) => {
+    findTeam(d, teamId)?.tasks.push({ id: taskId(), title: title.trim(), done: false, ...(ownerId ? { ownerId } : {}), ...(due ? { due } : {}) })
+  })
+  return ok
+}
+
+export function updateTask(teamId: string, taskId: string, patch: { done?: boolean; ownerId?: string | null; due?: string | null }) {
+  logTask("action", "updateTask")
+  update((d) => {
+    const task = findTeam(d, teamId)?.tasks.find((t) => t.id === taskId)
+    if (!task) return
+    if (patch.done !== undefined) task.done = patch.done
+    if (patch.ownerId !== undefined) {
+      if (patch.ownerId) task.ownerId = patch.ownerId
+      else delete task.ownerId
+    }
+    if (patch.due !== undefined) {
+      if (patch.due) task.due = patch.due
+      else delete task.due
+    }
+  })
+}
+
+export function removeTask(teamId: string, taskId: string) {
+  logTask("action", "removeTask")
+  update((d) => {
+    const team = findTeam(d, teamId)
+    if (team) team.tasks = team.tasks.filter((t) => t.id !== taskId)
+  })
+}
+
+const validUrl = (url: string) => /^https?:\/\/\S+\.\S+/.test(url.trim())
+
+export function addTeamLink(teamId: string, actorId: string, kind: TeamLinkKind, url: string): ActionResult {
+  logTask("action", "addTeamLink")
+  const team = findTeam(db(), teamId)
+  if (!team || !isMemberOf(db(), teamId, actorId)) return fail("Only team members can pin links.")
+  if (team.links.length >= MAX_LINKS) return fail(`A team can pin up to ${MAX_LINKS} links.`)
+  if (!validUrl(url)) return fail("Enter a full link starting with https://")
+  update((d) => {
+    findTeam(d, teamId)?.links.push({ id: newId("link"), kind, url: url.trim() })
+  })
+  return ok
+}
+
+export function removeTeamLink(teamId: string, linkId: string) {
+  update((d) => {
+    const team = findTeam(d, teamId)
+    if (team) team.links = team.links.filter((l) => l.id !== linkId)
+  })
+}
+
+export function setTeamChatLink(teamId: string, actorId: string, url: string): ActionResult {
+  logTask("action", "setTeamChatLink")
+  if (!isMemberOf(db(), teamId, actorId)) return fail("Only team members can set the chat link.")
+  if (url.trim() && !validUrl(url)) return fail("Enter a full link starting with https://")
+  update((d) => {
+    const team = findTeam(d, teamId)
+    if (!team) return
+    if (url.trim()) team.chatLink = url.trim()
+    else delete team.chatLink
+  })
+  return ok
+}
+
+// Leaving is allowed while teams can still form (p4-11). The last member leaving
+// dissolves the team; anyone remaining is told.
+export function leaveTeam(teamId: string, userId: string): ActionResult {
+  logTask("action", "leaveTeam")
+  const d0 = db()
+  const team = findTeam(d0, teamId)
+  const event = team && findEvent(d0, team.eventId)
+  if (!team || !event || !isMemberOf(d0, teamId, userId)) return fail("You're not on this team.")
+  if (event.status !== "registration-open" && event.status !== "registration-closed") return fail("Teams are locked once the event starts.")
+  update((d) => {
+    const t = findTeam(d, teamId)!
+    const e = findEvent(d, t.eventId)!
+    t.members = t.members.filter((m) => m.userId !== userId)
+    if (t.members.length === 0) {
+      d.teams = d.teams.filter((x) => x.id !== teamId)
+      e.teams = e.teams.filter((x) => x !== teamId)
+      d.conversations = d.conversations.filter((c) => !(c.kind === "team" && c.context?.id === teamId))
+      return
+    }
+    t.status = teamStatusFor(e, t.members.length)
+    ensureTeamConversation(d, t.id, t.members.map((m) => m.userId))
+    t.tasks.forEach((task) => {
+      if (task.ownerId === userId) delete task.ownerId
+    })
+    t.members.forEach((m) =>
+      notify(d, m.userId, "team", `${nameOf(d, userId)} left ${t.name}.`, `/participant/events/${e.id}#team`)
+    )
+  })
+  return ok
+}
+
+// Cancelling registration needs you off any team first (p4-14).
+export function cancelRegistration(eventId: string, userId: string): ActionResult {
+  logTask("action", "cancelRegistration")
+  const d0 = db()
+  const event = findEvent(d0, eventId)
+  if (!event || !event.registeredParticipantIds.includes(userId)) return fail("You're not registered for this event.")
+  if (event.status !== "registration-open") return fail("Registration has closed, so it can't be cancelled here.")
+  if (teamForUserAtEvent(d0.teams, userId, eventId)) return fail("Leave your team first.")
+  update((d) => {
+    const e = findEvent(d, eventId)!
+    e.registeredParticipantIds = e.registeredParticipantIds.filter((u) => u !== userId)
+    delete e.registeredAt[userId]
+    d.invites.forEach((i) => {
+      if (i.eventId === eventId && i.status === "pending" && (i.candidateUserId === userId || i.senderUserId === userId)) {
+        i.status = "withdrawn"
+        i.history.push({ state: "withdrawn", at: nowIso(), by: userId })
+      }
+    })
+  })
+  return ok
+}
+
+// Submitting (p4-12) timestamps the project for the organizer and judges; it can
+// still be edited until the event ends.
+export function submitProject(id: string, userId: string): ActionResult {
+  logTask("action", "submitProject")
+  const d0 = db()
+  const sub = d0.submissions.find((x) => x.id === id)
+  const team = sub && findTeam(d0, sub.teamId)
+  const event = sub && findEvent(d0, sub.eventId)
+  if (!sub || !team || !event || !isMemberOf(d0, team.id, userId)) return fail("Only the team can submit this project.")
+  if (Date.now() > new Date(event.dates.end).getTime()) return fail("Submissions closed when the event ended.")
+  update((d) => {
+    const s = d.submissions.find((x) => x.id === id)!
+    s.status = "submitted"
+    s.submittedAt = nowIso()
+    const t = findTeam(d, s.teamId)!
+    t.members
+      .filter((m) => m.userId !== userId)
+      .forEach((m) => notify(d, m.userId, "team", `${nameOf(d, userId)} submitted ${s.title} for ${event.title}.`, `/participant/events/${event.id}#project`))
+  })
+  return ok
+}
+
+// Making a submitted project public on the team's profiles. Results publishing does
+// this for every submitted project too.
+export function publishProject(id: string) {
+  logTask("action", "publishProject")
+  update((d) => {
+    const s = d.submissions.find((x) => x.id === id)
+    if (s && s.status === "submitted") s.status = "published"
   })
 }
 

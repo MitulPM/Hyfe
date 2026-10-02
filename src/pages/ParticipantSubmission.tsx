@@ -26,13 +26,19 @@ export function ParticipantSubmission() {
   const { id } = useParams()
   const [params, setParams] = useSearchParams()
   const { userId } = useViewer()
-  const { teams } = useData()
+  const { teams, events, judgeInvitations } = useData()
   const submission = id ? getSubmission(id) : undefined
   const team = submission ? teams.find((t) => t.id === submission.teamId) : undefined
   const isMember = team?.members.some((m) => m.userId === userId) ?? false
   const editing = isMember && params.get("edit") === "1"
 
-  if (!submission || !team || (submission.status === "draft" && !isMember)) {
+  // Drafts are the team's; a submitted project is also open to the event's
+  // organizer and judges; published is public (p4-12).
+  const ev = submission && events.find((e) => e.id === submission.eventId)
+  const isReviewer =
+    !!ev && (ev.organizerId === userId || judgeInvitations.some((j) => j.eventId === ev.id && j.recruiterId === userId && j.status === "accepted"))
+  const visible = submission?.status === "published" || isMember || (submission?.status === "submitted" && isReviewer)
+  if (!submission || !team || !visible) {
     return <EmptyState title="Project not found" description="It may still be a draft, or the link is wrong." />
   }
 
@@ -57,7 +63,7 @@ export function ParticipantSubmission() {
                 </Link>
               </>
             )}
-            {submission.status === "draft" && <StatusBadge status="draft" />}
+            {submission.status !== "published" && <StatusBadge status={submission.status} />}
           </span>
         }
         actions={
@@ -122,24 +128,25 @@ function SubmissionEditor({ submission, onDone }: { submission: Submission; onDo
   const [repoLink, setRepoLink] = useState(submission.repoLink ?? "")
   const [tags, setTags] = useState(submission.techTags.join(", "))
 
-  function save(status: Submission["status"]) {
+  function save() {
     if (!title.trim()) return toast.error("Give the project a name.")
-    if (status === "published" && !description.trim()) return toast.error("Add a short description before publishing.")
     updateSubmission(submission.id, {
       title: title.trim(),
       description: description.trim(),
       demoLink: demoLink.trim(),
       repoLink: repoLink.trim() || undefined,
       techTags: tags.split(",").map((t) => t.trim()).filter(Boolean),
-      status,
     })
-    toast.success(status === "published" ? "Project published." : "Draft saved.")
+    toast.success("Saved.")
     onDone()
   }
 
   return (
     <div className="flex max-w-2xl flex-col gap-6">
-      <PageHeader title="Edit project" description="Visible to everyone once published; drafts are only visible to your team." />
+      <PageHeader
+        title="Edit project"
+        description="Only your team sees a draft. Submit it from your event page; it goes public when results are published."
+      />
       <div className="flex flex-col gap-2">
         <Label htmlFor="sub-title">Project name</Label>
         <Input id="sub-title" value={title} onChange={(e) => setTitle(e.target.value)} />
@@ -163,10 +170,7 @@ function SubmissionEditor({ submission, onDone }: { submission: Submission; onDo
         <Input id="sub-tags" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="React, FastAPI, PostgreSQL" />
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button onClick={() => save("published")}>Publish</Button>
-        <Button variant="outline" onClick={() => save("draft")}>
-          Save draft
-        </Button>
+        <Button onClick={save}>Save</Button>
         <Button variant="ghost" onClick={onDone}>
           Cancel
         </Button>

@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react"
-import { ArrowLeft, Inbox as InboxIcon, MoreHorizontal, SendHorizontal } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+import { ArrowLeft, Inbox as InboxIcon, MoreHorizontal } from "lucide-react"
 import { Link, useNavigate, useParams } from "react-router"
 import { toast } from "sonner"
 import { cn } from "cn"
 import { EmptyState } from "@/components/app/EmptyState"
 import { PageHeader } from "@/components/app/PageHeader"
+import { Composer } from "@/components/inbox/Composer"
 import { RequestCard } from "@/components/inbox/RequestCard"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
@@ -16,14 +17,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Textarea } from "@/components/ui/textarea"
 import {
   blockUser,
   isBlocked,
   markConversationRead,
   markConversationUnread,
   reportConversation,
-  sendMessage,
   unblockUser,
 } from "@/lib/db/actions"
 import { useData, type DbData } from "@/lib/db/store"
@@ -155,7 +154,7 @@ function contextOf(data: DbData, conversation: Conversation, viewerId: string): 
       }
     case "team": {
       const team = data.teams.find((t) => t.id === ctx.id)
-      return { label: team?.name ?? "Team", to: team ? `/participant/my-team?eventId=${team.eventId}` : undefined }
+      return { label: team?.name ?? "Team", to: team ? `/participant/events/${team.eventId}#team` : undefined }
     }
   }
 }
@@ -364,45 +363,6 @@ function ThreadView({ data, thread, viewerId }: { data: DbData; thread: ThreadSu
         }}
       />
     </>
-  )
-}
-
-// Enter sends, Shift+Enter adds a line; the box grows with the text (p1-06).
-function Composer({ conversationId, viewerId }: { conversationId: string; viewerId: string }) {
-  const [body, setBody] = useState("")
-  function send() {
-    if (!body.trim()) return
-    const result = sendMessage(conversationId, viewerId, body)
-    if (result.ok) setBody("")
-    else toast.error(result.reason)
-  }
-  function onKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
-    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-      e.preventDefault()
-      send()
-    }
-  }
-  return (
-    <form
-      className="border-border flex items-end gap-2 border-t p-3"
-      onSubmit={(e) => {
-        e.preventDefault()
-        send()
-      }}
-    >
-      <Textarea
-        value={body}
-        onChange={(e) => setBody(e.target.value)}
-        onKeyDown={onKeyDown}
-        rows={1}
-        placeholder="Write a message"
-        aria-label="Message"
-        className="field-sizing-content max-h-40 min-h-10 resize-none"
-      />
-      <Button type="submit" size="icon" disabled={!body.trim()} aria-label="Send">
-        <SendHorizontal />
-      </Button>
-    </form>
   )
 }
 

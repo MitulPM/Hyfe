@@ -31,8 +31,8 @@ export interface NavItem {
 export const NAV: Record<Role, NavItem[]> = {
   participant: [
     { label: "Today", to: "/today", icon: Sun },
-    { label: "Events", to: "/participant/feed", icon: Compass },
-    { label: "My team", to: "/participant/my-team", icon: Users, badge: "invites" },
+    { label: "Discover", to: "/participant/feed", icon: Compass },
+    { label: "My events", to: "/participant/events", icon: CalendarDays, badge: "invites" },
     { label: "Inbox", to: "/inbox", icon: Inbox, badge: "inbox" },
     { label: "History", to: "/participant/history", icon: History },
     { label: "Trust score", to: "/participant/trust-score", icon: ShieldCheck },

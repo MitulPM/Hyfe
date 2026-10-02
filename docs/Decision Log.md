@@ -613,3 +613,34 @@ The eight event tabs are now a workspace.
   - a preview of the public page from the unsaved values.
 
   Editing an event still shows every section on one page.
+
+---
+
+**P4a: Participant event journey (p4-01 … p4-16).**
+
+Each event a participant is in now has one page, `/participant/events/:id`. It replaces My team, the event feed and the project hand-off.
+
+**The page:**
+- **Header:** milestones (Registered · Team · Building · Submitted · Results, each Done / Now / Later / Not used / Skipped) and **one next action**.
+- **Sections:** Team, Project, Updates (the team's own items first), Results, and a finish block once it's over: share the project, plus next events for you.
+- **My events** (`/participant/events`) lists them upcoming first, each with its milestone and next action.
+- **Nav:** Today · Discover · My events · Inbox (Me comes in P4b).
+- **Redirects:** `/participant/my-team?eventId=` goes to `#team`, and `/participant/events/:id/feed` goes to `#updates`.
+
+**Team space (lite, from the backlog per R2):**
+- Skill coverage against the theme's key skills, with up to three registrants who fill a gap, each with an Invite button.
+- A checklist with owners and due dates. New teams start with five common steps; seeded teams have as many done as their event's stage implies.
+- Up to five pinned links, with URL validation.
+- An external chat link (WhatsApp, Discord or other).
+- A group thread: the same conversation model as the Inbox, kept in step with membership.
+
+**Leaving and cancelling:**
+- **Leave team** works while teams can form, with a confirmation. The last member leaving dissolves the team; anyone remaining is told and loses no data.
+- **Cancel registration** works only while registration is open, and only once you're off any team. Your pending team invites there are withdrawn.
+
+**Projects: draft → submitted → published.**
+- **The deadline is the event's end.** There's no separate submission deadline field, so the countdown runs to the event's end.
+- **Submitting** needs a name, a description of at least 40 characters, and a working demo link. A repo and tech tags are recommended. Submitting timestamps the project, and the team can keep editing until the deadline.
+- **Visibility:** a submitted project is visible to the team, the organizer and accepted judges. Judges now see submitted projects (before, they only saw published ones).
+- ⚑ **Going public (my call, flagged for Mitul).** Publishing results makes every submitted project public. After the deadline, a team can also publish its own: this covers events without judging.
+- **Seed honesty.** Seeded projects now follow the event's stage: none before kickoff, drafts while live, submitted during judging, published once past. Before, every complete team had a "published" project, even for events that hadn't started.

@@ -1,7 +1,8 @@
 import { deriveStatus } from "@/lib/rules/event-status"
 import { computeTrustScore } from "@/lib/rules/trust"
 import * as g from "./generate"
-import { addMessage, ensureConversation } from "@/lib/threads"
+import { addMessage, ensureConversation, ensureTeamConversation } from "@/lib/threads"
+import { starterTasks } from "@/lib/rules/team-tasks"
 import { applyPersonas, RECRUITER_ID, seedInvites, STUDENT_ID } from "./personas"
 import type {
   BroadcastItem,
@@ -202,6 +203,44 @@ for (const inv of seedInvites) {
   addMessage(threadData, conv, inv.senderUserId, "Want to team up? Our skills fit well.", { kind: "team-invite", id: inv.id }, inv.createdAt)
 }
 
+// --- project states follow the event (p4-12): nothing exists before kickoff, a
+// live event's projects are drafts, judging-stage ones are submitted, and past
+// events' projects are public.
+const seededSubmissions = g.submissions.flatMap((sub): Submission[] => {
+  const event = g.events.find((e) => e.id === sub.eventId)!
+  const submittedAt = later(event.dates.end, -2)
+  switch (event.status) {
+    case "live":
+      return [{ ...sub, status: "draft" as const }]
+    case "judging":
+      return [{ ...sub, status: "submitted" as const, submittedAt }]
+    case "past":
+      return [{ ...sub, status: "published" as const, submittedAt }]
+    default:
+      return []
+  }
+})
+
+// --- team space (p4-06 … p4-10): a checklist matching how far the event has got,
+// and a group thread per team. The pinned student's team has a little history.
+const DONE_BY_STAGE: Record<string, number> = { upcoming: 0, "registration-open": 1, "registration-closed": 2, live: 3, judging: 5, past: 5 }
+for (const team of g.teams) {
+  const event = g.events.find((e) => e.id === team.eventId)!
+  team.tasks = starterTasks(DONE_BY_STAGE[event.status] ?? 0)
+  if (team.members.length > 1) ensureTeamConversation(threadData, team.id, team.members.map((m) => m.userId), team.createdAt || event.dates.regOpen)
+}
+const studentTeam = g.teams.find((t) => t.members.some((m) => m.userId === STUDENT_ID) && t.members.length > 1)
+if (studentTeam) {
+  const conv = threadData.conversations.find((c) => c.kind === "team" && c.context?.id === studentTeam.id)!
+  const mate = studentTeam.members.find((m) => m.userId !== STUDENT_ID)!.userId
+  const at = conv.createdAt
+  addMessage(threadData, conv.id, mate, "Hey team! I set up the repo — link is pinned.", undefined, later(at, 2))
+  addMessage(threadData, conv.id, STUDENT_ID, "Nice. I'll take the frontend and the demo video.", undefined, later(at, 3))
+  studentTeam.links = [{ id: "link-seed-1", kind: "repo", url: `https://github.com/hyfe-demo/${studentTeam.name.toLowerCase().replace(/\s+/g, "-")}` }]
+  studentTeam.tasks[1] = { ...studentTeam.tasks[1], ownerId: mate }
+  studentTeam.tasks[2] = { ...studentTeam.tasks[2], ownerId: STUDENT_ID }
+}
+
 // Everything seeded is read, except a request still waiting on its recipient.
 const readMarkers: DbData["readMarkers"] = {}
 for (const c of threadData.conversations) {
@@ -235,7 +274,7 @@ const snapshot: DbData = {
   notifications: g.notifications,
   judgeInvitations: g.judgeInvitations,
   invites: seedInvites,
-  submissions: g.submissions,
+  submissions: seededSubmissions,
   conversations: threadData.conversations,
   messages: threadData.messages,
   readMarkers,

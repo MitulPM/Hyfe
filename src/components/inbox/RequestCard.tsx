@@ -252,7 +252,7 @@ function TeamInviteCard({ data, id, viewerId }: CardProps) {
         <p className="text-muted-foreground text-sm">This invite can no longer be accepted — the team filled, teams locked, or a team was already found.</p>
       )}
       {state === "accepted" && (
-        <Link to={`/participant/my-team?eventId=${inv.eventId}`} className="text-sm font-medium underline underline-offset-4">
+        <Link to={`/participant/events/${inv.eventId}#team`} className="text-sm font-medium underline underline-offset-4">
           Open the team
         </Link>
       )}

@@ -130,6 +130,25 @@ export interface Team {
   status: "forming" | "complete"
   formedVia: "self-formed" | "auto-grouped"
   createdAt: string
+  tasks: TeamTask[] // the team's checklist (p4-06)
+  links: TeamLink[] // up to five pinned links (p4-08)
+  chatLink?: string // the team's own WhatsApp/Discord/other chat (p4-09)
+}
+
+export interface TeamTask {
+  id: string
+  title: string
+  ownerId?: string
+  due?: string // ISO date
+  done: boolean
+}
+
+export type TeamLinkKind = "repo" | "design" | "doc" | "demo" | "other"
+
+export interface TeamLink {
+  id: string
+  kind: TeamLinkKind
+  url: string
 }
 
 export type BroadcastItemType = "text" | "template" | "doc" | "photo" | "group" | "timer"
@@ -280,5 +299,6 @@ export interface Submission {
   demoLink: string
   repoLink?: string
   techTags: string[]
-  status: "draft" | "published"
+  status: "draft" | "submitted" | "published"
+  submittedAt?: string // when the team submitted it for judging (p4-12)
 }
