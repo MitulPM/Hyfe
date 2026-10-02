@@ -1,3 +1,4 @@
+import { radioGroupKeys } from "@/lib/a11y"
 import { useState } from "react"
 import { Link, useParams, useSearchParams } from "react-router"
 import { toast } from "sonner"
@@ -100,7 +101,7 @@ export function OrganizerBroadcastComposer() {
   return (
     <div className="flex flex-col gap-10">
       <Section title="New update" description={`Goes to the event feed and notifies all ${reach} registrants.`}>
-        <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Update type">
+        <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Update type" onKeyDown={radioGroupKeys}>
           {(Object.keys(TYPE_LABELS) as BroadcastItemType[]).map((t) => (
             <Button
               key={t}

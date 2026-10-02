@@ -714,3 +714,19 @@ Committed and pending money are still never added together.
 **Completing a sponsorship** records `completedAt` and keeps the status `confirmed`. Completion is a close-out, not a different commitment.
 
 **Redirects.** The old URLs go to the room: tiers → the room, tracking → `#spend`, ROI → `#report`, Portfolio → the list.
+
+---
+
+**P7: Quality and evidence (p7-01 … p7-05).** Product Plan v2 is implemented.
+
+- **Error boundaries.** A page that fails to render shows "Something went wrong on this page" inside the shell, which stays usable, with Try again and Go to Today. The event workspace keeps its header. Unknown URLs get a real "This page doesn't exist" page instead of the router's default screen.
+- **Keyboard.**
+  - Every hand-built radio group (theme, role, update type, skill match, mode, interview slots) now supports arrow keys, Home and End, like native radios.
+  - The Inbox filters are toggle buttons rather than tabs that had no tab panels.
+  - The code sweep found no click handlers on non-interactive elements. Focus rings are global.
+- **Announcements.**
+  - Result counts on Search, Discover and the Inbox list are announced politely.
+  - Chat message lists are `role="log"`, so new messages are read out.
+  - The Talent, Roster and Discover counts were already live.
+- **Content.** The four rules are written up in `docs/Content Guide.md`: plain, specific, action-first, honest. The sweep fixed the remaining dead ends: two "Event not found" states with no way out, and a bare "No participant profile".
+- **Case study.** The README now has an evidence section covering the critique, the UI/UX audit before/after, the structural before/after per persona, and a usability table. The retest rows are marked *pending* until Mitul runs the sessions; they are not filled with guesses.

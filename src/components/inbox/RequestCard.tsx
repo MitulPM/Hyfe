@@ -1,3 +1,4 @@
+import { radioGroupKeys } from "@/lib/a11y"
 import { useState, type ReactNode } from "react"
 import { Link } from "react-router"
 import { toast } from "sonner"
@@ -84,7 +85,7 @@ function InterviewCard({ data, id, viewerId }: CardProps) {
       </p>
       {r.status === "requested" && isCandidate && (
         <>
-          <div className="flex flex-col gap-2" role="radiogroup" aria-label="Proposed times">
+          <div className="flex flex-col gap-2" role="radiogroup" aria-label="Proposed times" onKeyDown={radioGroupKeys}>
             {r.slots.map((s) => (
               <button
                 key={s}

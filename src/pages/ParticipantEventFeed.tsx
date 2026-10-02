@@ -1,3 +1,5 @@
+import { LiveCount } from "@/components/app/LiveCount"
+import { radioGroupKeys } from "@/lib/a11y"
 import { useState } from "react"
 import { Compass } from "lucide-react"
 import { Link } from "react-router"
@@ -41,7 +43,7 @@ export function ParticipantEventFeed() {
     <div className="flex max-w-3xl flex-col gap-6">
       <PageHeader title="Events for you" description={`Ranked for ${viewerUser.city} and your skills (${viewerProfile.skills.join(", ")}).`} />
 
-      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Mode">
+      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Mode" onKeyDown={radioGroupKeys}>
         {(["all", "online", "offline", "hybrid"] as ModeFilter[]).map((mode) => (
           <Button
             key={mode}
@@ -57,6 +59,7 @@ export function ParticipantEventFeed() {
         ))}
       </div>
 
+      <LiveCount>{`${ranked.length} event${ranked.length === 1 ? "" : "s"} shown`}</LiveCount>
       {ranked.length === 0 ? (
         <EmptyState icon={Compass} title="No events match" description="Try another mode — new events open every week." />
       ) : (

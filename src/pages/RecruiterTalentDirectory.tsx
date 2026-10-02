@@ -1,3 +1,4 @@
+import { radioGroupKeys } from "@/lib/a11y"
 import { CandidateDrawer, useCandidateDrawer } from "@/components/recruiter/CandidateDrawer"
 import { visibilityOf } from "@/lib/visibility"
 import { useState } from "react"
@@ -88,7 +89,7 @@ export function RecruiterTalentDirectory() {
           }
         />
         {(filters.skills?.length ?? 0) > 1 && (
-          <div className="flex gap-2 text-sm" role="radiogroup" aria-label="Skill match">
+          <div className="flex gap-2 text-sm" role="radiogroup" aria-label="Skill match" onKeyDown={radioGroupKeys}>
             {(["any", "all"] as const).map((m) => (
               <Button
                 key={m}

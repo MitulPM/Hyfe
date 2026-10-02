@@ -1,3 +1,4 @@
+import { radioGroupKeys } from "@/lib/a11y"
 import { useEffect, useState } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router"
 import { toast } from "sonner"
@@ -102,7 +103,7 @@ export function Onboarding() {
       <form onSubmit={submit} className="mt-8 flex flex-col gap-6">
         <div className="flex flex-col gap-2">
           <Label>I'm joining as</Label>
-          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Role">
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Role" onKeyDown={radioGroupKeys}>
             {ROLE_OPTIONS.map((opt) => (
               <Button
                 key={opt.role}

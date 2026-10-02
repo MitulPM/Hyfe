@@ -40,7 +40,18 @@ export function InvestorSponsorshipRoom() {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" })
   }, [hash])
 
-  if (!event) return <EmptyState title="Event not found" />
+  if (!event)
+    return (
+      <EmptyState
+        title="Event not found"
+        description="It may have been removed, or the link is wrong."
+        action={
+          <Button asChild>
+            <Link to="/investor/sponsorships">Your sponsorships</Link>
+          </Button>
+        }
+      />
+    )
   const investment = data.investments.find((i) => i.investorId === investorId && i.eventId === event.id)
   const organizer = data.organizerProfiles.find((o) => o.userId === event.organizerId)
   const confirmed = investment?.status === "confirmed"
@@ -284,7 +295,7 @@ function Conversation({ data, event, investorId }: { data: DbData; event: Event;
     )
   return (
     <div className="border-border flex flex-col rounded-lg border">
-      <ol className="flex max-h-96 flex-col gap-2 overflow-y-auto p-3" aria-label="Messages with the organizer">
+      <ol className="flex max-h-96 flex-col gap-2 overflow-y-auto p-3" role="log" aria-label="Messages with the organizer">
         {messages.length === 0 && <li className="text-muted-foreground text-sm">No messages yet.</li>}
         {messages.map((m) => {
           const mine = m.authorId === investorId

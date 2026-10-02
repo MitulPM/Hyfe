@@ -316,7 +316,7 @@ function TeamThread({ data, team, viewerId }: { data: DbData; team: Team; viewer
       }
     >
       <div className="border-border flex flex-col rounded-lg border">
-        <ol className="flex max-h-80 flex-col gap-2 overflow-y-auto p-3" aria-label="Team messages">
+        <ol className="flex max-h-80 flex-col gap-2 overflow-y-auto p-3" role="log" aria-label="Team messages">
           {messages.length === 0 && <li className="text-muted-foreground text-sm">No messages yet — say hi to your team.</li>}
           {messages.map((m) => {
             const mine = m.authorId === viewerId

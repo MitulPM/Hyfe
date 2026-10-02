@@ -5,6 +5,7 @@ import { LEGACY_TOOL_PATHS } from "@/lib/workspace"
 import { useViewer } from "@/lib/viewer"
 import { PageSkeleton } from "@/components/app/PageSkeleton"
 import { RequireRole } from "@/components/app/RequireRole"
+import { RouteError } from "@/components/app/RouteError"
 import { BareLayout } from "@/layouts/BareLayout"
 import { DashboardLayout } from "@/layouts/DashboardLayout"
 import { OrganizerEventLayout } from "@/layouts/OrganizerEventLayout"
@@ -107,6 +108,7 @@ function TemplatesRedirect() {
 export const router = createBrowserRouter([
   {
     element: <BareLayout />,
+    errorElement: <RouteError />,
     children: [
       { path: "/", element: Landing },
       { path: "/start", element: RoleEntry },
@@ -122,85 +124,98 @@ export const router = createBrowserRouter([
   },
   {
     element: <DashboardLayout />,
+    errorElement: <RouteError />,
     children: [
-      // Common
-      { path: "/today", element: Today },
-      { path: "/dashboard", element: <Navigate to="/today" replace /> },
-      { path: "/events/:id", element: EventDetail },
-      { path: "/projects/:id", element: ParticipantSubmission },
-      { path: "/profile/me", element: Profile },
-      { path: "/profile/:id", element: Profile },
-      { path: "/search", element: Search },
-      { path: "/notifications", element: Notifications },
-      { path: "/inbox/:threadId?", element: Inbox },
-      { path: "/settings", element: Settings },
-      { path: "/company/:id", element: CompanyProfile },
-      { path: "/participant/submissions/:id", element: <LegacySubmissionRedirect /> },
-
       {
-        element: <RequireRole role="participant" />,
+        // Render errors inside the shell stay inside the shell (p7-01).
+        errorElement: <RouteError />,
         children: [
-          { path: "/participant/feed", element: ParticipantEventFeed },
-          { path: "/participant/team-matching", element: ParticipantTeamMatching },
-          { path: "/participant/events", element: ParticipantMyEvents },
-          { path: "/participant/events/:id", element: ParticipantEventJourney },
-          { path: "/participant/events/:id/feed", element: <LegacyFeedRedirect /> },
-          { path: "/participant/my-team", element: LegacyMyTeamRedirect },
-          { path: "/me", element: ParticipantMe },
-          { path: "/participant/trust-score", element: <Navigate to="/me#verification" replace /> },
-          { path: "/participant/history", element: <Navigate to="/me#track-record" replace /> },
-        ],
-      },
+          // Common
+          { path: "/today", element: Today },
+          { path: "/dashboard", element: <Navigate to="/today" replace /> },
+          { path: "/events/:id", element: EventDetail },
+          { path: "/projects/:id", element: ParticipantSubmission },
+          { path: "/profile/me", element: Profile },
+          { path: "/profile/:id", element: Profile },
+          { path: "/search", element: Search },
+          { path: "/notifications", element: Notifications },
+          { path: "/inbox/:threadId?", element: Inbox },
+          { path: "/settings", element: Settings },
+          { path: "/company/:id", element: CompanyProfile },
+          { path: "/participant/submissions/:id", element: <LegacySubmissionRedirect /> },
 
-      {
-        element: <RequireRole role="organizer" />,
-        children: [
-          { path: "/organizer/events", element: OrganizerEvents },
-          { path: "/organizer/events/new", element: OrganizerCreateEvent },
-          { path: "/organizer/templates", element: <TemplatesRedirect /> },
-          { path: "/organizer/playbook", element: OrganizerPlaybook },
           {
-            path: "/organizer/events/:id",
-            element: <OrganizerEventLayout />,
+            element: <RequireRole role="participant" />,
             children: [
-              { index: true, element: OrganizerEventDashboard },
-              { path: "setup", element: OrganizerEditEvent },
-              { path: "people", element: OrganizerRoster },
-              { path: "people/teams", element: OrganizerAutoGrouping },
-              { path: "communication", element: OrganizerBroadcastComposer },
-              { path: "communication/templates", element: OrganizerTemplateLibrary },
-              { path: "sponsorships", element: OrganizerSponsorMatching },
-              { path: "judging", element: OrganizerJudging },
-              { path: "wrap-up", element: OrganizerWrapUp },
-              ...Object.entries(LEGACY_TOOL_PATHS).map(([from, to]) => ({ path: from, element: <LegacyToolRedirect to={to} /> })),
+              { path: "/participant/feed", element: ParticipantEventFeed },
+              { path: "/participant/team-matching", element: ParticipantTeamMatching },
+              { path: "/participant/events", element: ParticipantMyEvents },
+              { path: "/participant/events/:id", element: ParticipantEventJourney },
+              { path: "/participant/events/:id/feed", element: <LegacyFeedRedirect /> },
+              { path: "/participant/my-team", element: LegacyMyTeamRedirect },
+              { path: "/me", element: ParticipantMe },
+              { path: "/participant/trust-score", element: <Navigate to="/me#verification" replace /> },
+              { path: "/participant/history", element: <Navigate to="/me#track-record" replace /> },
             ],
           },
-        ],
-      },
 
-      {
-        element: <RequireRole role="recruiter" />,
-        children: [
-          { path: "/recruiter/talent", element: RecruiterTalentDirectory },
-          { path: "/recruiter/talent/message", element: RecruiterMassMessageComposer },
-          { path: "/recruiter/talent/:id", element: RecruiterCandidateDetail },
-          { path: "/recruiter/pipeline", element: RecruiterPipeline },
-          { path: "/recruiter/interviews", element: <Navigate to="/recruiter/pipeline" replace /> },
-          { path: "/recruiter/shortlist", element: <Navigate to="/recruiter/pipeline?view=list" replace /> },
-          { path: "/recruiter/judging/:eventId", element: RecruiterJudgeInvitation },
-        ],
-      },
+          {
+            element: <RequireRole role="organizer" />,
+            children: [
+              { path: "/organizer/events", element: OrganizerEvents },
+              { path: "/organizer/events/new", element: OrganizerCreateEvent },
+              { path: "/organizer/templates", element: <TemplatesRedirect /> },
+              { path: "/organizer/playbook", element: OrganizerPlaybook },
+              {
+                path: "/organizer/events/:id",
+                element: <OrganizerEventLayout />,
+                children: [
+                  {
+                    errorElement: <RouteError />,
+                    children: [
+                      { index: true, element: OrganizerEventDashboard },
+                      { path: "setup", element: OrganizerEditEvent },
+                      { path: "people", element: OrganizerRoster },
+                      { path: "people/teams", element: OrganizerAutoGrouping },
+                      { path: "communication", element: OrganizerBroadcastComposer },
+                      { path: "communication/templates", element: OrganizerTemplateLibrary },
+                      { path: "sponsorships", element: OrganizerSponsorMatching },
+                      { path: "judging", element: OrganizerJudging },
+                      { path: "wrap-up", element: OrganizerWrapUp },
+                      ...Object.entries(LEGACY_TOOL_PATHS).map(([from, to]) => ({ path: from, element: <LegacyToolRedirect to={to} /> })),
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
 
-      {
-        element: <RequireRole role="investor" />,
-        children: [
-          { path: "/investor/discover", element: InvestorEventDiscovery },
-          { path: "/investor/sponsorships", element: InvestorSponsorships },
-          { path: "/investor/sponsorships/:eventId", element: InvestorSponsorshipRoom },
-          { path: "/investor/events/:id/sponsor", element: <LegacyRoomRedirect /> },
-          { path: "/investor/investments/:id", element: <LegacyRoomRedirect section="spend" /> },
-          { path: "/investor/investments/:id/report", element: <LegacyRoomRedirect section="report" /> },
-          { path: "/investor/portfolio", element: <Navigate to="/investor/sponsorships" replace /> },
+          {
+            element: <RequireRole role="recruiter" />,
+            children: [
+              { path: "/recruiter/talent", element: RecruiterTalentDirectory },
+              { path: "/recruiter/talent/message", element: RecruiterMassMessageComposer },
+              { path: "/recruiter/talent/:id", element: RecruiterCandidateDetail },
+              { path: "/recruiter/pipeline", element: RecruiterPipeline },
+              { path: "/recruiter/interviews", element: <Navigate to="/recruiter/pipeline" replace /> },
+              { path: "/recruiter/shortlist", element: <Navigate to="/recruiter/pipeline?view=list" replace /> },
+              { path: "/recruiter/judging/:eventId", element: RecruiterJudgeInvitation },
+            ],
+          },
+
+          {
+            element: <RequireRole role="investor" />,
+            children: [
+              { path: "/investor/discover", element: InvestorEventDiscovery },
+              { path: "/investor/sponsorships", element: InvestorSponsorships },
+              { path: "/investor/sponsorships/:eventId", element: InvestorSponsorshipRoom },
+              { path: "/investor/events/:id/sponsor", element: <LegacyRoomRedirect /> },
+              { path: "/investor/investments/:id", element: <LegacyRoomRedirect section="spend" /> },
+              { path: "/investor/investments/:id/report", element: <LegacyRoomRedirect section="report" /> },
+              { path: "/investor/portfolio", element: <Navigate to="/investor/sponsorships" replace /> },
+            ],
+          },
+          { path: "*", loader: () => { throw new Response("Not found", { status: 404 }) } },
         ],
       },
     ],

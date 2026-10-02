@@ -1,3 +1,4 @@
+import { radioGroupKeys } from "@/lib/a11y"
 import { useState } from "react"
 import { useTheme } from "@/lib/theme"
 import { useNavigate } from "react-router"
@@ -236,7 +237,7 @@ export function Settings() {
       </Section>
 
       <Section title="Appearance">
-        <div className="flex gap-2" role="radiogroup" aria-label="Theme">
+        <div className="flex gap-2" role="radiogroup" aria-label="Theme" onKeyDown={radioGroupKeys}>
           {(["system", "light", "dark"] as const).map((option) => (
             <Button
               key={option}

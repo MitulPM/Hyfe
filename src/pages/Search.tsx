@@ -1,3 +1,4 @@
+import { LiveCount } from "@/components/app/LiveCount"
 import { useMemo, useState } from "react"
 import Fuse from "fuse.js"
 import { Badge } from "@/components/ui/badge"
@@ -54,6 +55,7 @@ export function Search() {
         autoFocus
       />
 
+      <LiveCount>{`${eventResults.length} events and ${peopleResults.length} people found`}</LiveCount>
       <Tabs defaultValue="events">
         <TabsList>
           <TabsTrigger value="events">Events ({eventResults.length})</TabsTrigger>

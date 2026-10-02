@@ -1,3 +1,4 @@
+import { LiveCount } from "@/components/app/LiveCount"
 import { useEffect, useRef, useState } from "react"
 import { ArrowLeft, Inbox as InboxIcon, MoreHorizontal } from "lucide-react"
 import { Link, useNavigate, useParams } from "react-router"
@@ -64,7 +65,7 @@ export function Inbox() {
 
       <div className="border-border grid h-[calc(100dvh-12rem)] min-h-[28rem] overflow-hidden rounded-lg border md:h-[calc(100dvh-14rem)] md:grid-cols-[minmax(16rem,20rem)_1fr]">
         <section aria-label="Conversations" className={cn("border-border flex min-h-0 flex-col md:border-r", threadId && "hidden md:flex")}>
-          <div className="border-border flex gap-1 overflow-x-auto border-b p-2" role="tablist" aria-label="Filter conversations">
+          <div className="border-border flex gap-1 overflow-x-auto border-b p-2" role="group" aria-label="Filter conversations">
             {(
               [
                 ["all", "All"],
@@ -74,8 +75,7 @@ export function Inbox() {
             ).map(([key, label]) => (
               <button
                 key={key}
-                role="tab"
-                aria-selected={filter === key}
+                aria-pressed={filter === key}
                 onClick={() => setFilter(key)}
                 className={cn(
                   "shrink-0 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors",
@@ -86,6 +86,7 @@ export function Inbox() {
               </button>
             ))}
           </div>
+          <LiveCount>{`${shown.length} conversation${shown.length === 1 ? "" : "s"}`}</LiveCount>
           <ul className="divide-border min-h-0 flex-1 divide-y overflow-y-auto">
             {shown.length === 0 && <li className="text-muted-foreground p-4 text-sm">Nothing here.</li>}
             {shown.map((t) => (
@@ -309,7 +310,7 @@ function ThreadView({ data, thread, viewerId }: { data: DbData; thread: ThreadSu
         </DropdownMenu>
       </header>
 
-      <ol className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-4" aria-label={`Messages with ${title}`}>
+      <ol className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-4" role="log" aria-label={`Messages with ${title}`}>
         {messages.map((m) => {
           const day = dayLabel(m.createdAt)
           const showDay = day !== lastDay

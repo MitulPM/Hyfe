@@ -40,7 +40,7 @@ export function ParticipantTeamMatching() {
   const { participantProfiles, teams, invites, events } = useData()
   const [showAllGaps, setShowAllGaps] = useState(false)
 
-  if (!viewer) return <EmptyState title="No participant profile" />
+  if (!viewer) return <EmptyState title="Finish setting up your profile" description="Matching needs your skills. Add them in Settings, then come back." />
 
   if (!event) {
     const mine = events.filter(

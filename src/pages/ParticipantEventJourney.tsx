@@ -50,7 +50,18 @@ export function ParticipantEventJourney() {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" })
   }, [hash])
 
-  if (!ctx) return <EmptyState title="Event not found" />
+  if (!ctx)
+    return (
+      <EmptyState
+        title="Event not found"
+        description="It may have been removed, or the link is wrong."
+        action={
+          <Button asChild>
+            <Link to="/participant/events">Your events</Link>
+          </Button>
+        }
+      />
+    )
   if (!ctx.registered && !ctx.team) return <Navigate to={`/events/${id}`} replace />
   const { event, team } = ctx
   const steps = milestones(ctx)
