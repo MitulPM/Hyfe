@@ -22,6 +22,7 @@ import { useResource } from "@/lib/db/use-resource"
 import { badgeCounts, NAV, ROLE_LABEL, type NavItem } from "@/lib/nav"
 import { usePalette } from "@/lib/palette"
 import { useSession } from "@/lib/session"
+import { logTask } from "@/lib/task-log"
 import { useViewer } from "@/lib/viewer"
 
 const MOBILE_PRIMARY = 4
@@ -52,6 +53,9 @@ export function DashboardLayout() {
   // First visit to each route shows a skeleton while its data "loads" — the seam a
   // real API would plug into (src/lib/db/use-resource.ts).
   const { isLoading } = useResource(location.pathname)
+
+  // Study mode logs each route visit for usability sessions (p0-01).
+  useEffect(() => logTask("route", location.pathname + location.search), [location.pathname, location.search])
 
   // Hash links (e.g. /events/:id#leaderboard) scroll once the page has rendered.
   useEffect(() => {

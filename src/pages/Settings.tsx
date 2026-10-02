@@ -24,6 +24,7 @@ import { resetData, useData } from "@/lib/db/store"
 import type { CityTier, ExperienceLevel } from "@/lib/mock-data"
 import { INTERESTS, SKILLS } from "@/lib/mock-data/pools"
 import { useSession } from "@/lib/session"
+import { clearTaskLog, exportTaskLogCsv, isStudyMode, setStudyMode, taskLogCount } from "@/lib/task-log"
 import { useViewer } from "@/lib/viewer"
 
 const rowClass = "border-border flex items-center justify-between gap-4 rounded-lg border p-3"
@@ -54,6 +55,8 @@ export function Settings() {
   const [firmName, setFirmName] = useState(investor?.firmName ?? "")
   const [focusAreas, setFocusAreas] = useState(investor?.focusAreas ?? [])
   const [confirmReset, setConfirmReset] = useState(false)
+  const [studyMode, setStudyModeState] = useState(isStudyMode)
+  const [logCount, setLogCount] = useState(taskLogCount)
 
   const isStudent = activeRole === "participant" || activeRole === "organizer"
   const otherStudentMode = activeRole === "participant" ? "organizer" : "participant"
@@ -247,6 +250,40 @@ export function Settings() {
               {option}
             </Button>
           ))}
+        </div>
+      </Section>
+
+      <Section title="Study mode" description="For usability sessions: records the pages visited and key actions in this browser only, with timestamps.">
+        <div className={rowClass}>
+          <div>
+            <Label htmlFor="study-mode">Record a task log</Label>
+            <p className="text-muted-foreground text-sm">{logCount} entries recorded.</p>
+          </div>
+          <Switch
+            id="study-mode"
+            checked={studyMode}
+            onCheckedChange={(on) => {
+              setStudyMode(on)
+              setStudyModeState(on)
+            }}
+          />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" disabled={logCount === 0} onClick={exportTaskLogCsv}>
+            Export CSV
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={logCount === 0}
+            onClick={() => {
+              clearTaskLog()
+              setLogCount(0)
+              toast.success("Task log cleared.")
+            }}
+          >
+            Clear log
+          </Button>
         </div>
       </Section>
 

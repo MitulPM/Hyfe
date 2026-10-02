@@ -19,6 +19,7 @@ import { deriveStatus } from "@/lib/rules/event-status"
 import { computeLeaderboard } from "@/lib/rules/leaderboard"
 import { isTeamFull, teamForUserAtEvent, teamStatusFor } from "@/lib/rules/team"
 import { computeTrustScore } from "@/lib/rules/trust"
+import { logTask } from "@/lib/task-log"
 import { db, notify, update, type DbData } from "./store"
 
 export interface ActionResult {
@@ -55,6 +56,7 @@ function addMember(d: DbData, event: Event, team: Team, userId: string) {
 // ---------- registration ----------
 
 export function registerForEvent(eventId: string, userId: string): ActionResult {
+  logTask("action", "registerForEvent")
   const event = getEventNow(eventId)
   if (!event) return fail("Event not found.")
   if (event.registeredParticipantIds.includes(userId)) return fail("You're already registered.")
@@ -71,6 +73,7 @@ export function registerForEvent(eventId: string, userId: string): ActionResult 
 // ---------- team invites ----------
 
 export function sendInvite(eventId: string, candidateUserId: string, senderUserId: string): ActionResult {
+  logTask("action", "sendInvite")
   const d0 = db()
   if (d0.invites.some((i) => i.eventId === eventId && i.candidateUserId === candidateUserId && i.senderUserId === senderUserId))
     return fail("Invite already sent.")
@@ -86,6 +89,7 @@ export function sendInvite(eventId: string, candidateUserId: string, senderUserI
 }
 
 export function acceptInvite(inviteId: string): ActionResult {
+  logTask("action", "acceptInvite")
   const d0 = db()
   const invite = d0.invites.find((i) => i.id === inviteId)
   if (!invite) return fail("This invite is no longer available.")
@@ -122,6 +126,7 @@ export function acceptInvite(inviteId: string): ActionResult {
 }
 
 export function declineInvite(inviteId: string) {
+  logTask("action", "declineInvite")
   update((d) => {
     const invite = d.invites.find((i) => i.id === inviteId)
     if (!invite) return
@@ -134,6 +139,7 @@ export function declineInvite(inviteId: string) {
 // ---------- organizer: teams ----------
 
 export function assignToTeam(teamId: string, userId: string): ActionResult {
+  logTask("action", "assignToTeam")
   const d0 = db()
   const team = d0.teams.find((t) => t.id === teamId)
   const event = team && findEvent(d0, team.eventId)
@@ -151,6 +157,7 @@ export function assignToTeam(teamId: string, userId: string): ActionResult {
 // Turns reviewed auto-grouping proposals into teams. Anyone who joined a team since
 // the proposal was made is skipped rather than double-teamed.
 export function formTeams(eventId: string, groups: string[][]): Team[] {
+  logTask("action", "formTeams")
   const created: Team[] = []
   update((d) => {
     const e = findEvent(d, eventId)
@@ -191,6 +198,7 @@ export function formTeams(eventId: string, groups: string[][]): Team[] {
 // ---------- organizer: broadcasts & templates ----------
 
 export function postBroadcast(item: Omit<BroadcastItem, "id" | "createdAt">): BroadcastItem {
+  logTask("action", "postBroadcast")
   const posted: BroadcastItem = { ...item, id: newId("broadcast"), createdAt: new Date().toISOString() }
   update((d) => {
     d.broadcastItems.push(posted)
@@ -225,6 +233,7 @@ export function deleteTemplate(id: string) {
 // ---------- organizer: events ----------
 
 export function createEvent(event: Event) {
+  logTask("action", "createEvent")
   update((d) => {
     const status = deriveStatus(event.dates, false)
     d.events.push({ ...event, status })
@@ -233,6 +242,7 @@ export function createEvent(event: Event) {
 }
 
 export function updateEvent(eventId: string, patch: Partial<Event>) {
+  logTask("action", "updateEvent")
   update((d) => {
     const e = findEvent(d, eventId)
     if (!e) return
@@ -244,6 +254,7 @@ export function updateEvent(eventId: string, patch: Partial<Event>) {
 // ---------- sponsorship ----------
 
 export function expressInterest(investorId: string, eventId: string, tier: SponsorshipTier): ActionResult {
+  logTask("action", "expressInterest")
   const existing = db().investments.find((i) => i.investorId === investorId && i.eventId === eventId)
   if (existing?.status === "confirmed") return fail("Your sponsorship here is already confirmed.")
   const event = getEventNow(eventId)
@@ -297,6 +308,7 @@ export function confirmSponsorship(investmentId: string): { firstSponsor: boolea
     // The spend plan a confirmed sponsorship is tracked against (investment-tracking
     // dashboard). Milestones are marked reached as the event actually progresses.
     if (inv.expenseLedger.length === 0) {
+  logTask("action", "confirmSponsorship")
       inv.expenseLedger = [
         { label: "Venue deposit", amountMock: Math.round(inv.amountMock * 0.3), milestoneReached: false },
         { label: "Sponsor kits", amountMock: Math.round(inv.amountMock * 0.2), milestoneReached: false },
@@ -316,6 +328,7 @@ export function confirmSponsorship(investmentId: string): { firstSponsor: boolea
 // Declined interest stays on the investor's record, marked Declined (Mitul's call);
 // they're told, and can express interest again.
 export function declineSponsorship(investmentId: string) {
+  logTask("action", "declineSponsorship")
   update((d) => {
     const inv = d.investments.find((i) => i.id === investmentId)
     if (!inv || inv.status !== "interested") return
@@ -327,6 +340,7 @@ export function declineSponsorship(investmentId: string) {
 
 // QR signup: a new firm becomes a real investor account.
 export function createInvestorAccount(firmName: string, focusArea: string): string {
+  logTask("action", "createInvestorAccount")
   const userId = newId("user-investor")
   update((d) => {
     const avatar = `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(firmName)}`
@@ -363,6 +377,7 @@ function refreshLeaderboard(d: DbData, eventId: string) {
 
 // Each judge's score is their own; clearing it removes only theirs.
 export function setScore(eventId: string, judgeId: string, teamId: string, score: Omit<JudgeScore, "scoredAt"> | null) {
+  logTask("action", "setScore")
   update((d) => {
     const byJudge = ((d.judging.scores[eventId] ??= {})[judgeId] ??= {})
     if (score === null) delete byJudge[teamId]
@@ -379,6 +394,7 @@ export function setRubricEnabled(eventId: string, enabled: boolean) {
 }
 
 export function publishLeaderboard(eventId: string) {
+  logTask("action", "publishLeaderboard")
   update((d) => {
     d.judging.published[eventId] = true
     const e = findEvent(d, eventId)
@@ -402,6 +418,7 @@ export function unpublishLeaderboard(eventId: string) {
 }
 
 export function inviteJudge(eventId: string, recruiterId: string): ActionResult {
+  logTask("action", "inviteJudge")
   if (db().judgeInvitations.some((j) => j.eventId === eventId && j.recruiterId === recruiterId && j.status !== "declined"))
     return fail("Already invited.")
   update((d) => {
@@ -414,6 +431,7 @@ export function inviteJudge(eventId: string, recruiterId: string): ActionResult 
 }
 
 export function respondToJudgeInvite(eventId: string, recruiterId: string, accept: boolean) {
+  logTask("action", "respondToJudgeInvite")
   update((d) => {
     const inv = d.judgeInvitations.find((j) => j.eventId === eventId && j.recruiterId === recruiterId)
     if (!inv || inv.status !== "pending") return
@@ -434,6 +452,7 @@ export function sendInterviewRequest(
   slots: string[],
   note?: string
 ): InterviewRequest | undefined {
+  logTask("action", "sendInterviewRequest")
   const active = db().interviewRequests.find(
     (r) =>
       r.recruiterId === recruiterId &&
@@ -462,6 +481,7 @@ export function sendInterviewRequest(
 // The participant answers (Mitul's call): picking one of the proposed slots
 // schedules the interview; no slot means declined.
 export function respondToInterview(id: string, slot: string | null) {
+  logTask("action", "respondToInterview")
   update((d) => {
     const r = d.interviewRequests.find((x) => x.id === id)
     if (!r || r.status !== "requested") return
@@ -480,6 +500,7 @@ export function respondToInterview(id: string, slot: string | null) {
 }
 
 export function withdrawInterview(id: string) {
+  logTask("action", "withdrawInterview")
   update((d) => {
     const r = d.interviewRequests.find((x) => x.id === id)
     if (!r || r.status === "declined" || r.status === "withdrawn") return
@@ -491,6 +512,7 @@ export function withdrawInterview(id: string) {
 
 // Recruiter outreach: one message per recipient, each delivered to their inbox.
 export function sendMessages(fromUserId: string, toUserIds: string[], bodyFor: (userId: string) => string): number {
+  logTask("action", "sendMessages")
   update((d) => {
     const company = d.recruiterProfiles.find((r) => r.userId === fromUserId)?.companyName ?? nameOf(d, fromUserId)
     for (const toUserId of toUserIds) {
@@ -510,6 +532,7 @@ export function markMessagesRead(userId: string, fromUserId: string) {
 }
 
 export function toggleShortlist(recruiterId: string, participantId: string) {
+  logTask("action", "toggleShortlist")
   update((d) => {
     const list = (d.shortlists[recruiterId] ??= [])
     const i = list.indexOf(participantId)
@@ -545,6 +568,7 @@ export function togglePlaybookStep(eventId: string, stepId: string) {
 }
 
 export function setTrustConnection(userId: string, source: "github" | "linkedin", connected: boolean) {
+  logTask("action", "setTrustConnection")
   update((d) => {
     const p = d.participantProfiles.find((x) => x.userId === userId)
     if (!p) return
@@ -614,6 +638,7 @@ export function updateSubmission(
   id: string,
   patch: Partial<Pick<Submission, "title" | "description" | "demoLink" | "repoLink" | "techTags" | "status">>
 ) {
+  logTask("action", "updateSubmission")
   update((d) => {
     const sub = d.submissions.find((x) => x.id === id)
     if (sub) Object.assign(sub, patch)
@@ -622,6 +647,7 @@ export function updateSubmission(
 
 // A team's project record, created the first time someone on the team starts it.
 export function createSubmission(teamId: string, eventId: string, title: string): string {
+  logTask("action", "createSubmission")
   const id = `submission-${teamId}`
   update((d) => {
     if (d.submissions.some((x) => x.id === id)) return
