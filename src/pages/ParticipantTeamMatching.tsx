@@ -137,7 +137,7 @@ export function ParticipantTeamMatching() {
   const mostNeeded = gaps.slice(0, 3)
   const gapSet = new Set(mostNeeded.map((g) => g.skill))
   const hasPendingInvite = (candidateId: string) =>
-    invites.some((i) => i.eventId === event.id && i.candidateUserId === candidateId && i.senderUserId === viewerId)
+    invites.some((i) => i.eventId === event.id && i.candidateUserId === candidateId && i.senderUserId === viewerId && i.status === "pending")
 
   function invite(candidate: ParticipantProfile) {
     const result = sendInvite(event!.id, candidate.userId, viewerId)

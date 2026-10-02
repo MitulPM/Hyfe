@@ -38,6 +38,7 @@ const STATUS_LABELS: Record<string, string> = {
   scheduled: "Scheduled",
   withdrawn: "Withdrawn",
   pending: "Pending",
+  expired: "Expired",
   accepted: "Accepted",
   draft: "Draft",
   published: "Published",

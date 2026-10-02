@@ -12,6 +12,8 @@ import type {
   MessageTemplate,
   SponsorshipTier,
   Submission,
+  Conversation,
+  RequestKind,
   Team,
   User,
 } from "@/lib/mock-data/types"
@@ -20,6 +22,8 @@ import { computeLeaderboard } from "@/lib/rules/leaderboard"
 import { isTeamFull, teamForUserAtEvent, teamStatusFor } from "@/lib/rules/team"
 import { computeTrustScore } from "@/lib/rules/trust"
 import { logTask } from "@/lib/task-log"
+import { addMessage, ensureConversation } from "@/lib/threads"
+import { inviteExpired } from "@/lib/inbox"
 import { db, notify, update, type DbData } from "./store"
 
 export interface ActionResult {
@@ -45,6 +49,127 @@ function freeTeamName(d: DbData, eventId: string): string {
   const used = new Set(d.teams.filter((t) => t.eventId === eventId).map((t) => t.name))
   const free = TEAM_NAMES.map((n) => `Team ${n}`).find((n) => !used.has(n))
   return free ?? `Team ${used.size + 1}`
+}
+
+// ---------- conversations (p1-02 … p1-16) ----------
+
+const nowIso = () => new Date().toISOString()
+
+// Either side's block stops messages and requests between the two (p1-14).
+export const isBlocked = (d: DbData, a: string, b: string) => !!(d.blocks[a]?.includes(b) || d.blocks[b]?.includes(a))
+
+function markReadIn(d: DbData, conversationId: string, userId: string) {
+  ;(d.readMarkers[conversationId] ??= {})[userId] = nowIso()
+}
+
+// One bell item per thread until it's read (p1-15): a new message refreshes the
+// existing item instead of stacking another one.
+function threadNotify(d: DbData, userId: string, conversationId: string, message: string) {
+  const id = `notif-thread-${conversationId}-${userId}`
+  const existing = d.notifications.find((n) => n.id === id)
+  if (existing) {
+    existing.message = message
+    existing.read = false
+    existing.createdAt = nowIso()
+    return
+  }
+  notify(d, userId, "message", message, `/inbox/${conversationId}`, id)
+}
+
+// Posts a request card into the two people's thread; returns the thread.
+function postRequest(
+  d: DbData,
+  from: string,
+  to: string,
+  context: Conversation["context"],
+  body: string,
+  request: { kind: RequestKind; id: string }
+): string {
+  const conv = ensureConversation(d, from, to, context)
+  addMessage(d, conv, from, body, request)
+  markReadIn(d, conv, from)
+  return conv
+}
+
+const threadOf = (d: DbData, kind: RequestKind, id: string) => {
+  const conv = d.messages.find((m) => m.request?.kind === kind && m.request.id === id)?.conversationId
+  return conv ? `/inbox/${conv}` : "/inbox"
+}
+
+export function getOrCreateConversation(a: string, b: string, context?: Conversation["context"]): string {
+  logTask("action", "getOrCreateConversation")
+  let id = ""
+  update((d) => {
+    id = ensureConversation(d, a, b, context)
+  })
+  return id
+}
+
+export function sendMessage(conversationId: string, authorId: string, body: string): ActionResult {
+  logTask("action", "sendMessage")
+  const text = body.trim()
+  if (!text) return fail("Write a message first.")
+  const d0 = db()
+  const conv = d0.conversations.find((c) => c.id === conversationId)
+  if (!conv || !conv.participantIds.includes(authorId)) return fail("You're not part of this conversation.")
+  const others = conv.participantIds.filter((p) => p !== authorId)
+  if (conv.kind === "direct" && others.some((o) => isBlocked(d0, authorId, o))) return fail("You can't message this person.")
+  update((d) => {
+    addMessage(d, conversationId, authorId, text)
+    markReadIn(d, conversationId, authorId)
+    const preview = text.length > 60 ? `${text.slice(0, 57)}…` : text
+    others.forEach((o) => threadNotify(d, o, conversationId, `${nameOf(d, authorId)}: ${preview}`))
+  })
+  return ok
+}
+
+// Opening a thread reads it, and settles its bell items.
+export function markConversationRead(conversationId: string, userId: string) {
+  const d0 = db()
+  const marker = d0.readMarkers[conversationId]?.[userId] ?? ""
+  const hasNew = d0.messages.some((m) => m.conversationId === conversationId && m.authorId !== userId && m.createdAt > marker)
+  const link = `/inbox/${conversationId}`
+  const hasBell = d0.notifications.some((n) => n.userId === userId && !n.read && n.linkTo === link)
+  if (!hasNew && !hasBell) return
+  update((d) => {
+    markReadIn(d, conversationId, userId)
+    d.notifications.forEach((n) => {
+      if (n.userId === userId && n.linkTo === link) n.read = true
+    })
+  })
+}
+
+export function markConversationUnread(conversationId: string, userId: string) {
+  logTask("action", "markConversationUnread")
+  update((d) => {
+    const msgs = d.messages.filter((m) => m.conversationId === conversationId)
+    const lastFromOthers = [...msgs].reverse().find((m) => m.authorId !== userId) ?? msgs[msgs.length - 1]
+    if (!lastFromOthers) return
+    ;(d.readMarkers[conversationId] ??= {})[userId] = new Date(new Date(lastFromOthers.createdAt).getTime() - 1).toISOString()
+  })
+}
+
+export function blockUser(userId: string, blockedId: string) {
+  logTask("action", "blockUser")
+  update((d) => {
+    const list = (d.blocks[userId] ??= [])
+    if (!list.includes(blockedId)) list.push(blockedId)
+  })
+}
+
+export function unblockUser(userId: string, blockedId: string) {
+  update((d) => {
+    d.blocks[userId] = (d.blocks[userId] ?? []).filter((x) => x !== blockedId)
+  })
+}
+
+// Reports are recorded for a moderation team that would review them; there's no
+// moderation backend in the mocked app, so they're stored and acknowledged.
+export function reportConversation(conversationId: string, by: string, reason: string) {
+  logTask("action", "reportConversation")
+  update((d) => {
+    d.reports.push({ id: newId("report"), by, conversationId, reason, at: nowIso() })
+  })
 }
 
 function addMember(d: DbData, event: Event, team: Team, userId: string) {
@@ -75,15 +200,23 @@ export function registerForEvent(eventId: string, userId: string): ActionResult 
 export function sendInvite(eventId: string, candidateUserId: string, senderUserId: string): ActionResult {
   logTask("action", "sendInvite")
   const d0 = db()
-  if (d0.invites.some((i) => i.eventId === eventId && i.candidateUserId === candidateUserId && i.senderUserId === senderUserId))
+  if (
+    d0.invites.some(
+      (i) => i.eventId === eventId && i.candidateUserId === candidateUserId && i.senderUserId === senderUserId && i.status === "pending"
+    )
+  )
     return fail("Invite already sent.")
+  if (isBlocked(d0, senderUserId, candidateUserId)) return fail("You can't invite this person.")
   const event = findEvent(d0, eventId)
   if (!event) return fail("Event not found.")
   const senderTeam = teamForUserAtEvent(d0.teams, senderUserId, eventId)
   if (senderTeam && isTeamFull(event, senderTeam)) return fail("Your team is already full.")
   update((d) => {
-    d.invites.push({ id: newId("invite"), eventId, candidateUserId, senderUserId })
-    notify(d, candidateUserId, "invite", `${nameOf(d, senderUserId)} invited you to team up for ${event.title}.`, `/participant/my-team?eventId=${eventId}`)
+    const id = newId("invite")
+    const at = nowIso()
+    d.invites.push({ id, eventId, candidateUserId, senderUserId, status: "pending", createdAt: at, history: [{ state: "pending", at, by: senderUserId }] })
+    const conv = postRequest(d, senderUserId, candidateUserId, { kind: "event", id: eventId }, `Want to team up for ${event.title}?`, { kind: "team-invite", id })
+    notify(d, candidateUserId, "invite", `${nameOf(d, senderUserId)} invited you to team up for ${event.title}.`, `/inbox/${conv}`)
   })
   return ok
 }
@@ -92,7 +225,8 @@ export function acceptInvite(inviteId: string): ActionResult {
   logTask("action", "acceptInvite")
   const d0 = db()
   const invite = d0.invites.find((i) => i.id === inviteId)
-  if (!invite) return fail("This invite is no longer available.")
+  if (!invite || invite.status !== "pending") return fail("This invite is no longer available.")
+  if (inviteExpired(d0, invite)) return fail("This invite has expired.")
   const event = findEvent(d0, invite.eventId)
   if (!event) return fail("Event not found.")
   if (teamForUserAtEvent(d0.teams, invite.candidateUserId, event.id))
@@ -118,9 +252,11 @@ export function acceptInvite(inviteId: string): ActionResult {
       e.teams.push(team.id)
     }
     addMember(d, e, team, invite.candidateUserId)
-    // Accepting one invite settles this event: other invites to this person here go.
-    d.invites = d.invites.filter((i) => !(i.eventId === e.id && i.candidateUserId === invite.candidateUserId))
-    notify(d, invite.senderUserId, "team", `${nameOf(d, invite.candidateUserId)} joined ${team.name} for ${e.title}.`, `/participant/my-team?eventId=${e.id}`)
+    // Other invites to this person here now show as expired (they're on a team).
+    const inv = d.invites.find((i) => i.id === inviteId)!
+    inv.status = "accepted"
+    inv.history.push({ state: "accepted", at: nowIso(), by: invite.candidateUserId })
+    notify(d, invite.senderUserId, "team", `${nameOf(d, invite.candidateUserId)} joined ${team.name} for ${e.title}.`, threadOf(d, "team-invite", inviteId))
   })
   return ok
 }
@@ -129,10 +265,11 @@ export function declineInvite(inviteId: string) {
   logTask("action", "declineInvite")
   update((d) => {
     const invite = d.invites.find((i) => i.id === inviteId)
-    if (!invite) return
-    d.invites = d.invites.filter((i) => i.id !== inviteId)
+    if (!invite || invite.status !== "pending") return
+    invite.status = "declined"
+    invite.history.push({ state: "declined", at: nowIso(), by: invite.candidateUserId })
     const event = findEvent(d, invite.eventId)
-    notify(d, invite.senderUserId, "team", `${nameOf(d, invite.candidateUserId)} declined your invite for ${event?.title ?? "an event"}.`, `/participant/team-matching?eventId=${invite.eventId}`)
+    notify(d, invite.senderUserId, "team", `${nameOf(d, invite.candidateUserId)} declined your invite for ${event?.title ?? "an event"}.`, threadOf(d, "team-invite", inviteId))
   })
 }
 
@@ -263,16 +400,21 @@ export function expressInterest(investorId: string, eventId: string, tier: Spons
     tier.slots !== undefined &&
     db().investments.filter((i) => i.eventId === eventId && i.tier === tier.name && i.status === "confirmed").length >= tier.slots
   if (tierTaken) return fail(`The ${tier.name} tier is already taken.`)
+  if (event && isBlocked(db(), investorId, event.organizerId)) return fail("You can't contact this organizer.")
   update((d) => {
     const e = findEvent(d, eventId)
     const firm = d.investorProfiles.find((p) => p.userId === investorId)?.firmName ?? "An investor"
     const current = d.investments.find((i) => i.id === existing?.id)
+    let investmentId = current?.id ?? ""
+    const reopened = !current || current.status !== "interested"
     if (current) {
       current.tier = tier.name
       current.amountMock = tier.price
-      current.status = "interested" // re-expressing after a decline reopens it
+      current.status = "interested" // re-expressing after a decline or withdrawal reopens it
+      current.history.push({ state: reopened ? "interested" : `switched to ${tier.name}`, at: nowIso(), by: investorId })
     } else {
       const id = newId("investment")
+      investmentId = id
       d.investments.push({
         id,
         eventId,
@@ -280,18 +422,24 @@ export function expressInterest(investorId: string, eventId: string, tier: Spons
         tier: tier.name,
         amountMock: tier.price,
         status: "interested",
-        createdAt: new Date().toISOString(),
+        createdAt: nowIso(),
+        history: [{ state: "interested", at: nowIso(), by: investorId }],
         expenseLedger: [],
         roiSnapshot: { impressions: 0, engagement: 0, leadsMock: 0 },
       })
       d.investorProfiles.find((p) => p.userId === investorId)?.investments.push(id)
     }
     if (e) {
-      const verb =
-        existing?.status === "interested"
-          ? `switched their interest to the ${tier.name} tier`
-          : `is interested in the ${tier.name} tier`
-      notify(d, e.organizerId, "interest", `${firm} ${verb} for ${e.title}.`, `/organizer/events/${e.id}/sponsors`)
+      const verb = reopened ? `is interested in the ${tier.name} tier` : `switched their interest to the ${tier.name} tier`
+      const context = { kind: "sponsorship" as const, id: e.id }
+      const conv = reopened
+        ? postRequest(d, investorId, e.organizerId, context, `We'd like to support ${e.title} at the ${tier.name} tier.`, { kind: "sponsorship", id: investmentId })
+        : ensureConversation(d, investorId, e.organizerId, context)
+      if (!reopened) {
+        addMessage(d, conv, investorId, `We've switched our interest to the ${tier.name} tier.`)
+        markReadIn(d, conv, investorId)
+      }
+      notify(d, e.organizerId, "interest", `${firm} ${verb} for ${e.title}.`, `/inbox/${conv}`)
     }
   })
   return ok
@@ -299,16 +447,17 @@ export function expressInterest(investorId: string, eventId: string, tier: Spons
 
 // Returns whether this was the event's first confirmed sponsor (a confetti moment).
 export function confirmSponsorship(investmentId: string): { firstSponsor: boolean } {
+  logTask("action", "confirmSponsorship")
   let firstSponsor = false
   update((d) => {
     const inv = d.investments.find((i) => i.id === investmentId)
     if (!inv || inv.status === "confirmed") return
     firstSponsor = !d.investments.some((i) => i.eventId === inv.eventId && i.status === "confirmed")
     inv.status = "confirmed"
+    inv.history.push({ state: "confirmed", at: nowIso(), by: findEvent(d, inv.eventId)?.organizerId ?? "" })
     // The spend plan a confirmed sponsorship is tracked against (investment-tracking
     // dashboard). Milestones are marked reached as the event actually progresses.
     if (inv.expenseLedger.length === 0) {
-  logTask("action", "confirmSponsorship")
       inv.expenseLedger = [
         { label: "Venue deposit", amountMock: Math.round(inv.amountMock * 0.3), milestoneReached: false },
         { label: "Sponsor kits", amountMock: Math.round(inv.amountMock * 0.2), milestoneReached: false },
@@ -320,7 +469,7 @@ export function confirmSponsorship(investmentId: string): { firstSponsor: boolea
     if (e && firm && !e.sponsors.some((s) => s.name === firm.firmName)) {
       e.sponsors.push({ name: firm.firmName, logo: firm.firmLogo, tier: inv.tier })
     }
-    notify(d, inv.investorId, "sponsorship", `${e?.title ?? "The organizer"} confirmed your ${inv.tier} sponsorship.`, `/investor/investments/${inv.id}`)
+    notify(d, inv.investorId, "sponsorship", `${e?.title ?? "The organizer"} confirmed your ${inv.tier} sponsorship.`, threadOf(d, "sponsorship", inv.id))
   })
   return { firstSponsor }
 }
@@ -334,7 +483,22 @@ export function declineSponsorship(investmentId: string) {
     if (!inv || inv.status !== "interested") return
     inv.status = "declined"
     const e = findEvent(d, inv.eventId)
-    notify(d, inv.investorId, "sponsorship", `${e?.title ?? "An event"} declined your ${inv.tier} interest.`, `/investor/events/${inv.eventId}/sponsor`)
+    inv.history.push({ state: "declined", at: nowIso(), by: e?.organizerId ?? "" })
+    notify(d, inv.investorId, "sponsorship", `${e?.title ?? "An event"} declined your ${inv.tier} interest.`, threadOf(d, "sponsorship", inv.id))
+  })
+}
+
+// The investor takes back interest the organizer hasn't answered yet (p6).
+export function withdrawInterest(investmentId: string) {
+  logTask("action", "withdrawInterest")
+  update((d) => {
+    const inv = d.investments.find((i) => i.id === investmentId)
+    if (!inv || inv.status !== "interested") return
+    inv.status = "withdrawn"
+    inv.history.push({ state: "withdrawn", at: nowIso(), by: inv.investorId })
+    const e = findEvent(d, inv.eventId)
+    const firm = d.investorProfiles.find((p) => p.userId === inv.investorId)?.firmName ?? "An investor"
+    if (e) notify(d, e.organizerId, "interest", `${firm} withdrew their interest in ${e.title}.`, threadOf(d, "sponsorship", inv.id))
   })
 }
 
@@ -421,11 +585,21 @@ export function inviteJudge(eventId: string, recruiterId: string): ActionResult 
   logTask("action", "inviteJudge")
   if (db().judgeInvitations.some((j) => j.eventId === eventId && j.recruiterId === recruiterId && j.status !== "declined"))
     return fail("Already invited.")
+  const organizerId = findEvent(db(), eventId)?.organizerId ?? ""
+  if (isBlocked(db(), organizerId, recruiterId)) return fail("You can't invite this person.")
   update((d) => {
-    d.judgeInvitations = d.judgeInvitations.filter((j) => !(j.eventId === eventId && j.recruiterId === recruiterId))
-    d.judgeInvitations.push({ eventId, recruiterId, status: "pending", createdAt: new Date().toISOString() })
+    const prior = d.judgeInvitations.find((j) => j.eventId === eventId && j.recruiterId === recruiterId)
+    const at = nowIso()
+    if (prior) {
+      prior.status = "pending"
+      prior.history.push({ state: "pending", at, by: organizerId })
+    } else d.judgeInvitations.push({ eventId, recruiterId, status: "pending", createdAt: at, history: [{ state: "pending", at, by: organizerId }] })
     const e = findEvent(d, eventId)
-    notify(d, recruiterId, "judging", `You've been invited to judge ${e?.title ?? "an event"}.`, `/recruiter/judging/${eventId}`)
+    const conv = postRequest(d, organizerId, recruiterId, { kind: "judging", id: eventId }, `Would you judge ${e?.title ?? "our event"}? You'd score the teams' projects.`, {
+      kind: "judge-invite",
+      id: `${eventId}:${recruiterId}`,
+    })
+    notify(d, recruiterId, "judging", `You've been invited to judge ${e?.title ?? "an event"}.`, `/inbox/${conv}`)
   })
   return ok
 }
@@ -436,10 +610,11 @@ export function respondToJudgeInvite(eventId: string, recruiterId: string, accep
     const inv = d.judgeInvitations.find((j) => j.eventId === eventId && j.recruiterId === recruiterId)
     if (!inv || inv.status !== "pending") return
     inv.status = accept ? "accepted" : "declined"
+    inv.history.push({ state: inv.status, at: nowIso(), by: recruiterId })
     const e = findEvent(d, eventId)
     const company = d.recruiterProfiles.find((r) => r.userId === recruiterId)?.companyName ?? "A recruiter"
     if (e)
-      notify(d, e.organizerId, "judging", `${nameOf(d, recruiterId)} (${company}) ${accept ? "accepted" : "declined"} your invite to judge ${e.title}.`, `/organizer/events/${e.id}/judging`)
+      notify(d, e.organizerId, "judging", `${nameOf(d, recruiterId)} (${company}) ${accept ? "accepted" : "declined"} your invite to judge ${e.title}.`, threadOf(d, "judge-invite", `${eventId}:${recruiterId}`))
   })
 }
 
@@ -459,7 +634,7 @@ export function sendInterviewRequest(
       r.participantId === participantId &&
       (r.status === "requested" || r.status === "scheduled")
   )
-  if (active || !eventId || slots.length === 0) return undefined
+  if (active || !eventId || slots.length === 0 || isBlocked(db(), recruiterId, participantId)) return undefined
   const request: InterviewRequest = {
     id: newId("interview"),
     recruiterId,
@@ -468,12 +643,21 @@ export function sendInterviewRequest(
     status: "requested",
     createdAt: new Date().toISOString(),
     slots: slots.slice(0, 3),
+    history: [{ state: "requested", at: nowIso(), by: recruiterId }],
     ...(note?.trim() ? { note: note.trim() } : {}),
   }
   update((d) => {
     d.interviewRequests.push(request)
     const company = d.recruiterProfiles.find((r) => r.userId === recruiterId)?.companyName ?? "A company"
-    notify(d, participantId, "interview", `${company} wants to fast-track you to an interview — pick a time.`, "/inbox")
+    const conv = postRequest(
+      d,
+      recruiterId,
+      participantId,
+      { kind: "candidate", id: participantId },
+      request.note ?? `Hi ${nameOf(d, participantId).split(" ")[0]} — your hackathon work stood out. Could we set up a short interview?`,
+      { kind: "interview", id: request.id }
+    )
+    notify(d, participantId, "interview", `${company} wants to fast-track you to an interview — pick a time.`, `/inbox/${conv}`)
   })
   return request
 }
@@ -491,11 +675,12 @@ export function respondToInterview(id: string, slot: string | null) {
     } else {
       r.status = "declined"
     }
+    r.history.push({ state: r.status, at: nowIso(), by: r.participantId })
     const when = r.scheduledAt
       ? ` for ${new Date(r.scheduledAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}`
       : ""
     const outcome = r.status === "scheduled" ? `scheduled your interview${when}` : "declined your interview request"
-    notify(d, r.recruiterId, "interview", `${nameOf(d, r.participantId)} ${outcome}.`, "/recruiter/interviews")
+    notify(d, r.recruiterId, "interview", `${nameOf(d, r.participantId)} ${outcome}.`, threadOf(d, "interview", r.id))
   })
 }
 
@@ -505,30 +690,27 @@ export function withdrawInterview(id: string) {
     const r = d.interviewRequests.find((x) => x.id === id)
     if (!r || r.status === "declined" || r.status === "withdrawn") return
     r.status = "withdrawn"
+    r.history.push({ state: "withdrawn", at: nowIso(), by: r.recruiterId })
     const company = d.recruiterProfiles.find((p) => p.userId === r.recruiterId)?.companyName ?? "The recruiter"
-    notify(d, r.participantId, "interview", `${company} withdrew their interview request.`, "/inbox")
+    notify(d, r.participantId, "interview", `${company} withdrew their interview request.`, threadOf(d, "interview", r.id))
   })
 }
 
-// Recruiter outreach: one message per recipient, each delivered to their inbox.
+// Recruiter outreach: each recipient gets the message in their own thread with the
+// recruiter (the same thread as any interview request). Blocked recipients are skipped.
 export function sendMessages(fromUserId: string, toUserIds: string[], bodyFor: (userId: string) => string): number {
   logTask("action", "sendMessages")
+  const reachable = toUserIds.filter((to) => !isBlocked(db(), fromUserId, to))
   update((d) => {
     const company = d.recruiterProfiles.find((r) => r.userId === fromUserId)?.companyName ?? nameOf(d, fromUserId)
-    for (const toUserId of toUserIds) {
-      d.messages.push({ id: newId("message"), fromUserId, toUserId, body: bodyFor(toUserId), createdAt: new Date().toISOString(), read: false })
-      notify(d, toUserId, "interview", `New message from ${company}.`, "/inbox")
+    for (const toUserId of reachable) {
+      const conv = ensureConversation(d, fromUserId, toUserId, { kind: "candidate", id: toUserId })
+      addMessage(d, conv, fromUserId, bodyFor(toUserId)).bulk = true
+      markReadIn(d, conv, fromUserId)
+      threadNotify(d, toUserId, conv, `New message from ${company}.`)
     }
   })
-  return toUserIds.length
-}
-
-export function markMessagesRead(userId: string, fromUserId: string) {
-  update((d) => {
-    d.messages.forEach((m) => {
-      if (m.toUserId === userId && m.fromUserId === fromUserId) m.read = true
-    })
-  })
+  return reachable.length
 }
 
 export function toggleShortlist(recruiterId: string, participantId: string) {

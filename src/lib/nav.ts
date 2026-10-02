@@ -1,3 +1,4 @@
+import { inboxBadge, openInvitesFor } from "@/lib/inbox"
 import {
   BookOpen,
   Briefcase,
@@ -76,16 +77,7 @@ export const ROLE_ICON: Record<Role, LucideIcon> = {
 // Counts of things waiting on the viewer — the same definitions the Inbox and My
 // team pages use for "awaiting your reply".
 export function badgeCounts(data: DbData, role: Role, userId: string): Record<BadgeKey, number> {
-  let inbox = 0
-  if (role === "participant") {
-    const unreadFrom = new Set(data.messages.filter((m) => m.toUserId === userId && !m.read).map((m) => m.fromUserId))
-    inbox = data.interviewRequests.filter((r) => r.participantId === userId && r.status === "requested").length + unreadFrom.size
-  } else if (role === "recruiter") {
-    inbox = data.judgeInvitations.filter((j) => j.recruiterId === userId && j.status === "pending").length
-  } else if (role === "organizer") {
-    const own = new Set(data.events.filter((e) => e.organizerId === userId).map((e) => e.id))
-    inbox = data.investments.filter((i) => own.has(i.eventId) && i.status === "interested").length
-  }
-  const invites = role === "participant" ? data.invites.filter((i) => i.candidateUserId === userId).length : 0
+  const inbox = inboxBadge(data, userId)
+  const invites = role === "participant" ? openInvitesFor(data, userId).length : 0
   return { inbox, invites }
 }

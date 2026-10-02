@@ -1,6 +1,7 @@
 import { Star } from "lucide-react"
 import { Link } from "react-router"
 import { toast } from "sonner"
+import { MessageButton } from "@/components/app/MessageButton"
 import { InterviewRequestDialog } from "@/components/recruiter/InterviewRequestDialog"
 import { Button } from "@/components/ui/button"
 import { toggleShortlist } from "@/lib/db/actions"
@@ -9,7 +10,7 @@ import { getUser } from "@/lib/mock-data"
 import { statusLabel } from "@/lib/format"
 import { useViewer } from "@/lib/viewer"
 
-// Shortlist + interview actions for one candidate, the same on Candidate Detail
+// Shortlist, interview and message actions for one candidate, the same on Candidate Detail
 // and on a participant's public Profile.
 export function CandidateActions({ candidateId }: { candidateId: string }) {
   const { userId: recruiterId } = useViewer()
@@ -47,6 +48,7 @@ export function CandidateActions({ candidateId }: { candidateId: string }) {
           }
         />
       )}
+      <MessageButton from={recruiterId} to={candidateId} context={{ kind: "candidate", id: candidateId }} />
     </div>
   )
 }

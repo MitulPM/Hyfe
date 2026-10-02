@@ -551,3 +551,20 @@ The plan (`docs/Product Plan v2.md`) folds in ChatGPT's critique (`ChatGPT.md`) 
 - A local git repo, with the baseline tagged `v1-baseline`.
 
 Mitul's process instruction: before implementing the plan, do a rigorous UI/UX upgrade pass, with browser testing (Playwright, headed and headless) allowed for that pass. Then write the plan as many small, easy-to-implement specs, and implement them code-only.
+
+---
+
+**P1: Conversations (p1-01 … p1-16).**
+
+The Inbox is now a two-way chat. Every connection between two people is one thread, with any requests showing up as cards inside it.
+
+- **Requests stay as their own records.** Interviews, sponsorships, team invites and judge invites keep their entities, and each now carries a `history` of state changes. Cards read the live record, so an old card always shows the current state, and only the person the request is waiting on gets the buttons.
+- **One thread per pair and context.** For example, a recruiter has a single thread with each candidate. Interview requests and mass messages both land there.
+- **Team invites keep a status** (pending, accepted, declined) instead of being deleted.
+  - "Expired" is derived, not stored. An invite expires once the sender's team is full, the event has started, or the invitee has already joined a team.
+  - Accepting one invite therefore expires the others for that event without anyone writing to them.
+- **Read state is a marker per user per thread.** "Mark as unread" moves the marker back. The nav badge counts threads that are unread or waiting on the viewer.
+- **The bell stays light.** Messages create at most one bell item per thread until it's read, and every request notification deep-links to its thread.
+- **Block and report.** Blocking stops messages and new requests in both directions. A report is recorded for review; the mocked app has no moderation backend.
+- **Starting a thread.** "Message" buttons are on the roster row, on the candidate's actions, and on the sponsorship page ("Ask the organizer").
+- **Withdraw interest (P6) came in early.** Investors can withdraw unanswered interest from the sponsorship card.

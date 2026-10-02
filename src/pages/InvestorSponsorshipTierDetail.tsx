@@ -1,3 +1,4 @@
+import { MessageButton } from "@/components/app/MessageButton"
 import { Check } from "lucide-react"
 import { Link, useParams } from "react-router"
 import { toast } from "sonner"
@@ -53,6 +54,7 @@ export function InvestorSponsorshipTierDetail() {
         back={{ to: `/events/${event.id}`, label: "Event page" }}
         description={`${event.city} · tier ${event.cityTier} · ${formatDate(event.dates.start)}`}
         documentTitle={`Packages · ${event.title}`}
+        actions={<MessageButton from={investorId} to={event.organizerId} context={{ kind: "sponsorship", id: event.id }} label="Ask the organizer" />}
       />
 
       {existing && (
@@ -62,6 +64,7 @@ export function InvestorSponsorshipTierDetail() {
             {existing.status === "interested" && `You've asked for ${existing.tier}. The organizer will accept or decline — you can still switch packages.`}
             {existing.status === "confirmed" && `You're confirmed at ${existing.tier}. Track how the money is spent as the event progresses.`}
             {existing.status === "declined" && `The organizer declined your ${existing.tier} interest. You can ask again for another package.`}
+            {existing.status === "withdrawn" && `You withdrew your ${existing.tier} interest. You can ask again any time.`}
           </span>
           {existing.status === "confirmed" ? (
             <Button size="sm" asChild>

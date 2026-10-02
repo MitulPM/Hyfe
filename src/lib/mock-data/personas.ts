@@ -22,7 +22,7 @@ import {
   teams,
   users,
 } from "./generate"
-import type { Event, Notification, PendingInvite } from "./types"
+import type { Event, Notification, TeamInvite } from "./types"
 
 export const STUDENT_ID = "user-0"
 export const RECRUITER_ID = "recruiter-0"
@@ -39,7 +39,7 @@ function register(event: Event, userId: string) {
   if (!event.registeredParticipantIds.includes(userId)) event.registeredParticipantIds.push(userId)
 }
 
-export const seedInvites: PendingInvite[] = []
+export const seedInvites: TeamInvite[] = []
 
 export function applyPersonas() {
   // --- Student ---
@@ -116,7 +116,7 @@ export function applyPersonas() {
     const sender = unteamedAt.registeredParticipantIds.find(
       (id) => id !== STUDENT_ID && !teams.some((t) => t.eventId === unteamedAt.id && t.members.some((m) => m.userId === id))
     )
-    if (sender) seedInvites.push({ id: "invite-seed-1", eventId: unteamedAt.id, candidateUserId: STUDENT_ID, senderUserId: sender })
+    if (sender) seedInvites.push({ id: "invite-seed-1", eventId: unteamedAt.id, candidateUserId: STUDENT_ID, senderUserId: sender, status: "pending", createdAt: daysAgo(1), history: [] })
   }
   const pastEvent = events.find((e) => e.status === "past" && e.teams.length > 0)
   const pastTeam = pastEvent && teams.find((t) => t.id === pastEvent.teams[0])
@@ -136,7 +136,7 @@ export function applyPersonas() {
     .map((p) => p.userId)
   const judgingEvent = events.find((e) => e.status === "judging" && e.teams.length > 0)
   if (judgingEvent && !judgeInvitations.some((j) => j.recruiterId === RECRUITER_ID)) {
-    judgeInvitations.push({ eventId: judgingEvent.id, recruiterId: RECRUITER_ID, status: "pending", createdAt: daysAgo(2) })
+    judgeInvitations.push({ eventId: judgingEvent.id, recruiterId: RECRUITER_ID, status: "pending", createdAt: daysAgo(2), history: [] })
   }
 
   // --- Investor ---
@@ -155,6 +155,7 @@ export function applyPersonas() {
       amountMock: tier.price,
       status: "interested",
       createdAt: daysAgo(1),
+      history: [],
       expenseLedger: [],
       roiSnapshot: { impressions: 0, engagement: 0, leadsMock: 0 },
     })
@@ -171,6 +172,7 @@ export function applyPersonas() {
       eventId: pastEvent.id,
       status: "requested",
       createdAt: daysAgo(1),
+      history: [],
       slots: [1, 2, 4].map((d) => new Date(Date.now() + d * DAY + 11 * 3_600_000).toISOString()),
       note: "Your team's project stood out — open to a 30-minute chat this week?",
     })

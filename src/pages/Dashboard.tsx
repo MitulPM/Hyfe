@@ -1,3 +1,4 @@
+import { openInvitesFor } from "@/lib/inbox"
 import { BookOpen } from "lucide-react"
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 import { Link } from "react-router"
@@ -51,7 +52,7 @@ function ParticipantDashboard() {
   const unteamedEvent = activeEvents.find(
     (e) => !teams.some((t) => t.eventId === e.id && t.members.some((m) => m.userId === userId))
   )
-  const pendingInvites = invites.filter((i) => i.candidateUserId === userId).length
+  const pendingInvites = openInvitesFor({ invites, events, teams }, userId).length
   const pendingInterviews = interviewRequests.filter((r) => r.participantId === userId && r.status === "requested").length
   // Same ranking as the full event feed, so "suggested for you" means one thing.
   const suggested =

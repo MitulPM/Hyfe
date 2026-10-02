@@ -1,3 +1,4 @@
+import { MessageButton } from "@/components/app/MessageButton"
 import { useMemo, useState } from "react"
 import Fuse from "fuse.js"
 import { Users } from "lucide-react"
@@ -174,27 +175,30 @@ export function OrganizerRoster() {
                           {registeredAt && ` · registered ${formatDateShort(registeredAt)}`}
                         </span>
                       </span>
-                      {team ? (
-                        <span className="flex items-center gap-2">
-                          {team.name}
-                          <StatusBadge status={team.status} />
-                        </span>
-                      ) : open.length === 0 ? (
-                        <span className="text-muted-foreground">No team · no open teams</span>
-                      ) : (
-                        <Select value="" onValueChange={(teamId) => requestAssign(profile.userId, teamId)}>
-                          <SelectTrigger size="sm" className="w-48" aria-label={`Assign ${name} to a team`}>
-                            <SelectValue placeholder="No team — assign…" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {open.map((t) => (
-                              <SelectItem key={t.id} value={t.id}>
-                                {t.name} ({t.members.length}/{event.teamSize.max})
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      )}
+                      <span className="flex flex-wrap items-center gap-2">
+                        <MessageButton from={event.organizerId} to={profile.userId} context={{ kind: "event", id: event.id }} variant="ghost" />
+                        {team ? (
+                          <span className="flex items-center gap-2">
+                            {team.name}
+                            <StatusBadge status={team.status} />
+                          </span>
+                        ) : open.length === 0 ? (
+                          <span className="text-muted-foreground">No team · no open teams</span>
+                        ) : (
+                          <Select value="" onValueChange={(teamId) => requestAssign(profile.userId, teamId)}>
+                            <SelectTrigger size="sm" className="w-48" aria-label={`Assign ${name} to a team`}>
+                              <SelectValue placeholder="No team — assign…" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {open.map((t) => (
+                                <SelectItem key={t.id} value={t.id}>
+                                  {t.name} ({t.members.length}/{event.teamSize.max})
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        )}
+                      </span>
                     </li>
                   )
                 })}

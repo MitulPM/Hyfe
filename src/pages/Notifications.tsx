@@ -23,6 +23,7 @@ const TYPE_LABEL: Record<NotificationType, string> = {
   interview: "Interview",
   judging: "Judging",
   report: "Report",
+  message: "Message",
 }
 
 const DAY_MS = 86_400_000

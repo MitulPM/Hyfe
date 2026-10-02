@@ -1,7 +1,8 @@
 import { deriveStatus } from "@/lib/rules/event-status"
 import { computeTrustScore } from "@/lib/rules/trust"
 import * as g from "./generate"
-import { applyPersonas, seedInvites } from "./personas"
+import { addMessage, ensureConversation } from "@/lib/threads"
+import { applyPersonas, RECRUITER_ID, seedInvites, STUDENT_ID } from "./personas"
 import type {
   BroadcastItem,
   Event,
@@ -15,7 +16,8 @@ import type {
   Notification,
   OrganizerProfile,
   ParticipantProfile,
-  PendingInvite,
+  Conversation,
+  TeamInvite,
   RecruiterProfile,
   Submission,
   Team,
@@ -37,9 +39,13 @@ export interface DbData {
   interviewRequests: InterviewRequest[]
   notifications: Notification[]
   judgeInvitations: JudgeInvitation[]
-  invites: PendingInvite[]
+  invites: TeamInvite[]
   submissions: Submission[]
+  conversations: Conversation[]
   messages: Message[]
+  readMarkers: Record<string, Record<string, string>> // conversationId -> userId -> last read time
+  blocks: Record<string, string[]> // userId -> the people they've blocked
+  reports: { id: string; by: string; conversationId: string; reason: string; at: string }[]
   judging: {
     // eventId -> judgeId -> teamId -> that judge's score. Judges never overwrite
     // each other; the leaderboard averages them (src/lib/rules/leaderboard.ts).
@@ -137,6 +143,80 @@ for (const event of g.events) {
   event.status = deriveStatus(event.dates, judging.published[event.id] ?? false)
 }
 
+// --- request histories and conversations (p1-01, p1-02) ---
+// Every request becomes a thread between the two people, opening with its card,
+// followed by the reply its current state implies. Times are derived from the
+// request's own dates.
+const later = (iso: string, hours: number) => new Date(new Date(iso).getTime() + hours * HOUR).toISOString()
+const threadData = { conversations: [] as Conversation[], messages: [] as Message[] }
+const nameOf = (id: string) => g.users.find((u) => u.id === id)?.name.split(" ")[0] ?? "there"
+
+for (const r of g.interviewRequests) {
+  r.history = [{ state: "requested", at: r.createdAt, by: r.recruiterId }]
+  const conv = ensureConversation(threadData, r.recruiterId, r.participantId, { kind: "candidate", id: r.participantId }, r.createdAt)
+  addMessage(threadData, conv, r.recruiterId, r.note ?? `Hi ${nameOf(r.participantId)} — your hackathon work stood out. Could we set up a short interview?`, { kind: "interview", id: r.id }, r.createdAt)
+  if (r.status === "scheduled" && r.scheduledAt) {
+    r.history.push({ state: "scheduled", at: later(r.createdAt, 3), by: r.participantId })
+    addMessage(threadData, conv, r.participantId, "Thanks! That time works for me.", undefined, later(r.createdAt, 3))
+  } else if (r.status === "declined") {
+    r.history.push({ state: "declined", at: later(r.createdAt, 5), by: r.participantId })
+    addMessage(threadData, conv, r.participantId, "Thank you for reaching out — I'll pass for now.", undefined, later(r.createdAt, 5))
+  }
+}
+// A little real conversation between the pinned recruiter and student, if they have a thread.
+const pinnedThread = threadData.conversations.find((c) => c.participantIds.includes(RECRUITER_ID) && c.participantIds.includes(STUDENT_ID))
+if (pinnedThread) {
+  const first = threadData.messages.find((m) => m.conversationId === pinnedThread.id)!
+  addMessage(threadData, pinnedThread.id, STUDENT_ID, "Happy to — should I bring anything?", undefined, later(first.createdAt, 6))
+  addMessage(threadData, pinnedThread.id, RECRUITER_ID, "Just a quick walkthrough of your project. See you then!", undefined, later(first.createdAt, 7))
+}
+
+for (const i of g.investments) {
+  const event = g.events.find((e) => e.id === i.eventId)!
+  i.history = [{ state: "interested", at: i.createdAt, by: i.investorId }]
+  const conv = ensureConversation(threadData, i.investorId, event.organizerId, { kind: "sponsorship", id: event.id }, i.createdAt)
+  addMessage(threadData, conv, i.investorId, `We'd like to support ${event.title} at the ${i.tier} tier.`, { kind: "sponsorship", id: i.id }, i.createdAt)
+  if (i.status === "confirmed") {
+    i.history.push({ state: "confirmed", at: later(i.createdAt, 20), by: event.organizerId })
+    addMessage(threadData, conv, event.organizerId, "Confirmed — thank you for backing us!", undefined, later(i.createdAt, 20))
+  }
+}
+
+for (const j of g.judgeInvitations) {
+  const event = g.events.find((e) => e.id === j.eventId)!
+  j.history = [{ state: "pending", at: j.createdAt, by: event.organizerId }]
+  const conv = ensureConversation(threadData, event.organizerId, j.recruiterId, { kind: "judging", id: event.id }, j.createdAt)
+  addMessage(threadData, conv, event.organizerId, `Would you judge ${event.title}? You'd score the teams' projects.`, { kind: "judge-invite", id: `${j.eventId}:${j.recruiterId}` }, j.createdAt)
+  if (j.status === "accepted") {
+    j.history.push({ state: "accepted", at: later(j.createdAt, 4), by: j.recruiterId })
+    addMessage(threadData, conv, j.recruiterId, "Happy to judge.", undefined, later(j.createdAt, 4))
+  }
+}
+
+for (const inv of seedInvites) {
+  inv.history = [{ state: "pending", at: inv.createdAt, by: inv.senderUserId }]
+  const conv = ensureConversation(threadData, inv.senderUserId, inv.candidateUserId, { kind: "event", id: inv.eventId }, inv.createdAt)
+  addMessage(threadData, conv, inv.senderUserId, "Want to team up? Our skills fit well.", { kind: "team-invite", id: inv.id }, inv.createdAt)
+}
+
+// Everything seeded is read, except a request still waiting on its recipient.
+const readMarkers: DbData["readMarkers"] = {}
+for (const c of threadData.conversations) {
+  const msgs = threadData.messages.filter((m) => m.conversationId === c.id)
+  const last = msgs[msgs.length - 1]?.createdAt ?? c.createdAt
+  readMarkers[c.id] = Object.fromEntries(c.participantIds.map((p) => [p, last]))
+}
+const pendingFor: [string, string][] = [
+  ...g.interviewRequests.filter((r) => r.status === "requested").map((r) => [r.id, r.participantId] as [string, string]),
+  ...seedInvites.map((i) => [i.id, i.candidateUserId] as [string, string]),
+  ...g.judgeInvitations.filter((j) => j.status === "pending").map((j) => [`${j.eventId}:${j.recruiterId}`, j.recruiterId] as [string, string]),
+  ...g.investments.filter((i) => i.status === "interested").map((i) => [i.id, g.events.find((e) => e.id === i.eventId)!.organizerId] as [string, string]),
+]
+for (const [requestId, userId] of pendingFor) {
+  const m = threadData.messages.find((x) => x.request?.id === requestId)
+  if (m) readMarkers[m.conversationId][userId] = new Date(new Date(m.createdAt).getTime() - 1000).toISOString()
+}
+
 const snapshot: DbData = {
   users: g.users,
   participantProfiles: g.participantProfiles,
@@ -153,7 +233,11 @@ const snapshot: DbData = {
   judgeInvitations: g.judgeInvitations,
   invites: seedInvites,
   submissions: g.submissions,
-  messages: [],
+  conversations: threadData.conversations,
+  messages: threadData.messages,
+  readMarkers,
+  blocks: {},
+  reports: [],
   judging,
   shortlists: Object.fromEntries(g.recruiterProfiles.map((r) => [r.userId, r.shortlist])),
   playbookDone: {},

@@ -100,7 +100,7 @@ export const router = createBrowserRouter([
       { path: "/profile/:id", element: Profile },
       { path: "/search", element: Search },
       { path: "/notifications", element: Notifications },
-      { path: "/inbox", element: Inbox },
+      { path: "/inbox/:threadId?", element: Inbox },
       { path: "/settings", element: Settings },
       { path: "/company/:id", element: CompanyProfile },
       { path: "/participant/submissions/:id", element: <LegacySubmissionRedirect /> },

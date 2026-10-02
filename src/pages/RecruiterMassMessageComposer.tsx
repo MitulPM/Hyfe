@@ -55,7 +55,7 @@ export function RecruiterMassMessageComposer() {
   const backTo = picked.length ? "/recruiter/shortlist" : `/recruiter/talent${searchParams.toString() ? `?${searchParams}` : ""}`
 
   // Sent history: one entry per send (same body, sent together).
-  const sent = messages.filter((m) => m.fromUserId === recruiterId)
+  const sent = messages.filter((m) => m.authorId === recruiterId && m.bulk)
   const batches = [...new Map(sent.map((m) => [`${m.createdAt.slice(0, 16)}|${m.body.slice(0, 40)}`, m])).values()]
     .map((m) => ({ ...m, count: sent.filter((x) => x.createdAt.slice(0, 16) === m.createdAt.slice(0, 16) && x.body.slice(0, 40) === m.body.slice(0, 40)).length }))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))

@@ -157,8 +157,9 @@ export interface Investment {
   investorId: string
   tier: string
   amountMock: number
-  status: "interested" | "confirmed" | "declined"
+  status: "interested" | "confirmed" | "declined" | "withdrawn"
   createdAt: string
+  history: RequestTransition[]
   expenseLedger: { label: string; amountMock: number; milestoneReached: boolean }[]
   roiSnapshot: { impressions: number; engagement: number; leadsMock: number }
 }
@@ -173,7 +174,8 @@ export interface InterviewRequest {
   createdAt: string
   slots: string[] // up to three ISO times the recruiter proposes
   scheduledAt?: string
-  note?: string // recruiter's message with the request (recruiter/interview-requests form)
+  note?: string
+  history: RequestTransition[] // recruiter's message with the request (recruiter/interview-requests form)
 }
 
 export type NotificationType =
@@ -187,6 +189,7 @@ export type NotificationType =
   | "interview"
   | "judging"
   | "report"
+  | "message"
 
 export interface Notification {
   id: string
@@ -205,6 +208,7 @@ export interface JudgeInvitation {
   recruiterId: string
   status: "pending" | "accepted" | "declined"
   createdAt: string
+  history: RequestTransition[]
 }
 
 // One judge's score for one team. Hyfe doesn't dictate how events are judged
@@ -217,21 +221,50 @@ export interface JudgeScore {
 }
 
 // A direct message: recruiter outreach (one record per recipient) or a reply.
+// One state change of a request: what it became, when, and who did it. Requests
+// (interviews, sponsorships, team and judge invites) are stateful records, and
+// this history is their audit trail (p1-01).
+export interface RequestTransition {
+  state: string
+  at: string
+  by: string
+}
+
+export type RequestKind = "interview" | "sponsorship" | "team-invite" | "judge-invite"
+
+// A conversation between two people, or a team's group thread (p1-02). `context`
+// is what the conversation is about, for the thread header.
+export interface Conversation {
+  id: string
+  participantIds: string[]
+  kind: "direct" | "team"
+  context?: { kind: "event" | "candidate" | "sponsorship" | "judging" | "team"; id: string }
+  createdAt: string
+}
+
+// A message in a conversation. A message can carry a request, which renders as an
+// actionable card reading the request's live state (p1-07..10).
 export interface Message {
   id: string
-  fromUserId: string
-  toUserId: string
+  conversationId: string
+  authorId: string
   body: string
   createdAt: string
-  read: boolean
+  request?: { kind: RequestKind; id: string }
+  bulk?: boolean // sent as part of a recruiter's mass message
 }
 
 // A participant inviting another registrant to team up at one event.
-export interface PendingInvite {
+// A participant inviting another registrant to team up at one event. Kept after
+// it's answered (no longer deleted), so its card and history stay readable.
+export interface TeamInvite {
   id: string
   eventId: string
   candidateUserId: string
   senderUserId: string
+  status: "pending" | "accepted" | "declined" | "withdrawn"
+  createdAt: string
+  history: RequestTransition[]
 }
 
 // A team's project for one event (participant/submission-showcase). Not in the

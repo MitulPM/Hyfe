@@ -366,6 +366,7 @@ investorProfiles.forEach((investor, i) => {
     amountMock: tier.price,
     status: rng() > 0.4 ? "confirmed" : "interested",
     createdAt: daysFromNow(-(i + 3)),
+    history: [],
     expenseLedger: [
       { label: "Venue deposit", amountMock: Math.round(tier.price * 0.3), milestoneReached: true },
       { label: "Sponsor kits", amountMock: Math.round(tier.price * 0.2), milestoneReached: event.status !== "upcoming" },
@@ -394,6 +395,7 @@ if (pastEvent) {
     amountMock: tier.price,
     status: "confirmed",
     createdAt: pastEvent.dates.regOpen,
+    history: [],
     expenseLedger: [
       { label: "Venue deposit", amountMock: Math.round(tier.price * 0.3), milestoneReached: true },
       { label: "Sponsor kits", amountMock: Math.round(tier.price * 0.2), milestoneReached: true },
@@ -418,6 +420,7 @@ recruiterProfiles.forEach((recruiter, i) => {
     status: pick(["requested", "scheduled", "declined"]),
     createdAt: daysFromNow(-(i + 2)),
     slots: [],
+    history: [],
   })
 })
 
@@ -502,9 +505,9 @@ export const judgeInvitations: import("./types").JudgeInvitation[] = []
 const judgingEvent = events.find((e) => e.status === "judging" && e.teams.length > 0)
 const liveEvent = events.find((e) => e.status === "live" && e.teams.length > 0)
 if (judgingEvent)
-  judgeInvitations.push({ eventId: judgingEvent.id, recruiterId: recruiterProfiles[0].userId, status: "pending", createdAt: daysFromNow(-2) })
+  judgeInvitations.push({ eventId: judgingEvent.id, recruiterId: recruiterProfiles[0].userId, status: "pending", createdAt: daysFromNow(-2), history: [] })
 if (liveEvent && recruiterProfiles[1])
-  judgeInvitations.push({ eventId: liveEvent.id, recruiterId: recruiterProfiles[1].userId, status: "accepted", createdAt: daysFromNow(-4) })
+  judgeInvitations.push({ eventId: liveEvent.id, recruiterId: recruiterProfiles[1].userId, status: "accepted", createdAt: daysFromNow(-4), history: [] })
 
 // --- status/date consistency pass ---
 // Status was picked independently of the dates, so several events contradicted

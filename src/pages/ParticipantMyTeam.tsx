@@ -1,3 +1,4 @@
+import { openInvitesFor } from "@/lib/inbox"
 import { celebrate } from "@/lib/celebrate"
 import { Link, useNavigate, useSearchParams } from "react-router"
 import { toast } from "sonner"
@@ -35,8 +36,9 @@ export function ParticipantMyTeam() {
   const eventId = searchParams.get("eventId") ?? activeEvents[0]?.id ?? myEvents[0]?.id
   const event = eventId ? getEvent(eventId) : undefined
 
-  const pending = invites.filter((invite) => invite.candidateUserId === userId && invite.eventId === eventId)
-  const otherPending = invites.filter((invite) => invite.candidateUserId === userId && invite.eventId !== eventId)
+  const open = openInvitesFor({ invites, events, teams }, userId)
+  const pending = open.filter((invite) => invite.eventId === eventId)
+  const otherPending = open.filter((invite) => invite.eventId !== eventId)
   const team = eventId ? teamForUserAtEvent(teams, userId, eventId) : undefined
   const groupCard = team
     ? broadcastItems.find((item) => item.type === "group" && item.teamId === team.id)
