@@ -9,7 +9,7 @@ export default function Privacy() {
 				</div>
 			</header>
 
-			<main className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+			<div className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
 				<h1 className="text-2xl font-bold text-primary-text mb-6">Privacy Policy</h1>
 				<div className="prose text-muted-text max-w-none">
 					<p>Hyfe 2.0 is in beta. This privacy policy will be published before processing real user data.</p>
@@ -17,7 +17,7 @@ export default function Privacy() {
 					<p>No date of birth, government IDs, or unnecessary phone numbers initially.</p>
 					<p>No advertising or sale of participant profiles.</p>
 				</div>
-			</main>
+			</div>
 		</div>
 	);
 }

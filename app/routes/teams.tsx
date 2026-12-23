@@ -54,7 +54,7 @@ export default function MyTeams() {
 				</div>
 			</header>
 
-			<main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+			<div className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 				<div className="flex items-center justify-between mb-8">
 					<div>
 						<h1 className="text-2xl font-bold text-primary-text">My teams</h1>
@@ -110,7 +110,7 @@ export default function MyTeams() {
 						})}
 					</div>
 				)}
-			</main>
+			</div>
 		</div>
 	);
 }

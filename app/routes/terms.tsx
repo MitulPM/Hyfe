@@ -9,14 +9,14 @@ export default function Terms() {
 				</div>
 			</header>
 
-			<main className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+			<div className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
 				<h1 className="text-2xl font-bold text-primary-text mb-6">Terms of Service</h1>
 				<div className="prose text-muted-text max-w-none">
 					<p>Hyfe 2.0 is in beta. Terms will be published before processing real user data.</p>
 					<p>Hyfe does not process payments, issue verified badges, or guarantee organizer legitimacy.</p>
 					<p>Registrations are not attendance. Accepted sponsorship is not money movement.</p>
 				</div>
-			</main>
+			</div>
 		</div>
 	);
 }

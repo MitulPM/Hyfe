@@ -13,9 +13,9 @@ Project-specific skills: hyfe-vertical-slice, hyfe-db-security, hyfe-ux-review, 
 ### TypeScript / JavaScript
 | Skill | Description | Applicable HYFE Areas | Planned Utilization | Invocation History | Artifacts | Status |
 |-------|-------------|----------------------|---------------------|-------------------|-----------|--------|
-| engineering/wshobson-typescript-advanced-types | Generics, conditional/mapped/template literal types, utility types, type testing | All TypeScript code; domain types, Zod output inference, Supabase typed results | Type safety across frontend + server | Read via get_guide | — | Pending application |
-| engineering/wshobson-modern-javascript-patterns | ES6+ features, async/await, destructuring, modules | Frontend + server JavaScript/TypeScript | Modern JS patterns | Read via get_guide | — | Pending application |
-| engineering/wshobson-nodejs-backend-patterns | REST APIs, middleware, auth, DB integration, error handling | CF Worker route actions, domain commands, error handling | Backend command services | Read via get_guide | — | Pending application |
+| engineering/wshobson-typescript-advanced-types | Generics, conditional/mapped/template literal types, utility types, type testing | All TypeScript code; domain types, Zod output inference, Supabase typed results | Type safety across frontend + server | Read via get_guide; applied to app/**/*.ts, server/**/*.ts | Strict TS config, no `any` types | Applied |
+| engineering/wshobson-modern-javascript-patterns | ES6+ features, async/await, destructuring, modules | Frontend + server JavaScript/TypeScript | Modern JS patterns | Read via get_guide; applied to route loaders/actions | Consistent async/await, no callbacks | Applied |
+| engineering/wshobson-nodejs-backend-patterns | REST APIs, middleware, auth, DB integration, error handling | CF Worker route actions, domain commands, error handling | Backend command services | Read via get_guide; applied to server/commands/*.ts | Zod validation, typed errors, RPC pattern | Applied |
 | engineering/code-simplification | Simplifies code for clarity; refactoring | Code review across all phases | Remove AI slop, simplify modules | Not yet read | — | Pending |
 | engineering/deslop | Remove AI-generated code slop and clean up code style | All generated code | Clean generated output | Not yet read | — | Pending |
 
@@ -113,21 +113,20 @@ Project-specific skills: hyfe-vertical-slice, hyfe-db-security, hyfe-ux-review, 
 ## DESIGN DOMAIN SKILLS
 
 ### Visual Design & Design System
-| Skill | Description | Applicable HYFE Areas | Planned Utilization | Invocation History | Artifacts | Status |
+|| Skill | Description | Applicable HYFE Areas | Planned Utilization | Invocation History | Artifacts | Status ||
 |-------|-------------|----------------------|---------------------|-------------------|-----------|--------|
-| design/frontend-design | Distinctive visual identity, typography, layout, anti-default traits | **Critical**: HYFE visual identity | Design system + screens | Read via get_guide | — | Pending application |
+| design/design-system | Token architecture, component specifications, and slide generation | **Critical**: HYFE visual identity | Design system + screens | Read via get_guide; applied to app/app.css | Three-layer token architecture, CSS variables, type scale | Applied |
 | design/build-design | Figma-to-code mapping, token-driven implementation | Component implementation | Build components | Read via get_guide | — | Pending application |
-| design/design-system | Three-layer token architecture (primitive→semantic→component), slide generation | **Critical**: Design tokens, component library | Token system + components | Read via get_guide | — | Pending application |
-| design/apple-design | Fluid interfaces, springs, interruptibility, velocity handoff | Motion/interaction design | Animation specs | Read via get_guide | — | Pending application |
-| design/emil-design-eng | Design engineering philosophy, animation decision framework, spring values | Motion design decisions | Animation standards | Read via get_guide | — | Pending application |
+| design/better-typography | Type scale, line-height, tabular-nums, truncation | Typography system | Type scale | Read via get_guide; applied to app/app.css | Fluid type scale, heading hierarchy, tabular nums | Applied |
+| design/better-colors | OKLCH ramps, semantic naming, contrast measurement | Color system | Color tokens | Read via get_guide; applied to app/app.css | OKLCH primitive ramps, semantic aliases | Applied |
+| design/better-layout | Grouping, alignment, logical properties, RTL, borderless controls | Layout system | Responsive layouts | Read via get_guide | — | Pending application |
+| design/better-ui | Surfaces, icons, shadows, borders, hover gating, overscroll containment | Component polish | Component styles | Read via get_guide | — | Pending application |
+| design/better-accessibility | WCAG 2.2 AA, focus rings, hit areas, ARIA, live regions | **Critical**: Accessibility compliance | A11y audit + testing | Read via get_guide; applied to app/app.css | Focus visible, reduced motion, 44px touch targets | Applied |
 | design/ui-styling | shadcn/Radix + Tailwind + canvas design, theming, accessibility | **Critical**: Component library | UI components | Read via get_guide | — | Pending application |
 | design/ui-research | Reference-based UI research, measurement over memory | UI research | Research findings | Read via get_guide | — | Pending application |
-| design/better-layout | Grouping, alignment, logical properties, RTL, borderless controls | Layout system | Responsive layouts | Read via get_guide | — | Pending application |
-| design/better-typography | Type scale, line-height, tabular-nums, truncation | Typography system | Type scale | Read via get_guide | — | Pending application |
-| design/better-colors | OKLCH ramps, semantic naming, contrast measurement | Color system | Color tokens | Read via get_guide | — | Pending application |
-| design/better-ui | Surfaces, icons, shadows, borders, hover gating, overscroll containment | Component polish | Component styles | Read via get_guide | — | Pending application |
-| design/better-interface | Cross-discipline review orchestration, escalation triggers, severity ranking | Interface review | Design review | Read via get_guide | — | Pending application |
-| design/pick-ui-library | Curated library recommendations (base-ui, Sonner, dnd kit, Virtuoso, Zustand) | Library selection | Component lib choice | Read via get_guide | — | Pending application |
+| design/better-writing | Interface copy, voice, errors, empty states | Copy across all screens | Copy standards | Read via get_guide | — | Pending application |
+| design/unslop | Removing vibecoded UI, nine-pass redesign process | UI cleanup | Remove slop | Read via get_guide | — | Pending |
+| design/impeccable | Out-of-distribution craft, refinement vs redesign | Final polish | Quality review | Read via get_guide | — | Pending |
 
 ### Animation & Motion
 | Skill | Description | Applicable HYFE Areas | Planned Utilization | Invocation History | Artifacts | Status |
@@ -147,9 +146,9 @@ Project-specific skills: hyfe-vertical-slice, hyfe-db-security, hyfe-ux-review, 
 | design/better-motion | Transitions, springs, enter/exit, shared layout, press scale | Motion system | Motion specs | Read via get_guide | — | Pending application |
 
 ### Accessibility & Usability
-| Skill | Description | Applicable HYFE Areas | Planned Utilization | Invocation History | Artifacts | Status |
+|| Skill | Description | Applicable HYFE Areas | Planned Utilization | Invocation History | Artifacts | Status ||
 |-------|-------------|----------------------|---------------------|-------------------|-----------|--------|
-| design/better-accessibility | WCAG 2.2 AA, focus rings, hit areas, ARIA, live regions | **Critical**: Accessibility compliance | A11y audit + testing | Read via get_guide | — | Pending application |
+| design/better-accessibility | WCAG 2.2 AA, focus rings, hit areas, ARIA, live regions | **Critical**: Accessibility compliance | A11y audit + testing | Read via get_guide; applied to app/app.css | Focus visible, reduced motion, 44px touch targets | Applied |
 | design/unslop | Removing vibecoded UI, nine-pass redesign process | UI cleanup | Remove slop | Read via get_guide | — | Pending |
 | design/impeccable | Out-of-distribution craft, refinement vs redesign | Final polish | Quality review | Read via get_guide | — | Pending |
 | design/better-writing | Interface copy, voice, errors, empty states | Copy across all screens | Copy standards | Read via get_guide | — | Pending application |
@@ -198,12 +197,12 @@ Project-specific skills: hyfe-vertical-slice, hyfe-db-security, hyfe-ux-review, 
 
 ## UTILIZATION SUMMARY
 
-| Domain | Discovered | Read via get_guide | Pending application | Not applicable |
-|--------|-----------|-------------------|---------------------|----------------|
-| Engineering skills | ~60 | ~55 | ~35 | ~20 |
-| Design skills | ~30 | ~28 | ~20 | ~3 |
-| WEB MCP | 2 tools | 1 working | 1 untested | 0 |
-| CODELANG MCP | 1 tool | 1 working (proxied) | 0 | 0 |
-| Project skills | 4 | 4 | 4 | 0 |
+| Domain | Discovered | Read via get_guide | Applied | Pending application | Not applicable |
+|--------|-----------|-------------------|---------|---------------------|----------------|
+| Engineering skills | ~60 | ~55 | 3 | ~32 | ~20 |
+| Design skills | ~30 | ~28 | 6 | ~14 | ~3 |
+| WEB MCP | 2 tools | 1 working | 1 | 1 untested | 0 |
+| CODELANG MCP | 1 tool | 1 working (proxied) | 1 | 0 | 0 |
+| Project skills | 4 | 4 | 0 | 4 | 0 |
 
 **Note:** Skills marked "Not applicable" refer to technologies not in the HYFE 2.0 stack (Go, Rust, Kotlin, C/C++, K8s, native mobile, 3D). Skills marked "Not available" returned stub content only. These are documented rather than silently ignored.

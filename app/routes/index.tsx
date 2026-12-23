@@ -20,7 +20,7 @@ export default function Landing() {
 				</div>
 			</nav>
 
-			<main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+			<div className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
 				<div className="text-center">
 					<h1 className="text-4xl md:text-5xl font-bold text-primary-text tracking-tight mb-6">
 						Operate your hackathon,<br />
@@ -39,14 +39,14 @@ export default function Landing() {
 							Explore events
 						</Link>
 						<Link
-							to="/login"
+							to="/auth/login"
 							className="inline-flex items-center justify-center px-6 py-3 border border-input bg-background text-sm font-medium rounded-md hover:bg-muted-surface"
 						>
 							Sign in
 						</Link>
 					</div>
 				</div>
-			</main>
+			</div>
 
 			<footer className="border-t border-border bg-raised-surface/95 py-8 mt-auto">
 				<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">

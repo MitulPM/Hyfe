@@ -88,7 +88,7 @@ export default function TeamDetail() {
 				</div>
 			</header>
 
-			<main className="flex-1 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+			<div className="flex-1 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 				{actionData?.error && (
 					<div className="mb-6 p-4 rounded-lg border border-destructive-dark bg-destructive-dark/10 text-destructive-dark text-sm">
 						{actionData.error}
@@ -204,7 +204,7 @@ export default function TeamDetail() {
 						</div>
 					</CardContent>
 			</Card>
-			</main>
+			</div>
 		</div>
 	);
 }

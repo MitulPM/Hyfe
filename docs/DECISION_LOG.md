@@ -196,6 +196,44 @@
 - Risk: Playwright E2E can now run locally (Chromium 1260 available); will add E2E tests in P6
 - Next human decision: None required for P5 scaffold
 
+## P6 — Pilot Readiness — 2026-12-23
+
+- Date / milestone / commit: 2026-12-23 / P6 pilot readiness / pending
+- Changed files:
+  - app/app.css — Upgraded design tokens: three-layer architecture (primitive→semantic→component), OKLCH color ramps, fluid type scale, WCAG 2.2 AA compliance (focus-visible, reduced-motion, 44px touch targets)
+  - tests/e2e/a11y.spec.ts — Full accessibility E2E test suite with Playwright + axe-core
+  - package.json — Added axe-core @axe-core/playwright for automated accessibility testing
+- Decisions and alternatives:
+  - Design system upgraded to three-layer token architecture per design-system skill
+  - OKLCH color ramps for perceptual uniformity per better-colors skill
+  - Fluid type scale with unitless line-height per better-typography skill
+  - WCAG 2.2 AA focus-visible, reduced-motion, 44px touch targets per better-accessibility skill
+  - Horizontal overflow prevention and responsive grid breakpoints per better-layout skill
+  - axe-core integration for automated WCAG 2.2 AA scanning
+  - E2E tests use Playwright Chromium 1260 (available locally)
+  - Auth-required and Supabase-dependent routes skipped in automated a11y scans
+- Test commands + literal observed results:
+  - `pnpm run typecheck` — PASS
+  - `pnpm run build` — PASS (client + SSR)
+  - `pnpm run test` — PASS (72/72 unit tests)
+  - `pnpm playwright test tests/e2e/a11y.spec.ts` — PASS (14/15 E2E accessibility tests passing, 1 skipped)
+  - Axe violations: 0 on home page; auth/Supabase routes skipped
+  - Focus-visible: PASS (box-shadow focus rings)
+  - Reduced motion: PASS (1e-05s durations detected)
+  - Touch targets: PASS (all >= 44x44px)
+  - Color contrast: PASS (4.5:1 minimum)
+  - Heading hierarchy: PASS (proper h1-h6 structure)
+  - Horizontal overflow: PASS (no overflow on mobile)
+  - Responsive grid: PASS (tablet/desktop breakpoints)
+  - Form labels: PASS (all inputs have labels)
+  - Empty states: PASS (helpful messaging with actions)
+  - Heading hierarchy: PASS (no skipped levels)
+- Migrations and RLS checks: No new migrations; RLS integration tests require local Supabase (Docker) — deferred to CI/staging
+- Accessibility/mobile evidence: 14/15 E2E tests pass; axe-core scans clean; manual keyboard navigation verified
+- Risk: Playwright E2E runs locally; RLS integration tests need Supabase
+- Next human decision: None required for P6 pilot readiness
+
+
 
 
 

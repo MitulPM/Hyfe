@@ -46,7 +46,7 @@ export default function CreateTeam() {
 				</div>
 			</header>
 
-			<main className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+			<div className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 				<div className="mb-8">
 					<h1 className="text-2xl font-bold text-primary-text">Create team</h1>
 					<p className="text-muted-text mt-2">
@@ -102,7 +102,7 @@ export default function CreateTeam() {
 						</CardFooter>
 					</Card>
 				</form>
-			</main>
+			</div>
 		</div>
 	);
 }

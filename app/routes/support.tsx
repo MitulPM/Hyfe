@@ -9,14 +9,14 @@ export default function Support() {
 				</div>
 			</header>
 
-			<main className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+			<div className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
 				<h1 className="text-2xl font-bold text-primary-text mb-6">Support &amp; Reporting</h1>
 				<div className="prose text-muted-text max-w-none">
 					<p>Report abuse, blocked users, or event issues through the in-app reporting flow.</p>
 					<p>A named operator handles user reports, organizer approval, abuse suspension, and deletion requests.</p>
 					<p>Critical privacy leakage or event data loss: disable the relevant module and investigate.</p>
 				</div>
-			</main>
+			</div>
 		</div>
 	);
 }

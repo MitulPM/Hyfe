@@ -60,12 +60,12 @@ export default function Reports() {
 					</div>
 				</header>
 
-				<main className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+				<div className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 					<EmptyState
 						title="No reports yet"
 						description="Generate a report after judging is complete."
 					/>
-				</main>
+				</div>
 			</div>
 		);
 	}
@@ -85,7 +85,7 @@ export default function Reports() {
 				</div>
 			</header>
 
-			<main className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+			<div className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 				<div className="flex items-center justify-between mb-8">
 					<div>
 						<h1 className="text-2xl font-bold text-primary-text">Event reports</h1>
@@ -141,7 +141,7 @@ export default function Reports() {
 						);
 					})}
 				</div>
-			</main>
+			</div>
 		</div>
 	);
 }
