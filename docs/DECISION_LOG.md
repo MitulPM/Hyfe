@@ -110,4 +110,33 @@
 - Risk: Playwright E2E cannot run locally without browser dependencies; CI will handle
 - Next human decision: None required for P2 scaffold
 
+## P3 — Teams & Invites — 2026-12-23
+
+- Date / milestone / commit: 2026-12-23 / P3 teams scaffold / pending
+- Changed files:
+  - supabase/migrations/005_teams.sql (teams, team_members, team_invites, team_tasks tables + atomic accept/decline/revoke RPC functions)
+  - supabase/migrations/006_teams_rls.sql (RLS policies for all P3 tables)
+  - app/server/queries/teams.ts (listMyTeams, getTeamById, listMyInvites, listSentInvites)
+  - app/server/commands/teams.ts (createTeam, inviteToTeam, acceptTeamInvite, declineTeamInvite, revokeTeamInvite, createTeamTask, completeTeamTask)
+  - app/server/queries/index.ts, app/server/commands/index.ts (barrel exports)
+  - app/routes/teams.tsx (my teams list), teams.create.tsx (create team), teams.$teamId.tsx (team detail + members + tasks + invite), invites.tsx (received invites accept/decline)
+  - app/routes.ts (added /teams, /teams/create, /teams/$teamId, /invites routes)
+  - tests/unit/teams-schema.test.ts (15 zod schema unit tests)
+- Decisions and alternatives:
+  - Atomic accept_team_invitation() SQL RPC: locks invite + team rows, validates registration + capacity, inserts membership, marks invite accepted — all in one transaction
+  - Partial unique index (event_id, user_id) WHERE left_at IS NULL enforces one active team per participant per event
+  - team_invites.idempotency_key unique index prevents duplicate invites
+  - Capacity guard in RPC: checks team_max against current member count
+  - RLS: team members read own team; event owner read all teams for own events; invite status changes only via RPC (direct UPDATE restricted to accepted/declined/revoked)
+  - Membership changes only via accept_team_invitation RPC (not direct INSERT) — ensures atomicity
+- Test commands + literal observed results:
+  - `pnpm run typecheck` — PASS
+  - `pnpm run build` — PASS (client + SSR)
+  - `pnpm run test` — PASS (33/33 unit tests: 9 auth + 9 event + 15 team schemas)
+- Migrations and RLS checks: migration files created; RLS integration tests require local Supabase (Docker) — deferred to CI/staging
+- Accessibility/mobile evidence: not yet (P6)
+- Risk: Playwright E2E cannot run locally without browser dependencies; CI will handle
+- Next human decision: None required for P3 scaffold
+
+
 

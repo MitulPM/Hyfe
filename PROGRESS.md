@@ -1,6 +1,6 @@
 # Progress — HYFE 2.0
 
-Current state: P2 Events — scaffold complete, typecheck + build + tests passing.
+Current state: P3 Teams & Invites — scaffold complete, typecheck + build + tests passing.
 
 ## Completed this session
 - Read all 12 domain docs (docs/01–12) + AGENTS.md, GOALS.md, PLANS.md, PROMPTS.md, README.md, DECISION_LOG.md
@@ -18,26 +18,27 @@ Current state: P2 Events — scaffold complete, typecheck + build + tests passin
 - Hyfe design tokens in app/app.css (from docs/06_DESIGN.md)
 - Public routes: /, /auth/login, /auth/callback, /events, /privacy, /terms, /support
 - Protected route: /app/me (profile + privacy settings)
-- P1: supabase/migrations/001_initial_schema.sql + 002_rls_policies.sql, app/server/auth/index.ts, auth routes, 9 unit tests
-- P2: supabase/migrations/003_events.sql (events, registrations, capacity trigger), 004_events_rls.sql (RLS policies)
-- P2: app/server/queries/events.ts (listPublishedEvents, getPublishedEvent, listOwnEvents, getEventById, listEventRegistrations, getMyRegistration)
-- P2: app/server/commands/events.ts (createEvent, publishEvent, updateEvent, cancelEvent, registerForEvent, cancelRegistration)
-- P2: routes /events (listing), /events/create (create draft), /events/$slug (detail + register/cancel)
-- tests/unit/auth-role.test.ts (9 tests) + tests/unit/events-schema.test.ts (9 tests) = 18/18 passing
+- P1: Identity & Privacy — Google OAuth, profiles, role_grants, privacy_settings, consent_events, user_blocks + RLS (9 unit tests)
+- P2: Events — events, registrations tables, capacity trigger, RLS, create/publish/edit/cancel, discovery, register/cancel (9 unit tests)
+- P3: Teams & Invites — teams, team_members, team_invites, team_tasks tables + atomic accept/decline/revoke RPC functions, RLS policies
+- P3: app/server/queries/teams.ts (listMyTeams, getTeamById, listMyInvites, listSentInvites)
+- P3: app/server/commands/teams.ts (createTeam, inviteToTeam, acceptTeamInvite, declineTeamInvite, revokeTeamInvite, createTeamTask, completeTeamTask)
+- P3: Routes /teams (list), /teams/create (create), /teams/$teamId (detail + members + tasks + invite), /invites (accept/decline)
+- tests/unit/auth-role.test.ts (9) + tests/unit/events-schema.test.ts (9) + tests/unit/teams-schema.test.ts (15) = 33/33 passing
 - .env.example (names only, no secrets)
 - .github/workflows/ci.yml (typecheck, lint, test, build, wrangler dry-run)
-- docs/DECISION_LOG.md (P0, P1, P2 entries)
+- docs/DECISION_LOG.md (P0, P1, P2, P3 entries)
 - `pnpm run typecheck` — PASS
 - `pnpm run build` — PASS (client + SSR)
-- `pnpm run test` — PASS (18/18 tests)
+- `pnpm run test` — PASS (33/33 tests)
 
 ## In progress
-- Ready to commit P2 and move to P3
+- Ready to commit P3 and move to P4
 
 ## Blocked
 - Playwright browsers cannot install locally (no sudo access); E2E tests will run in CI only
 - RLS integration tests require local Supabase (Docker); cannot run locally without it
 
 ## Next
-- git add + commit P2 scaffold
-- Begin P3: Teams & Invites (team creation, invites, accept/decline, membership, tasks)
+- git add + commit P3 scaffold
+- Begin P4: Submissions & Communications (submission draft/submit, announcements, inbox, notifications)
