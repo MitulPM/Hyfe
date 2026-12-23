@@ -96,3 +96,26 @@ export type {
 	updateJobPostingSchema,
 	updatePipelineStageSchema,
 } from "./recruiter";
+
+export {
+	createSponsorTier,
+	updateSponsorTier,
+	createSponsorProfile,
+	updateSponsorProfile,
+	registerForTier,
+	confirmBooth,
+	captureLead,
+	updateLeadStatus,
+	calculateROI,
+} from "./sponsorship";
+export type {
+	createSponsorTierSchema,
+	updateSponsorTierSchema,
+	createSponsorProfileSchema,
+	updateSponsorProfileSchema,
+	registerForTierSchema,
+	confirmBoothSchema,
+	captureLeadSchema,
+	updateLeadStatusSchema,
+	calculateROISchema,
+} from "./sponsorship";

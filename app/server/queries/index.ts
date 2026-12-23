@@ -50,3 +50,15 @@ export {
 	getCandidatePipeline,
 } from "./recruiter";
 export type { RecruiterProfile, Interview, JobPosting, PipelineEntry } from "./recruiter";
+
+export {
+	listEventSponsorTiers,
+	getMySponsorProfile,
+	getSponsorProfile,
+	listEventSponsorBooths,
+	listMyBooths,
+	listMyLeads,
+	getSponsorROI,
+	listEventROI,
+} from "./sponsorship";
+export type { SponsorTier, Sponsor, SponsorBooth, SponsorLead, SponsorROI } from "./sponsorship";
