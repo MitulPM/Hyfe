@@ -16,7 +16,20 @@ export const loader = async ({ request, params }: { request: Request; params: Re
 
 export default function Submissions() {
 	const { submission, announcements, error } = useLoaderData() as {
-		submission: any;
+		submission: {
+			id: string;
+			event_id: string;
+			team_id: string;
+			title: string;
+			description: string;
+			repo_url: string;
+			demo_url: string;
+			status: "draft" | "submitted" | "withdrawn";
+			submitted_at: string | null;
+			version: number;
+			created_at: string;
+			updated_at: string;
+		} | null;
 		announcements: Array<{
 			id: string;
 			title: string;

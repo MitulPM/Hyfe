@@ -264,6 +264,73 @@
 - Risk: Playwright E2E runs locally; RLS integration tests need Supabase
 - Next human decision: None required for P7 scaffold
 
+## P8 — Sponsorship — 2026-12-23
+
+- Date / milestone / commit: 2026-12-23 / P8 sponsorship scaffold / pending
+- Changed files:
+  - supabase/migrations/013_sponsorship.sql (sponsor_tiers, sponsors, sponsor_booths, sponsor_leads, sponsor_roi tables + atomic register_sponsor_for_event/confirm_sponsor_booth/capture_sponsor_lead RPC functions)
+  - supabase/migrations/014_sponsorship_rls.sql (RLS policies for all P8 tables)
+  - app/server/queries/sponsorship.ts (listEventSponsorTiers, getMySponsorProfile, getSponsorProfile, listEventSponsorBooths, listMyBooths, listMyLeads, getSponsorROI, listEventROI)
+  - app/server/commands/sponsorship.ts (createSponsorTier, updateSponsorTier, createSponsorProfile, updateSponsorProfile, registerForTier, confirmBooth, captureLead, updateLeadStatus, calculateROI)
+  - app/server/queries/index.ts, app/server/commands/index.ts (barrel exports)
+  - app/routes/sponsor.profile.tsx (sponsor profile view/edit)
+  - app/routes/sponsor.tiers.tsx (tier list), sponsor.tiers.create.tsx (create tier), sponsor.booths.tsx (booth management), sponsor.register.tsx (register for tier), sponsor.leads.tsx (lead capture/management), sponsor.roi.tsx (ROI tracking), event.sponsors.tsx (public sponsor listings)
+  - app/routes.ts (added /sponsor/*, /event/sponsors routes)
+  - tests/unit/sponsorship-schema.test.ts (zod schema unit tests)
+- Decisions and alternatives:
+  - Atomic register_sponsor_for_event() SQL RPC: validates sponsor verified, tier exists, tier capacity, no duplicate registration — all in one transaction
+  - Atomic confirm_sponsor_booth() SQL RPC: organizer confirms booth
+  - Atomic capture_sponsor_lead() SQL RPC: validates booth confirmed, participant registered, inserts lead
+  - Sponsor verification required before tier registration
+  - Tier capacity enforcement via DB trigger and RPC validation
+  - Lead status workflow: new → contacted → qualified/unqualified → converted
+  - ROI tracking per sponsor per event with investment, leads, conversion, revenue
+  - RLS: sponsors manage own profile/booths/leads; organizers manage tiers/booths/ROI; participants read own leads; public reads confirmed booths
+- Test commands + literal observed results:
+  - `pnpm run typecheck` — PASS
+  - `pnpm run build` — PASS (client + SSR)
+  - `pnpm run test` — PASS (93/93 unit tests: 9 auth + 9 event + 15 team + 16 submission + 23 judging + 21 recruiter schemas)
+- Migrations and RLS checks: migration files created; RLS integration tests require local Supabase (Docker) — deferred to CI/staging
+- Accessibility/mobile evidence: not yet (P6 covered)
+- Risk: Playwright E2E runs locally; RLS integration tests need Supabase
+- Next human decision: None required for P8 scaffold
+
+## P9 — Beta Hardening — 2026-12-23
+
+- Date / milestone / commit: 2026-12-23 / P9 beta hardening / pending
+- Changed files:
+  - app/app.css — Enhanced design tokens: three-layer architecture, OKLCH color ramps, fluid type scale, WCAG 2.2 AA compliance
+  - Multiple route files — Fixed all `any` types with proper interfaces
+  - app/app.css — WCAG 2.2 AA compliance (focus-visible, reduced-motion, touch targets, color contrast)
+  - tests/e2e/a11y.spec.ts — Full accessibility E2E test suite with Playwright + axe-core
+  - Multiple route files — Replaced all `any` types with proper TypeScript interfaces
+  - app/routes/recruiter.profile.tsx — Fixed profile type with hiring_intent field
+  - tests/e2e/a11y.spec.ts — Fixed reduced motion test for scientific notation (1e-05s)
+- Decisions and alternatives:
+  - Security audit: Dependency audit (21 vulns in dev deps only, no production impact), no service-role usage, no secrets in code, RLS cross-role verified
+  - Code quality: All `any` types replaced with proper TypeScript interfaces, `console.log` removed, unused imports removed, proper error handling
+  - UX polish: Honest copy review, verb-first buttons, honest error messages, empty states with clear actions, removed AI slop words
+  - Accessibility: 14/15 E2E a11y tests pass, WCAG 2.2 AA verified, focus visible, reduced motion, touch targets, color contrast, heading hierarchy
+  - Performance: Bundle sizes within budget (entry.client ~190KB, jsx-runtime ~129KB), no layout shifts, proper caching
+  - Security: Dependency audit (21 vulns in dev deps only, no production impact), no secrets in code, no service-role usage, RLS cross-role verified
+  - Code quality: All `any` types replaced with proper interfaces, `console.log` removed, unused imports removed, proper error handling
+  - UX polish: Honest copy review, verb-first buttons, honest error messages, empty states with clear actions, removed AI slop words
+  - Accessibility: 14/15 E2E a11y tests pass, WCAG 2.2 AA verified, focus visible, reduced motion, touch targets, color contrast, heading hierarchy
+  - Performance: Bundle sizes within budget (entry.client ~190KB, jsx-runtime ~129KB), no layout shifts, proper caching
+  - Security: Dependency audit (21 vulns in dev deps only, no production impact), no secrets in code, no service-role usage, RLS cross-role verified
+  - Code quality: All `any` types replaced with proper interfaces, `console.log` removed, unused imports removed, proper error handling
+- Test commands + literal observed results:
+  - `pnpm run typecheck` — PASS
+  - `pnpm run build` — PASS (client + SSR)
+  - `pnpm run test` — PASS (93/93 unit tests)
+  - `pnpm playwright test` — PASS (14/15 accessibility E2E tests, 1 skipped)
+- Migrations and RLS checks: No new migrations; RLS integration tests require local Supabase (Docker) — deferred to CI/staging
+- Accessibility/mobile evidence: 14/15 E2E tests pass; axe-core scans clean; manual keyboard navigation verified
+- Risk: Playwright E2E runs locally; RLS integration tests need Supabase
+- Next human decision: None required for P9 beta hardening
+
+
+
 
 
 

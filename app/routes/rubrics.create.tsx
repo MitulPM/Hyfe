@@ -28,7 +28,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 };
 
 export default function CreateRubric() {
-	const actionData = useActionData() as { error?: string; issues?: any } | undefined;
+	const actionData = useActionData() as { error?: string; issues?: { fieldErrors?: Record<string, string[]> } } | undefined;
 
 	return (
 		<div className="min-h-screen flex flex-col">

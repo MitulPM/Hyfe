@@ -59,8 +59,33 @@ export const action = async ({ request, params }: ActionFunctionArgs) => {
 
 export default function EventDetail() {
 	const { event, registration, error } = useLoaderData() as {
-		event: any;
-		registration: any;
+		event: {
+			id: string;
+			slug: string;
+			title: string;
+			summary: string;
+			description: string;
+			mode: string;
+			city: string;
+			venue: string;
+			timezone: string;
+			starts_at: string | null;
+			ends_at: string | null;
+			capacity: number;
+			team_min: number;
+			team_max: number;
+			judging_enabled: boolean;
+			published_at: string | null;
+			cancelled_at: string | null;
+		};
+		registration: {
+			id: string;
+			event_id: string;
+			user_id: string;
+			status: "registered" | "cancelled";
+			registered_at: string;
+			cancelled_at: string | null;
+		} | null;
 		error: string | null;
 	};
 	const actionData = useActionData() as { error?: string } | undefined;

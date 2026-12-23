@@ -32,7 +32,21 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
 export default function RegisterForTier() {
 	const { sponsor, tiers, error } = useLoaderData() as {
-		sponsor: any;
+		sponsor: {
+			id: string;
+			user_id: string;
+			company_name: string;
+			company_website: string;
+			company_size: string;
+			industry: string;
+			verified: boolean;
+			verified_at: string | null;
+			verified_by: string | null;
+			bio: string;
+			sponsorship_intent: string;
+			created_at: string;
+			updated_at: string;
+		} | null;
 		tiers: Array<{
 			id: string;
 			event_id: string;

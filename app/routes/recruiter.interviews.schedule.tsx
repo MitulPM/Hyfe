@@ -32,7 +32,12 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
 export default function ScheduleInterview() {
 	const actionData = useActionData() as { error?: string } | undefined;
-	const { interviews } = useLoaderData() as { interviews: any[]; error: string | null };
+	const { interviews } = useLoaderData() as { interviews: Array<{
+		event_id: string;
+		events?: { title: string };
+		registrations?: Array<{ user_id: string }>;
+		submissions?: Array<{ id: string }>;
+	}>; error: string | null };
 
 	return (
 		<div className="min-h-screen flex flex-col">

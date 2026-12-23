@@ -39,7 +39,24 @@ export default function ScoreSubmission() {
 			notes: string;
 			rubric_criteria?: { name: string; max_points: number; sort_order: number };
 		}>;
-		rubric: any;
+		rubric: {
+			id: string;
+			event_id: string;
+			name: string;
+			description: string;
+			max_score: number;
+			is_active: boolean;
+			created_at: string;
+			updated_at: string;
+			rubric_criteria: Array<{
+				id: string;
+				name: string;
+				description: string;
+				weight: number;
+				max_points: number;
+				sort_order: number;
+			}>;
+		} | null;
 		error: string | null;
 		submissionId: string;
 		eventId: string;

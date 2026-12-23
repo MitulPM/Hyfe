@@ -31,10 +31,25 @@ export const action = async ({ request }: { request: Request }) => {
 
 export default function RecruiterProfile() {
 	const { profile, error } = useLoaderData() as {
-		profile: any;
+		profile: {
+			id: string;
+			user_id: string;
+			company_name: string;
+			company_website: string;
+			company_size: string;
+			industry: string;
+			verified: boolean;
+			verified_at: string | null;
+			verified_by: string | null;
+			bio: string;
+			sponsorship_intent: string;
+			hiring_intent: string;
+			created_at: string;
+			updated_at: string;
+		} | null;
 		error: string | null;
 	};
-	const actionData = useActionData() as { error?: string; issues?: any } | undefined;
+	const actionData = useActionData() as { error?: string; issues?: { fieldErrors?: Record<string, string[]> } } | undefined;
 
 	if (error) {
 		return (
