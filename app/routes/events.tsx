@@ -10,7 +10,7 @@ export default function Events() {
 						<Link to="/" className="flex items-center gap-2">
 							<span className="font-semibold text-primary-text tracking-tight">Hyfe</span>
 						</Link>
-						<Link to="/login" className="text-sm text-muted-text hover:text-primary-text">
+						<Link to="/auth/login" className="text-sm text-muted-text hover:text-primary-text">
 							Sign in
 						</Link>
 					</div>

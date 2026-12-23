@@ -14,7 +14,7 @@ export default function Landing() {
 							<Link to="/events" className="text-sm text-muted-text hover:text-primary-text">
 								Explore events
 							</Link>
-							<Link to="/login" className="ButtonTrigger">Sign in</Link>
+							<Link to="/auth/login" className="ButtonTrigger">Sign in</Link>
 						</div>
 					</div>
 				</div>

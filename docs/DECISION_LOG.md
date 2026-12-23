@@ -52,3 +52,31 @@
 - Accessibility/mobile evidence: not yet (P6)
 - Risk: Playwright E2E cannot run locally without browser dependencies; CI will handle
 - Next human decision: None required for P0 scaffold
+
+## P1 — Identity & Privacy — 2026-12-23
+
+- Date / milestone / commit: 2026-12-23 / P1 auth scaffold / pending
+- Changed files:
+  - supabase/migrations/001_initial_schema.sql (profiles, role_grants, privacy_settings, consent_events, user_blocks)
+  - supabase/migrations/002_rls_policies.sql (RLS on all tables, actor-matrix policies)
+  - app/server/auth/index.ts (Google OAuth, session verification, role helpers, requireAuth)
+  - app/routes/auth.login.tsx, auth.callback.tsx, app.me.tsx (OAuth routes + protected profile page)
+  - app/routes.ts (replaced /login with /auth/login, /auth/callback, /app/me)
+  - app/routes/index.tsx, events.tsx (updated sign-in links to /auth/login)
+  - Deleted: app/routes/login.tsx (placeholder)
+  - tests/unit/auth-role.test.ts (9 role helper unit tests)
+  - vitest.config.ts (test configuration)
+- Decisions and alternatives:
+  - RLS default-deny on all tables; self read/write for profiles/privacy_settings/consent_events; operator read/write for role_grants/user_blocks
+  - role_grants has unique(user_id, role) with revoked_at for audited manual grants
+  - consent_events immutable history with granted/withdrawn timestamps
+  - Google OAuth only (no SMTP/password setup per docs/07 and docs/12)
+- Test commands + literal observed results:
+  - `pnpm run typecheck` — PASS (no errors)
+  - `pnpm run build` — PASS (client + SSR)
+  - `pnpm run test` — PASS (9/9 unit tests for auth role helpers)
+- Migrations and RLS checks: migration files created; RLS integration tests require local Supabase (Docker) — deferred to CI/staging
+- Accessibility/mobile evidence: not yet (P6)
+- Risk: Playwright E2E cannot run locally without browser dependencies; CI will handle
+- Next human decision: None required for P1 scaffold
+
