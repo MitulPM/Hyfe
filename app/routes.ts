@@ -6,6 +6,8 @@ export default [
 	route("auth/callback", "routes/auth.callback.tsx"),
 	route("app/me", "routes/app.me.tsx"),
 	route("events", "routes/events.tsx"),
+	route("events/create", "routes/events.create.tsx"),
+	route("events/$slug", "routes/events.$slug.tsx"),
 	route("privacy", "routes/privacy.tsx"),
 	route("terms", "routes/terms.tsx"),
 	route("support", "routes/support.tsx"),

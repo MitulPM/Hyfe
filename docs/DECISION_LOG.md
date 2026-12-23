@@ -80,3 +80,34 @@
 - Risk: Playwright E2E cannot run locally without browser dependencies; CI will handle
 - Next human decision: None required for P1 scaffold
 
+## P2 — Events — 2026-12-23
+
+- Date / milestone / commit: 2026-12-23 / P2 events scaffold / pending
+- Changed files:
+  - supabase/migrations/003_events.sql (events, registrations tables, capacity trigger)
+  - supabase/migrations/004_events_rls.sql (RLS policies for events/registrations)
+  - app/server/queries/events.ts (listPublishedEvents, getPublishedEvent, listOwnEvents, getEventById, listEventRegistrations, getMyRegistration)
+  - app/server/commands/events.ts (createEvent, publishEvent, updateEvent, cancelEvent, registerForEvent, cancelRegistration)
+  - app/server/queries/index.ts, app/server/commands/index.ts (barrel exports)
+  - app/routes/events.tsx (published event listing with cards)
+  - app/routes/events.create.tsx (create event form + server action)
+  - app/routes/events.$slug.tsx (event detail, register, cancel registration)
+  - app/routes.ts (added /events/create, /events/$slug routes)
+  - tests/unit/events-schema.test.ts (9 zod schema unit tests)
+- Decisions and alternatives:
+  - RLS default-deny: owner full CRUD on own events; public read of published/non-cancelled only; registrations self read/write, owner read
+  - Capacity enforced by DB trigger (guard_event_capacity) as final backstop, plus server-side check
+  - Unique (event_id, user_id) WHERE status='registered' prevents duplicate active registrations
+  - Cancelled registrations can be re-registered (status reset to registered)
+  - Publish requires valid title; published events cannot be edited (must cancel first)
+  - Google OAuth only; no password auth
+- Test commands + literal observed results:
+  - `pnpm run typecheck` — PASS
+  - `pnpm run build` — PASS (client + SSR)
+  - `pnpm run test` — PASS (18/18 unit tests: 9 auth + 9 event schemas)
+- Migrations and RLS checks: migration files created; RLS integration tests require local Supabase (Docker) — deferred to CI/staging
+- Accessibility/mobile evidence: not yet (P6)
+- Risk: Playwright E2E cannot run locally without browser dependencies; CI will handle
+- Next human decision: None required for P2 scaffold
+
+

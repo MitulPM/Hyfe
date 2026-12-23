@@ -1,6 +1,6 @@
 # Progress — HYFE 2.0
 
-Current state: P1 Identity & Privacy — auth scaffold complete, unit tests passing.
+Current state: P2 Events — scaffold complete, typecheck + build + tests passing.
 
 ## Completed this session
 - Read all 12 domain docs (docs/01–12) + AGENTS.md, GOALS.md, PLANS.md, PROMPTS.md, README.md, DECISION_LOG.md
@@ -18,25 +18,26 @@ Current state: P1 Identity & Privacy — auth scaffold complete, unit tests pass
 - Hyfe design tokens in app/app.css (from docs/06_DESIGN.md)
 - Public routes: /, /auth/login, /auth/callback, /events, /privacy, /terms, /support
 - Protected route: /app/me (profile + privacy settings)
+- P1: supabase/migrations/001_initial_schema.sql + 002_rls_policies.sql, app/server/auth/index.ts, auth routes, 9 unit tests
+- P2: supabase/migrations/003_events.sql (events, registrations, capacity trigger), 004_events_rls.sql (RLS policies)
+- P2: app/server/queries/events.ts (listPublishedEvents, getPublishedEvent, listOwnEvents, getEventById, listEventRegistrations, getMyRegistration)
+- P2: app/server/commands/events.ts (createEvent, publishEvent, updateEvent, cancelEvent, registerForEvent, cancelRegistration)
+- P2: routes /events (listing), /events/create (create draft), /events/$slug (detail + register/cancel)
+- tests/unit/auth-role.test.ts (9 tests) + tests/unit/events-schema.test.ts (9 tests) = 18/18 passing
 - .env.example (names only, no secrets)
 - .github/workflows/ci.yml (typecheck, lint, test, build, wrangler dry-run)
-- docs/DECISION_LOG.md (P0 baseline recorded)
-- supabase/migrations/001_initial_schema.sql — profiles, role_grants, privacy_settings, consent_events, user_blocks
-- supabase/migrations/002_rls_policies.sql — RLS on all tables with actor-matrix policies
-- app/server/auth/index.ts — Google OAuth, session verification, role helpers, requireAuth
-- tests/unit/auth-role.test.ts — 9 unit tests (all passing)
-- vitest.config.ts — node environment test config
+- docs/DECISION_LOG.md (P0, P1, P2 entries)
 - `pnpm run typecheck` — PASS
 - `pnpm run build` — PASS (client + SSR)
-- `pnpm run test` — PASS (9/9 tests)
+- `pnpm run test` — PASS (18/18 tests)
 
 ## In progress
-- Decision log update for P1
+- Ready to commit P2 and move to P3
 
 ## Blocked
 - Playwright browsers cannot install locally (no sudo access); E2E tests will run in CI only
 - RLS integration tests require local Supabase (Docker); cannot run locally without it
 
 ## Next
-- git add + commit P1 scaffold
-- Begin P2: Events (draft/publish/edit, discovery, registration/cancel)
+- git add + commit P2 scaffold
+- Begin P3: Teams & Invites (team creation, invites, accept/decline, membership, tasks)
