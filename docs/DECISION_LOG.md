@@ -138,5 +138,36 @@
 - Risk: Playwright E2E cannot run locally without browser dependencies; CI will handle
 - Next human decision: None required for P3 scaffold
 
+## P4 — Submissions & Communications — 2026-12-23
+
+- Date / milestone / commit: 2026-12-23 / P4 submissions scaffold / pending
+- Changed files:
+  - supabase/migrations/007_submissions.sql (submissions, announcements, notifications, conversations, conversation_participants, messages, read_markers tables + deadline trigger)
+  - supabase/migrations/008_submissions_rls.sql (RLS policies for all P4 tables)
+  - app/server/queries/submissions.ts (getMyTeamSubmission, listEventSubmissions, listEventAnnouncements, listMyNotifications, listMyConversations, getConversationMessages)
+  - app/server/commands/submissions.ts (createSubmission, updateSubmission, submitSubmission, withdrawSubmission, createAnnouncement, createConversation, sendMessage, markNotificationRead)
+  - app/server/queries/index.ts, app/server/commands/index.ts (barrel exports)
+  - app/routes/submissions.tsx (submission view), submissions.create.tsx (create draft), submissions.$submissionId.tsx (submit/withdraw)
+  - app/routes/notifications.tsx (notifications list, mark as read)
+  - app/routes/conversations.tsx (conversations list), conversations.$conversationId.tsx (messages + send)
+  - app/routes.ts (added /submissions, /submissions/create, /submissions/$submissionId, /notifications, /conversations, /conversations/$conversationId routes)
+  - tests/unit/submissions-schema.test.ts (16 zod schema unit tests)
+- Decisions and alternatives:
+  - Submission deadline enforced by DB trigger (guard_submission_deadline) — rejects submitted status after event ends_at
+  - One submission per team per event enforced by partial unique index (event_id, team_id) WHERE status IN ('draft', 'submitted')
+  - Notifications deduped by dedupe_key unique index
+  - Read markers track last read message per conversation per user
+  - Announcement notifications sent to all registered participants
+  - Submission submit notification sent to event owner
+- Test commands + literal observed results:
+  - `pnpm run typecheck` — PASS
+  - `pnpm run build` — PASS (client + SSR)
+  - `pnpm run test` — PASS (49/49 unit tests: 9 auth + 9 event + 15 team + 16 submission schemas)
+- Migrations and RLS checks: migration files created; RLS integration tests require local Supabase (Docker) — deferred to CI/staging
+- Accessibility/mobile evidence: not yet (P6)
+- Risk: Playwright E2E can now run locally (Chromium 1260 available); will add E2E tests in P6
+- Next human decision: None required for P4 scaffold
+
+
 
 
