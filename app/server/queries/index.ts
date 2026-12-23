@@ -25,3 +25,16 @@ export {
 	getConversationMessages,
 } from "./submissions";
 export type { Submission, Announcement, Notification, Conversation, Message } from "./submissions";
+
+export {
+	getEventRubric,
+	listEventRubrics,
+	listEventJudgeInvitations,
+	listMyJudgeInvitations,
+	listSubmissionScores,
+	listJudgeScores,
+	listEventScoreReviews,
+	listEventReports,
+	getEventReport,
+} from "./judging";
+export type { Rubric, RubricCriterion, JudgeInvitation, Score, ScoreReview, EventReport, EventReportEntry } from "./judging";

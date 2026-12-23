@@ -49,3 +49,30 @@ export type {
 	createMessageSchema,
 	markNotificationReadSchema,
 } from "./submissions";
+
+export {
+	createRubric,
+	updateRubric,
+	createRubricCriterion,
+	inviteJudge,
+	acceptJudgeInvite,
+	declineJudgeInvite,
+	revokeJudgeInvite,
+	upsertScore,
+	createScoreReview,
+	generateEventReport,
+	publishEventReport,
+} from "./judging";
+export type {
+	createRubricSchema,
+	updateRubricSchema,
+	createRubricCriterionSchema,
+	inviteJudgeSchema,
+	acceptJudgeInviteSchema,
+	declineJudgeInviteSchema,
+	revokeJudgeInviteSchema,
+	upsertScoreSchema,
+	createScoreReviewSchema,
+	generateEventReportSchema,
+	publishEventReportSchema,
+} from "./judging";

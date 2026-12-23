@@ -168,6 +168,35 @@
 - Risk: Playwright E2E can now run locally (Chromium 1260 available); will add E2E tests in P6
 - Next human decision: None required for P4 scaffold
 
+## P5 — Judging & Reports — 2026-12-23
+
+- Date / milestone / commit: 2026-12-23 / P5 judging scaffold / pending
+- Changed files:
+  - supabase/migrations/009_judging.sql (rubrics, rubric_criteria, judge_invitations, scores, score_reviews, event_reports, event_report_entries tables + atomic upsert_score/accept/decline/revoke judge invitation RPC functions)
+  - supabase/migrations/010_judging_rls.sql (RLS policies for all P5 tables)
+  - app/server/queries/judging.ts (getEventRubric, listEventRubrics, listEventJudgeInvitations, listMyJudgeInvitations, listSubmissionScores, listJudgeScores, listEventScoreReviews, listEventReports, getEventReport, computeSubmissionScores)
+  - app/server/commands/judging.ts (createRubric, updateRubric, createRubricCriterion, inviteJudge, acceptJudgeInvite, declineJudgeInvite, revokeJudgeInvite, upsertScore, createScoreReview, generateEventReport, publishEventReport)
+  - app/server/queries/index.ts, app/server/commands/index.ts (barrel exports)
+  - app/routes/rubrics.tsx (rubric list), rubrics.create.tsx (create rubric), judge-invitations.tsx (invite/accept/decline), score.tsx (judge scoring), reports.tsx (event reports)
+  - app/routes.ts (added /rubrics, /rubrics/create, /judge-invitations, /score, /reports routes)
+  - tests/unit/judging-schema.test.ts (23 zod schema unit tests)
+- Decisions and alternatives:
+  - Atomic upsert_score() SQL RPC: validates submission is submitted, judge has accepted invitation, criterion belongs to active rubric, points in range — then insert/update score in one transaction
+  - Judge invitation flow mirrors team invite pattern: idempotency key, pending→accepted/declined/revoked via RPC
+  - Scores unique per (submission_id, judge_id, criterion_id) via unique index
+  - Score reviews allow organizers to adjust points with reason (audit trail)
+  - Event reports compute rankings from aggregated scores; published flag gates public visibility
+  - RLS: judges read/write own scores; event owners read all; public sees only published reports
+- Test commands + literal observed results:
+  - `pnpm run typecheck` — PASS
+  - `pnpm run build` — PASS (client + SSR)
+  - `pnpm run test` — PASS (72/72 unit tests: 9 auth + 9 event + 15 team + 16 submission + 23 judging schemas)
+- Migrations and RLS checks: migration files created; RLS integration tests require local Supabase (Docker) — deferred to CI/staging
+- Accessibility/mobile evidence: not yet (P6)
+- Risk: Playwright E2E can now run locally (Chromium 1260 available); will add E2E tests in P6
+- Next human decision: None required for P5 scaffold
+
+
 
 
 

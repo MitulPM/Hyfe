@@ -1,6 +1,6 @@
 # Progress — HYFE 2.0
 
-Current state: P4 Submissions & Communications — scaffold complete, typecheck + build + tests passing.
+Current state: P5 Judging & Reports — scaffold complete, typecheck + build + tests passing.
 
 ## Completed this session
 - Read all 12 domain docs (docs/01–12) + AGENTS.md, GOALS.md, PLANS.md, PROMPTS.md, README.md, DECISION_LOG.md
@@ -21,24 +21,25 @@ Current state: P4 Submissions & Communications — scaffold complete, typecheck 
 - P1: Identity & Privacy — Google OAuth, profiles, role_grants, privacy_settings, consent_events, user_blocks + RLS (9 unit tests)
 - P2: Events — events, registrations tables, capacity trigger, RLS, create/publish/edit/cancel, discovery, register/cancel (9 unit tests)
 - P3: Teams & Invites — teams, team_members, team_invites, team_tasks tables + atomic accept/decline/revoke RPC functions, RLS policies (15 unit tests)
-- P4: Submissions & Communications — submissions, announcements, notifications, conversations, messages, read_markers tables + deadline trigger, RLS policies
-- P4: app/server/queries/submissions.ts (getMyTeamSubmission, listEventSubmissions, listEventAnnouncements, listMyNotifications, listMyConversations, getConversationMessages)
-- P4: app/server/commands/submissions.ts (createSubmission, updateSubmission, submitSubmission, withdrawSubmission, createAnnouncement, createConversation, sendMessage, markNotificationRead)
-- P4: Routes /submissions, /submissions/create, /submissions/$submissionId, /notifications, /conversations, /conversations/$conversationId
-- tests/unit/auth-role.test.ts (9) + tests/unit/events-schema.test.ts (9) + tests/unit/teams-schema.test.ts (15) + tests/unit/submissions-schema.test.ts (16) = 49/49 passing
+- P4: Submissions & Communications — submissions, announcements, notifications, conversations, messages, read_markers tables + deadline trigger, RLS policies (16 unit tests)
+- P5: Judging & Reports — rubrics, rubric_criteria, judge_invitations, scores, score_reviews, event_reports, event_report_entries tables + atomic upsert_score/accept/decline/revoke judge invitation RPC functions, RLS policies
+- P5: app/server/queries/judging.ts (getEventRubric, listEventRubrics, listEventJudgeInvitations, listMyJudgeInvitations, listSubmissionScores, listJudgeScores, listEventScoreReviews, listEventReports, getEventReport, computeSubmissionScores)
+- P5: app/server/commands/judging.ts (createRubric, updateRubric, createRubricCriterion, inviteJudge, acceptJudgeInvite, declineJudgeInvite, revokeJudgeInvite, upsertScore, createScoreReview, generateEventReport, publishEventReport)
+- P5: Routes /rubrics, /rubrics/create, /judge-invitations, /score, /reports
+- tests/unit/auth-role.test.ts (9) + tests/unit/events-schema.test.ts (9) + tests/unit/teams-schema.test.ts (15) + tests/unit/submissions-schema.test.ts (16) + tests/unit/judging-schema.test.ts (23) = 72/72 passing
 - .env.example (names only, no secrets)
 - .github/workflows/ci.yml (typecheck, lint, test, build, wrangler dry-run)
-- docs/DECISION_LOG.md (P0, P1, P2, P3, P4 entries)
+- docs/DECISION_LOG.md (P0, P1, P2, P3, P4, P5 entries)
 - `pnpm run typecheck` — PASS
 - `pnpm run build` — PASS (client + SSR)
-- `pnpm run test` — PASS (49/49 tests)
+- `pnpm run test` — PASS (72/72 tests)
 
 ## In progress
-- Ready to commit P4 and move to P5
+- Ready to commit P5 and move to P6
 
 ## Blocked
 - RLS integration tests require local Supabase (Docker); cannot run locally without it (deferred to CI/staging)
 
 ## Next
-- git add + commit P4 scaffold
-- Begin P5: Judging & Reports (rubric, judge invitations, scoring, result publication, event reports)
+- git add + commit P5 scaffold
+- Begin P6: Pilot Readiness (accessibility audit, E2E tests, mobile responsiveness, design review, security audit)
