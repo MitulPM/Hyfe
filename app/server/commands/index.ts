@@ -76,3 +76,23 @@ export type {
 	generateEventReportSchema,
 	publishEventReportSchema,
 } from "./judging";
+
+export {
+	createRecruiterProfile,
+	updateRecruiterProfile,
+	scheduleInterview,
+	cancelInterview,
+	createJobPosting,
+	updateJobPosting,
+	publishJobPosting,
+	updatePipelineStage,
+} from "./recruiter";
+export type {
+	createRecruiterProfileSchema,
+	updateRecruiterProfileSchema,
+	scheduleInterviewSchema,
+	cancelInterviewSchema,
+	createJobPostingSchema,
+	updateJobPostingSchema,
+	updatePipelineStageSchema,
+} from "./recruiter";

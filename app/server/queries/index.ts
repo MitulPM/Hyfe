@@ -38,3 +38,15 @@ export {
 	getEventReport,
 } from "./judging";
 export type { Rubric, RubricCriterion, JudgeInvitation, Score, ScoreReview, EventReport, EventReportEntry } from "./judging";
+
+export {
+	getMyRecruiterProfile,
+	getRecruiterProfile,
+	listMyInterviews,
+	listMyParticipantInterviews,
+	getInterviewById,
+	listPublishedJobPostings,
+	listMyJobPostings,
+	getCandidatePipeline,
+} from "./recruiter";
+export type { RecruiterProfile, Interview, JobPosting, PipelineEntry } from "./recruiter";

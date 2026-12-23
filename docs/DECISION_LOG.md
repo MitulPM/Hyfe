@@ -233,6 +233,38 @@
 - Risk: Playwright E2E runs locally; RLS integration tests need Supabase
 - Next human decision: None required for P6 pilot readiness
 
+## P7 — Recruiter — 2026-12-23
+
+- Date / milestone / commit: 2026-12-23 / P7 recruiter scaffold / pending
+- Changed files:
+  - supabase/migrations/011_recruiter.sql (recruiter_profiles, interviews, job_postings, candidate_pipeline tables + atomic schedule_interview/cancel_interview RPC functions)
+  - supabase/migrations/012_recruiter_rls.sql (RLS policies for all P7 tables)
+  - app/server/queries/recruiter.ts (getMyRecruiterProfile, getRecruiterProfile, listMyInterviews, listMyParticipantInterviews, getInterviewById, listPublishedJobPostings, listMyJobPostings, getCandidatePipeline)
+  - app/server/commands/recruiter.ts (createRecruiterProfile, updateRecruiterProfile, scheduleInterview, cancelInterview, createJobPosting, updateJobPosting, publishJobPosting, updatePipelineStage)
+  - app/server/queries/index.ts, app/server/commands/index.ts (barrel exports)
+  - app/routes/recruiter.profile.tsx (recruiter profile view/edit)
+  - app/routes/recruiter.interviews.tsx (interviews list), recruiter.interviews.schedule.tsx (schedule), recruiter.interviews.cancel.tsx (cancel)
+  - app/routes/recruiter.jobs.tsx (job postings list), recruiter.jobs.create.tsx (create), recruiter.jobs.$jobId.tsx (edit), recruiter.jobs.publish.tsx (publish)
+  - app/routes/jobs.tsx (public job listings)
+  - app/routes.ts (added /recruiter/*, /jobs routes)
+  - tests/unit/recruiter-schema.test.ts (21 zod schema unit tests)
+- Decisions and alternatives:
+  - Atomic schedule_interview() SQL RPC: validates recruiter verified, participant registered, submission belongs to participant, checks double-booking — all in one transaction
+  - Atomic cancel_interview() SQL RPC: recruiter or participant can cancel
+  - Recruiter verification required before scheduling interviews
+  - Job postings draft/publish lifecycle; only verified recruiters can create
+  - Candidate pipeline stages: screening → technical → onsite → offer → hired/rejected/withdrawn
+  - RLS: recruiters manage own interviews/postings; participants read own interviews; public reads published job postings
+- Test commands + literal observed results:
+  - `pnpm run typecheck` — PASS
+  - `pnpm run build` — PASS (client + SSR)
+  - `pnpm run test` — PASS (93/93 unit tests: 9 auth + 9 event + 15 team + 16 submission + 23 judging + 21 recruiter schemas)
+- Migrations and RLS checks: migration files created; RLS integration tests require local Supabase (Docker) — deferred to CI/staging
+- Accessibility/mobile evidence: not yet (P6 covered)
+- Risk: Playwright E2E runs locally; RLS integration tests need Supabase
+- Next human decision: None required for P7 scaffold
+
+
 
 
 
