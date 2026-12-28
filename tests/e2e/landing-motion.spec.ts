@@ -160,9 +160,13 @@ test("glass light travels across the sculpture without washing it out",async({pa
  await page.getByRole("button",{name:"Pause motion"}).press("Enter");
  await expect.poll(()=>light.evaluate(el=>getComputedStyle(el).animationPlayState)).toBe("paused");
  expect(await scene.locator(".neon-fallback-core").evaluate(el=>getComputedStyle(el).animationPlayState)).toBe("paused");
- const frozen=await light.evaluate(el=>getComputedStyle(el).transform);
+ await expect.poll(()=>light.evaluate(el=>el.getAnimations().length===1&&el.getAnimations().every(a=>!a.pending&&a.playState==="paused"))).toBe(true);
+ const frozen=await light.evaluate(async el=>{
+  await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));
+  return {transform:getComputedStyle(el).transform,time:el.getAnimations()[0].currentTime};
+ });
  await page.waitForTimeout(350);
- expect(await light.evaluate(el=>getComputedStyle(el).transform)).toBe(frozen);
+ expect(await light.evaluate(el=>({transform:getComputedStyle(el).transform,time:el.getAnimations()[0].currentTime}))).toEqual(frozen);
  await page.getByRole("button",{name:"Resume motion"}).press("Enter");
  await expect.poll(()=>light.evaluate(el=>getComputedStyle(el).animationPlayState)).toBe("running");
  const seek=async(ms:number)=>scene.evaluate((el,time)=>{
