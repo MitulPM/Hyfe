@@ -9,11 +9,28 @@ async function ready(page:Page){
  catch(error){throw new Error(`Landing hydration did not finish. Browser diagnostics: ${problems.join("; ")}`,{cause:error});}
 }
 
+// Compact, public-only visual evidence for reviewing the exact CI render.
+async function logPreview(page:Page,png:Buffer,label:string){
+ const jpeg=await page.evaluate(async encoded=>{
+  const img=new Image();img.src="data:image/png;base64,"+encoded;await img.decode();
+  const canvas=document.createElement("canvas");canvas.width=Math.min(640,img.width);canvas.height=Math.round(img.height*canvas.width/img.width);
+  const ctx=canvas.getContext("2d")!;ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  return canvas.toDataURL("image/jpeg",.72).split(",")[1];
+ },png.toString("base64"));
+ console.log(`HYFE_VISUAL_${label}=${jpeg}`);
+}
 for(const viewport of [{name:"desktop",width:1280,height:800},{name:"phone",width:390,height:844}]){
  test(`landing preview and motion controls remain usable on ${viewport.name}`,async({page})=>{
   await page.setViewportSize(viewport);await ready(page);
   await expect(page.getByRole("heading",{level:1})).toContainText("The hackathon");
   await expect(page.locator(".neon-scene")).toBeVisible();
+  if(viewport.name==="phone"){
+   await logPreview(page,await page.screenshot(),"PHONE");
+   await page.getByRole("button",{name:"Open navigation"}).press("Enter");
+   await expect(page.getByRole("navigation",{name:"Mobile navigation"})).toBeVisible();
+   await page.getByRole("navigation",{name:"Mobile navigation"}).getByRole("link",{name:"Who it’s for"}).press("Escape");
+   await expect(page.getByRole("button",{name:"Open navigation"})).toBeFocused();
+  }
   expect(await page.locator(".neon-hero img").count()).toBe(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
   await page.getByRole("button",{name:"Pause motion"}).press("Enter");
@@ -67,5 +84,6 @@ test("WebGL scene renders and avoids excessive brightness after startup",async({
  expect(later.brightFraction).toBeLessThan(.18);
  expect(later.brightFraction-first.brightFraction).toBeLessThan(.05);
  expect(errors).toEqual([]);
- await page.screenshot({path:testInfo.outputPath("webgl-hero.png")});
+ const hero=await page.screenshot({path:testInfo.outputPath("webgl-hero.png")});
+ await logPreview(page,hero,"WEBGL_AFTER_4S");
 });

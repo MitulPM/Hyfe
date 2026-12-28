@@ -97,3 +97,24 @@
 .neon-scene[data-renderer=css] .neon-fallback{visibility:visible;transition-delay:0s}
 .neon-fallback-core{background:radial-gradient(ellipse,#d9fa93,#a8e91b 25%,#476d03 72%,#141d05);box-shadow:0 0 30px #aeff2070,0 0 72px #9bff2344,inset 0 0 13px #fff4}
 @media(prefers-reduced-motion:reduce){.neon-scene .neon-canvas,.neon-scene .neon-fallback{transition:none}}
+
+/* Navigation and information density refinement. */
+.neon-nav{position:sticky;top:0;background:#050605e8;backdrop-filter:blur(14px)}
+.neon-nav-actions{display:flex;align-items:center;gap:9px}
+.neon-mobile-menu,.neon-nav .neon-mobile-nav{display:none}
+.neon-landing #workflow,.neon-landing #roles,.neon-landing #organizers{scroll-margin-top:78px}
+.neon-continuity{padding-block:clamp(44px,6vw,80px) clamp(30px,4vw,50px)}
+.neon-continuity-copy h2{font-size:clamp(33px,4vw,54px);max-width:700px}
+.neon-track{margin-top:36px}
+.neon-landing .hx-playground{padding-top:clamp(50px,6vw,85px)}
+@media(max-width:680px){
+ .neon-mobile-menu{display:grid;place-items:center;width:44px;height:44px;border:1px solid #303b26;border-radius:6px;color:#d4e3cc;background:#0d120b;flex:none}
+ .neon-nav .neon-mobile-nav:not([hidden]){display:grid;gap:0;position:absolute;top:100%;left:0;right:0;padding:8px 22px 14px;background:#090d07;border-bottom:1px solid #303b26}
+ .neon-nav .neon-mobile-nav a{display:flex;justify-content:space-between;align-items:center;min-height:44px;border-bottom:1px solid #25301f;font-size:14px}
+ .neon-nav .neon-mobile-nav a:last-child{border-bottom:0}
+ .neon-nav .neon-mobile-nav a svg{color:var(--n-accent)}
+ .neon-nav-actions{gap:6px}
+ .neon-nav-inner{padding-inline:16px}
+ .neon-landing #workflow,.neon-landing #roles,.neon-landing #organizers{scroll-margin-top:68px}
+ .neon-track{margin-top:24px}
+}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import { ArrowUpRight, ArrowDown, ArrowRight, CalendarDays, UsersRound, ClipboardCheck, BriefcaseBusiness, Handshake, ShieldCheck, Check, Code2, Compass, LockKeyhole, Fingerprint, GitBranch, Pause, Play } from "lucide-react";
+import { ArrowUpRight, ArrowDown, ArrowRight, CalendarDays, UsersRound, ClipboardCheck, BriefcaseBusiness, Handshake, ShieldCheck, Check, Code2, Compass, LockKeyhole, Fingerprint, GitBranch, Pause, Play, Menu, X } from "lucide-react";
 import { Brand } from "../components/brand";
 import { LandingDemo } from "../components/landing-demo";
 import { HeroSculpture } from "../components/hero-sculpture";
@@ -32,12 +32,14 @@ export default function Landing() {
   const root=useRef<HTMLDivElement>(null);
   const [paused,setPaused]=useState(false);
   const [hydrated,setHydrated]=useState(false);
+  const [menuOpen,setMenuOpen]=useState(false);
+  const menuButton=useRef<HTMLButtonElement>(null);
   useEffect(()=>setHydrated(true),[]);
   useLandingMotion(root,paused);
   const [selected,setSelected]=useState(0);
   const role=roles[selected]; const Icon=role.icon;
   return <div className="neon-landing" ref={root} data-paused={paused?"yes":"no"} data-client-ready={hydrated?"yes":"no"}>
-    <header className="neon-nav"><div className="neon-wrap neon-nav-inner"><Brand/><nav aria-label="Main navigation"><a href="#workflow">Product</a><a href="#roles">Who it’s for</a><Link to="/events">Explore events</Link></nav><Link to="/app" className="neon-button neon-button-small">Open workspace <ArrowUpRight size={16}/></Link></div></header>
+    <header className="neon-nav"><div className="neon-wrap neon-nav-inner"><Brand/><nav aria-label="Main navigation"><a href="#workflow">Product</a><a href="#roles">Who it’s for</a><Link to="/events">Explore events</Link></nav><div className="neon-nav-actions"><Link to="/app" className="neon-button neon-button-small">Open workspace <ArrowUpRight size={16}/></Link><button ref={menuButton} type="button" className="neon-mobile-menu" aria-label={menuOpen?"Close navigation":"Open navigation"} aria-expanded={menuOpen} aria-controls="mobile-landing-nav" onClick={()=>setMenuOpen(v=>!v)}>{menuOpen?<X size={20}/>:<Menu size={20}/>}</button></div></div><nav id="mobile-landing-nav" hidden={!menuOpen} className="neon-mobile-nav" aria-label="Mobile navigation" onKeyDown={event=>{if(event.key==="Escape"){setMenuOpen(false);menuButton.current?.focus();}}}><a href="#workflow" onClick={()=>setMenuOpen(false)}>Product <ArrowRight size={16}/></a><a href="#roles" onClick={()=>setMenuOpen(false)}>Who it’s for <ArrowRight size={16}/></a><Link to="/events" onClick={()=>setMenuOpen(false)}>Explore events <ArrowRight size={16}/></Link></nav></header>
     <div className="neon-main">
       <section className="neon-hero" aria-labelledby="hero-title">
         <div className="neon-hero-grid"/>
@@ -48,7 +50,7 @@ export default function Landing() {
         </div>
         <div className="neon-hero-bottom neon-wrap"><span>Discover. Collaborate. Create.</span><a href="#workflow" aria-label="Explore the next section"><ArrowDown size={19}/></a><button className="neon-motion-toggle" type="button" aria-pressed={paused} onClick={()=>setPaused(!paused)}>{paused?<Play size={14}/>:<Pause size={14}/>} {paused?"Resume motion":"Pause motion"}</button></div>
       </section>
-      <section className="neon-continuity"><div className="neon-wrap"><div data-neon-reveal className="neon-continuity-copy"><h2>One idea.<br/>Every step connected.</h2><p>Stop juggling links, forms and chat threads. Keep the whole event together, from the first registration to the final review.</p></div><div className="neon-track" aria-label="Hackathon lifecycle">{phases.map((p,i)=><div key={p.name} className="neon-track-item"><span className="neon-track-icon"><p.icon size={23} strokeWidth={1.6}/></span><b>{p.name}</b>{i<phases.length-1&&<div className="neon-track-wire"/>}</div>)}</div></div></section>
+      <section className="neon-continuity"><div className="neon-wrap"><div data-neon-reveal className="neon-continuity-copy"><h2>The entire event, in sync.</h2><p>Stop juggling links, forms and chat threads. Keep the whole event together, from the first registration to the final review.</p></div><div className="neon-track" aria-label="Hackathon lifecycle">{phases.map((p,i)=><div key={p.name} className="neon-track-item"><span className="neon-track-icon"><p.icon size={23} strokeWidth={1.6}/></span><b>{p.name}</b>{i<phases.length-1&&<div className="neon-track-wire"/>}</div>)}</div></div></section>
       <LandingDemo/>
       <section id="organizers" className="neon-ops"><div className="neon-wrap neon-ops-grid">
         <div className="neon-ops-copy" data-neon-reveal><span className="neon-context"><CalendarDays size={17}/> For event organizers</span><h2>Less admin.<br/>More <em>building.</em></h2><p>Publish your hackathon, manage the people joining it, and keep the work and outcomes together.</p><Link to="/app/organize" className="neon-text-link">Open organizer workspace <ArrowRight size={17}/></Link></div>

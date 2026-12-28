@@ -57,3 +57,7 @@ Reference framework: [GSAP matchMedia](https://gsap.com/docs/v3/GSAP/gsap.matchM
 - Owner's real-device feedback: the 3D object was right but brightened too much after 3–4 seconds. Reduced exposure, light intensity and emissive power, kept geometry unchanged, and added a gentle handoff from the fallback to the real render. Actual post-fix owner-device appearance remains to verify.
 
 - The first separate CI run passed reduced motion and the actual WebGL render test (including screenshot evidence); its combined desktop/phone test timed out waiting for first-load hydration on a cold Vite dev server. The next gate exercises the prebuilt Worker, separates viewports and adds a screenshot-based brightness measurement across the owner-reported startup interval.
+
+- Navigation pass: sticky low-contrast header, proper mobile disclosure, Escape/focus recovery and anchor offsets. Compressed the lifecycle bridge so the interactive workspace appears sooner. Dedicated phone test records a compact public-only visual preview; the WebGL test records its actual four-second frame for review.
+
+- Qualification of commit 6a64ed2740fc112f4b242303c26308324e03ad8a: all four prebuilt-worker browser tests passed; 1200×800 actual WebGL canvas bright-pixel fraction 3.996% at startup and 4.188% after four seconds (weighted sRGB luminance above 210). No shader errors; this proves bounded brightness in the software Chromium test renderer, not identical appearance on every GPU. Browser artifacts: https://github.com/MitulPM/Hyfe/actions/runs/52322350733/artifacts/18061406880
