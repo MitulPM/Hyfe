@@ -1,4 +1,5 @@
 import { getCurrentUser } from "../app/server/auth";
+import {modeForLocation} from "../app/domain/workspace-mode";
 import { accountFromProfile } from "../app/server/auth/workspace";
 import { createRequestHandler } from "react-router";
 import { AsyncLocalStorage } from "node:async_hooks";
@@ -25,6 +26,8 @@ export default {
 		return withSupabaseCookies(request, async()=>{
    const {pathname,origin}=new URL(request.url);
    const routePath=pathname.replace(/\.data$/,"");
+   // Unauthenticated direct private document requests never initialize Supabase.
+   if(request.method==="GET"&&!pathname.endsWith(".data")&&!request.headers.get("Cookie")?.includes("auth-token")&&/^\/(app|organize|recruit|recruiter|sponsor|onboarding)(?:\/|$)/.test(routePath)&&routePath!=="/onboarding")return new Response(null,{status:302,headers:{Location:"/login/"+modeForLocation(routePath),"Cache-Control":"private, no-store"}});
    if(!["GET","HEAD","OPTIONS"].includes(request.method)&&routePath!=="/auth/logout"&&routePath!=="/onboarding"){
     if(request.headers.get("Origin")!==origin)return Response.json({error:"Invalid request origin"},{status:403,headers:{"Cache-Control":"private, no-store"}});
     const auth=await getCurrentUser(request);if(!auth.user)return Response.json({error:"Sign in required"},{status:401,headers:{"Cache-Control":"private, no-store"}});

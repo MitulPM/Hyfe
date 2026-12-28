@@ -1,0 +1,21 @@
+import {Form,Link,redirect,useActionData,useLoaderData,useNavigation,type ActionFunctionArgs} from "react-router";
+import {requireAuth,hasRole} from "../server/auth";
+import {createClient} from "../server/db/supabase/server";
+import {Heading,Notice} from "../components/workspace-ui";
+import {z} from "zod";
+async function operator(request:Request){const auth=await requireAuth(request);if(!hasRole(auth.profile,"operator"))throw new Response("Not found",{status:404});return auth;}
+export async function loader({request}:ActionFunctionArgs){
+ await operator(request);const result=await createClient(request).from("workspace_role_requests").select("user_id,requested_role,requested_at,state,reviewed_at,profiles!workspace_role_requests_user_id_fkey(display_name,identity_kind)").order("requested_at",{ascending:false}).limit(100);
+ return {requests:result.data??[],error:!!result.error};
+}
+export async function action({request}:ActionFunctionArgs){
+ await operator(request);const form=await request.formData();
+ const v=z.object({user_id:z.string().uuid(),role:z.enum(["organizer","recruiter","sponsor"]),decision:z.enum(["approved","denied","revoked"]),reason:z.string().trim().min(1).max(500)}).safeParse(Object.fromEntries(form.entries()));
+ if(!v.success)return Response.json({error:"Enter an explicit decision and reason."},{status:400});
+ const data=v.data;const {error}=await createClient(request).rpc("review_workspace_access",{p_user:data.user_id,p_role:data.role,p_decision:data.decision,p_reason:data.reason});
+ if(error)return Response.json({error:error.message},{status:400});return redirect("/app/settings/approvals");
+}
+export default function OperatorApprovals(){const {requests,error}=useLoaderData<typeof loader>();const action=useActionData() as {error?:string}|undefined;const busy=useNavigation().state!=="idle";return <section className="dashboard"><Link to="/app/settings" className="workspace-back">Back to settings</Link><Heading title="Workspace access reviews" description="Privileged operator-only review. Approval grants actual role permissions; never approve your own account."/>
+ {action?.error&&<p role="alert" className="settings-error">{action.error}</p>}
+ {error?<Notice title="Requests unavailable" description="Try again."/>:!requests.length?<Notice title="No requests" description="Role requests will appear here for review."/>:requests.map(r=><section className="dash-panel mb-4" key={r.user_id+":"+r.requested_role}><p className="feature-caption">{r.state} · {r.requested_role}</p><h2>{(r.profiles as any)?.display_name??"Account"}</h2><p className="settings-caption">Requested {new Date(r.requested_at).toLocaleDateString()}</p>{(r.state==="pending"||r.state==="approved")&&<Form method="post" className="settings-form"><input type="hidden" name="user_id" value={r.user_id}/><input type="hidden" name="role" value={r.requested_role}/><label htmlFor={"reason-"+r.user_id+"-"+r.requested_role}>Decision reason</label><textarea id={"reason-"+r.user_id+"-"+r.requested_role} name="reason" required maxLength={500}/>{r.state==="pending"?<div className="flex gap-2"><button className="ButtonTrigger" name="decision" value="approved" disabled={busy}>Approve access</button><button className="workspace-secondary" name="decision" value="denied" disabled={busy}>Deny access</button></div>:<button className="workspace-secondary" name="decision" value="revoked" disabled={busy}>Revoke access</button>}</Form>}</section>)}
+ </section>}
