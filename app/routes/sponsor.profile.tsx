@@ -1,3 +1,4 @@
+import { RouteForm } from "../components/route-form";
 import {
 	type ActionFunctionArgs,
 	redirect,
@@ -100,7 +101,7 @@ export default function SponsorProfile() {
 					</div>
 				)}
 
-				<form method="post">
+				<RouteForm method="post">
 					<Card className="p-6">
 						<CardHeader>
 							<CardTitle>Company Details</CardTitle>
@@ -176,7 +177,7 @@ export default function SponsorProfile() {
 							Save changes
 						</Button>
 					</CardFooter>
-				</form>
+				</RouteForm>
 			</div>
 		</div>
 	);

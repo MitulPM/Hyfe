@@ -1,3 +1,4 @@
+import { RouteForm } from "../components/route-form";
 import {
 	type ActionFunctionArgs,
 	redirect,
@@ -69,7 +70,7 @@ export default function ScheduleInterview() {
 				)}
 
 				{interviews && interviews.length > 0 && (
-					<form method="post">
+					<RouteForm method="post">
 						<Card className="p-6">
 							<CardHeader>
 								<CardTitle>Schedule new interview</CardTitle>
@@ -145,7 +146,7 @@ export default function ScheduleInterview() {
 								</Button>
 							</CardFooter>
 						</Card>
-					</form>
+					</RouteForm>
 				)}
 			</div>
 		</div>

@@ -9,19 +9,15 @@ import {
 
 import type { Route } from "./+types/root";
 import "./app.css";
-import "./styles-workspace.css";
+import interLatinUrl from "@fontsource-variable/inter/files/inter-latin-standard-normal.woff2?url";
 
 export const links: Route.LinksFunction = () => [
-	{ rel: "preconnect", href: "https://fonts.googleapis.com" },
-	{
-		rel: "preconnect",
-		href: "https://fonts.gstatic.com",
-		crossOrigin: "anonymous",
-	},
-	{
-		rel: "stylesheet",
-		href: "https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap",
-	},
+ {rel:"preload",href:interLatinUrl,as:"font",type:"font/woff2",crossOrigin:"anonymous"},
+];
+export const meta:Route.MetaFunction=({location})=>[
+ {title:"Hyfe | Hackathon workspace"},
+ {name:"description",content:"Discover hackathons, collaborate with teams, manage event operations and share your projects in Hyfe."},
+ ...(!["/","/login","/events","/jobs","/privacy","/terms","/support"].includes(location.pathname)&&!/^\/events\/[^/]+$/.test(location.pathname)?[{name:"robots",content:"noindex,nofollow"}]:[]),
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {

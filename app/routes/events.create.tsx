@@ -1,3 +1,4 @@
+import { RouteForm } from "../components/route-form";
 import {
 	type ActionFunctionArgs,
 	redirect,
@@ -59,7 +60,7 @@ export default function CreateEvent() {
 					</div>
 				)}
 
-				<form method="post">
+				<RouteForm method="post">
 					<Card className="p-6">
 						<CardHeader>
 							<CardTitle>Event details</CardTitle>
@@ -142,7 +143,7 @@ export default function CreateEvent() {
 							</Button>
 						</CardFooter>
 					</Card>
-				</form>
+				</RouteForm>
 			</div>
 		</div>
 	);

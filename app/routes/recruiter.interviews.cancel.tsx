@@ -1,3 +1,4 @@
+import { RouteForm } from "../components/route-form";
 import {
 	type ActionFunctionArgs,
 	redirect,
@@ -45,7 +46,7 @@ export default function CancelInterview() {
 					</div>
 				)}
 
-				<form method="post">
+				<RouteForm method="post">
 					<Card className="p-6">
 						<CardHeader>
 							<CardTitle>Confirm Cancellation</CardTitle>
@@ -65,7 +66,7 @@ export default function CancelInterview() {
 							</Button>
 						</CardFooter>
 					</Card>
-				</form>
+				</RouteForm>
 			</div>
 		</div>
 	);

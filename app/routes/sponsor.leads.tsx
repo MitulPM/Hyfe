@@ -1,3 +1,4 @@
+import { RouteForm } from "../components/route-form";
 import {
 	type ActionFunctionArgs,
 	redirect,
@@ -111,7 +112,7 @@ export default function MyLeads() {
 									)}
 								</CardContent>
 								<CardFooter className="flex items-center justify-between gap-2">
-									<form method="post" className="flex gap-2">
+									<RouteForm method="post" className="flex gap-2">
 										<input type="hidden" name="action" value="update_status" />
 										<input type="hidden" name="lead_id" value={lead.id} />
 										<select name="status" className="rounded-lg border border-input bg-background px-2 py-1 text-sm">
@@ -122,7 +123,7 @@ export default function MyLeads() {
 											<option value="converted">Converted</option>
 										</select>
 										<Button type="submit" size="sm">Update</Button>
-									</form>
+									</RouteForm>
 									<Button
 										type="submit"
 										formAction=""

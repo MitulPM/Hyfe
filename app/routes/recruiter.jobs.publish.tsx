@@ -1,3 +1,4 @@
+import { RouteForm } from "../components/route-form";
 import {
 	type ActionFunctionArgs,
 	redirect,
@@ -50,7 +51,7 @@ export default function PublishJob() {
 					</div>
 				)}
 
-				<form method="post">
+				<RouteForm method="post">
 					<Card className="p-6">
 						<CardHeader>
 							<CardTitle>Confirm Publication</CardTitle>
@@ -67,7 +68,7 @@ export default function PublishJob() {
 							</Button>
 						</CardFooter>
 					</Card>
-				</form>
+				</RouteForm>
 			</div>
 		</div>
 	);

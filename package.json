@@ -16,6 +16,7 @@
     "typecheck": "pnpm run cf-typegen && tsc -b"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "6.0.1",
     "@hookform/resolvers": "^7.0.25",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.121.0",

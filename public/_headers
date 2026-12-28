@@ -1,0 +1,9 @@
+# Vite-generated asset filenames are content hashed. Do not cache personalized HTML or data.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/hyfe-hero.svg
+  Cache-Control: public, max-age=3600, must-revalidate
+/favicon.ico
+  Cache-Control: public, max-age=86400
+/hyfe-discovery.svg
+  Cache-Control: public, max-age=3600, must-revalidate

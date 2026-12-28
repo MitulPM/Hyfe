@@ -1,3 +1,4 @@
+import { RouteForm } from "../components/route-form";
 import { scopedId } from "../server/event-scope";
 import {
 	type ActionFunctionArgs,
@@ -107,7 +108,7 @@ export default function ScoreSubmission() {
 				)}
 
 				{rubric && criteria.length > 0 && (
-					<form method="post" className="space-y-6">
+					<RouteForm method="post" className="space-y-6">
 						{criteria.map((c: { id: string; name: string; description?: string; max_points: number; sort_order: number }) => {
 							const existing = scores.find((s) => s.criterion_id === c.id);
 							return (
@@ -149,7 +150,7 @@ export default function ScoreSubmission() {
 						<CardFooter className="flex justify-end">
 							<Button type="submit">Save scores</Button>
 						</CardFooter>
-					</form>
+					</RouteForm>
 				)}
 
 				{rubric && criteria.length === 0 && (

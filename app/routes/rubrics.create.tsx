@@ -1,3 +1,4 @@
+import { RouteForm } from "../components/route-form";
 import { scopedId } from "../server/event-scope";
 import { createClient } from "../server/db/supabase/server";
 import {
@@ -58,7 +59,7 @@ export default function CreateRubric() {
 					</div>
 				)}
 
-				<form method="post">
+				<RouteForm method="post">
 					<Card className="p-6">
 						<CardHeader>
 							<CardTitle>Rubric details</CardTitle>
@@ -87,7 +88,7 @@ export default function CreateRubric() {
 							</Button>
 						</CardFooter>
 					</Card>
-				</form>
+				</RouteForm>
 			</div>
 		</div>
 	);

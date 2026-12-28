@@ -48,3 +48,17 @@ describe("Supabase Worker auth cookies", () => {
 		expect(second.headers.getSetCookie()).toEqual([]);
 	});
 });
+
+import {requestRead} from "../../app/server/db/supabase/cookies";
+describe("request-local read consolidation",()=>{
+ it("shares pending reads only inside one GET, including cloned loader requests",async()=>{
+  const key=Symbol();let reads=0;const req=request("session=a");
+  await withSupabaseCookies(req,async()=>{const one=requestRead(req,key,async()=>{reads++;await Promise.resolve();return "a"});const two=requestRead(req.clone(),key,async()=>{reads++;return "wrong"});expect(one).toBe(two);expect(await Promise.all([one,two])).toEqual(["a","a"]);return new Response("ok")});expect(reads).toBe(1);
+  await withSupabaseCookies(request("session=b"),async()=>{expect(await requestRead(req,key,async()=>{reads++;return "b"})).toBe("b");return new Response("ok")});expect(reads).toBe(2);
+ });
+ it("does not memoize action requests or loader-shaped reads inside a POST",async()=>{
+  const req=new Request("https://hyfe.example/app/me",{method:"POST"});const key=Symbol();let reads=0;
+  await withSupabaseCookies(req,async()=>{expect(requestRead(req,key,()=>++reads)).toBe(1);expect(requestRead(request(),key,()=>++reads)).toBe(2);return new Response("ok")});
+ });
+ it("isolates simultaneous sessions",async()=>{const key=Symbol();const a=request("session=a"),b=request("session=b");const [ar,br]=await Promise.all([withSupabaseCookies(a,async()=>{const value=await requestRead(a,key,async()=>{await Promise.resolve();return supabaseCookieMethods(a).getAll()});return Response.json(value)}),withSupabaseCookies(b,async()=>{const value=await requestRead(b,key,async()=>{await Promise.resolve();return supabaseCookieMethods(b).getAll()});return Response.json(value)})]);expect(await ar.json()).toEqual([{name:"session",value:"a"}]);expect(await br.json()).toEqual([{name:"session",value:"b"}]);});
+});

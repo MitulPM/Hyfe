@@ -1,3 +1,4 @@
+import { RouteForm } from "../components/route-form";
 import { scopedId } from "../server/event-scope";
 import {
 	type ActionFunctionArgs,
@@ -96,7 +97,7 @@ export default function JudgeInvitations() {
 					</div>
 				)}
 
-				<form method="post" className="mb-8">
+				<RouteForm method="post" className="mb-8">
 					<input type="hidden" name="action" value="invite" />
 					<input type="hidden" name="event_id" value={eventId} />
 					<Card className="p-6">
@@ -116,7 +117,7 @@ export default function JudgeInvitations() {
 							<Button type="submit">Invite</Button>
 						</CardFooter>
 					</Card>
-				</form>
+				</RouteForm>
 
 				{!invitations || invitations.length === 0 && (
 					<EmptyState

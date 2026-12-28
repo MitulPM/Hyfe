@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getCurrentUser,requireAuth } from "../../app/server/auth";
 import { createClient } from "../../app/server/db/supabase/server";
 
-vi.mock("../../app/server/db/supabase/server", () => ({ createClient: vi.fn() }));
+vi.mock("../../app/server/db/supabase/server", () => ({ createClient: vi.fn(),getVerifiedUser: (_request:Request,client:ReturnType<typeof createClient>)=>client.auth.getUser() }));
 const request = new Request("https://hyfe.example/app/me");
 const user = { id: "signed-in-user", user_metadata: { full_name: "  Sample User  " } };
 const profile = { id: user.id, role_grants: [], privacy_settings: { talent_visible: false, recruiter_contact_consent: false } };
@@ -64,3 +64,7 @@ it("redirects an unauthenticated loader instead of returning an ignored redirect
  const m=setup();m.getUser.mockResolvedValueOnce({data:{user:null},error:null});
  await expect(requireAuth(request)).rejects.toMatchObject({status:302});
 });
+
+import {AsyncLocalStorage} from 'node:async_hooks';
+import {installSupabaseRequestStorage,withSupabaseCookies,type CookieContext} from '../../app/server/db/supabase/cookies';
+it('coalesces shell and child profile lookups only within a single GET request',async()=>{installSupabaseRequestStorage(new AsyncLocalStorage<CookieContext>());const m=setup();await withSupabaseCookies(request,async()=>{const [a,b]=await Promise.all([getCurrentUser(request),requireAuth(request.clone())]);expect(a).toEqual(b);return new Response('ok')});expect(m.getUser).toHaveBeenCalledTimes(1);expect(m.select).toHaveBeenCalledTimes(1);await withSupabaseCookies(request,async()=>{await getCurrentUser(request);return new Response('ok')});expect(m.getUser).toHaveBeenCalledTimes(2);});
