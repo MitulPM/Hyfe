@@ -36,3 +36,9 @@ Set the Site URL to the public address above and allow the exact redirect URL `h
 Build success alone does not establish authenticated workflow acceptance. If a new deployment breaks the public app, use the Worker deployment history to roll back to the last known-good version and investigate before retrying.
 
 Reference: [Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/).
+
+## Workspace database upgrades
+
+For the existing hosted database, review and apply these forward-only SQL files in order using the Supabase SQL editor: `016_nonrecursive_workspace_policies.sql`, then `017_atomic_participant_workflows.sql`. Each runs transactionally. Do not re-run the historical foundation migrations on the live database. These upgrades introduce caller-scoped database functions and restricted writes; they do not grant roles or create participant, event or team records.
+
+Verify the hosted app with separate approved organizer and participant accounts before accepting the workflows. The disposable PGlite regression at `tests/database/participant-workflows.mjs` exercises the two exact forward migration files against a normalized historical test schema. It is not a proof of historical migration replay or live cross-account acceptance.

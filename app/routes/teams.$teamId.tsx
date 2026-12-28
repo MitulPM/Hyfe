@@ -5,8 +5,9 @@ import {
 	useActionData,
 	useLoaderData,
 } from "react-router";
+import { createClient } from "../server/db/supabase/server";
 import { getTeamById } from "../server/queries";
-import { inviteToTeam, createTeamTask } from "../server/commands";
+import { inviteToTeam, createTeamTask, completeTeamTask } from "../server/commands";
 import { requireAuth } from "../server/auth";
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "../components/ui/card";
@@ -16,12 +17,13 @@ import { Label } from "../components/ui/input";
 import { StatusBadge } from "../components/shared";
 
 export const loader = async ({ request, params }: { request: Request; params: Record<string, string> }) => {
-	await requireAuth(request);
+	const auth=await requireAuth(request);
 	const { team, error } = await getTeamById(request, params.teamId!);
 	if (error || !team) {
 		return { team: null, error: error || "Team not found" };
 	}
-	return { team, error: null };
+	const {data,error:candidateError}=await createClient(request).rpc("list_team_invite_candidates",{p_team_id:params.teamId!});
+	return {team,error:null,userId:auth.user!.id,candidates:data??[],candidateError:candidateError?.message??null};
 };
 
 export const action = async ({ request, params }: ActionFunctionArgs) => {
@@ -36,7 +38,10 @@ export const action = async ({ request, params }: ActionFunctionArgs) => {
 		return redirect(`/teams/${params.teamId}`);
 	}
 
-	if (actionType === "create_task") {
+	if (actionType === "complete_task") {
+ const result=await completeTeamTask(request,formData);if(result.error)return Response.json({error:result.error},{status:400});return redirect(`/teams/${params.teamId}`);
+ }
+ if (actionType === "create_task") {
 		const result = await createTeamTask(request, formData);
 		if (result.error) {
 			return Response.json({ error: result.error }, { status: 400 });
@@ -48,9 +53,9 @@ export const action = async ({ request, params }: ActionFunctionArgs) => {
 };
 
 export default function TeamDetail() {
-	const { team, error } = useLoaderData() as {
+	const { team, error, candidates, candidateError, userId } = useLoaderData() as {
 		team: any;
-		error: string | null;
+		error: string | null; candidates?:{user_id:string;display_name:string}[]; candidateError?:string|null;userId?:string;
 	};
 	const actionData = useActionData() as { error?: string } | undefined;
 
@@ -71,6 +76,7 @@ export default function TeamDetail() {
 
 	const members = team.team_members ?? [];
 	const tasks = team.team_tasks ?? [];
+ const isMember=members.some((m:{user_id:string})=>m.user_id===userId);
 	const event = team.events as { slug: string; title: string } | undefined;
 
 	return (
@@ -122,7 +128,7 @@ export default function TeamDetail() {
 								</div>
 							</section>
 
-							<section className="mt-8">
+							{isMember&&<section className="mt-8">
 								<h2 className="text-lg font-semibold text-primary-text mb-4">Invite member</h2>
 								<p className="text-sm text-muted-text mb-4">
 									Invite a registered participant to join this team.
@@ -138,15 +144,14 @@ export default function TeamDetail() {
 									<input type="hidden" name="team_id" value={team.id} />
 									<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 										<div>
-											<Label>Invitee user ID</Label>
-											<Input name="invitee_email" placeholder="User ID" required />
+											<Label htmlFor="invitee_id">Registered participant</Label><select id="invitee_id" name="invitee_id" required className="w-full mt-2" defaultValue=""><option value="" disabled>Select a participant</option>{(candidates??[]).map(c=><option key={c.user_id} value={c.user_id}>{c.display_name}</option>)}</select>{candidateError&&<p className="text-sm text-muted-text mt-2">Participant list unavailable. Check the database update.</p>}
 										</div>
 										<div className="flex items-end">
-											<Button type="submit">Invite</Button>
+											<Button type="submit" disabled={!candidates?.length}>Invite</Button>
 										</div>
 									</div>
 								</form>
-							</section>
+							</section>}
 						</div>
 
 						<div className="lg:col-span-1 space-y-6">
@@ -155,19 +160,14 @@ export default function TeamDetail() {
 								<div className="space-y-3">
 									{tasks.map((t: any) => (
 										<div key={t.id} className="flex items-start gap-3 p-3 rounded-lg border border-border bg-muted-surface/50">
-											<input
-												type="checkbox"
-												className="mt-1 rounded border-input"
-												checked={!!t.completed_at}
-												disabled
-											/>
+{t.completed_at?<span aria-label="Completed">✓</span>:isMember&&(!t.assignee_id||t.assignee_id===userId)?<form method="post"><input type="hidden" name="action" value="complete_task"/><input type="hidden" name="task_id" value={t.id}/><button type="submit" className="rounded border border-border p-1" aria-label={`Complete ${t.title}`}>✓</button></form>:<span aria-label="Open task">○</span>}
 											<div className="flex-1">
-												<p className="text-sm text-primary-text line-through:{!!t.completed_at}">
+												<p className={`text-sm text-primary-text ${t.completed_at?"line-through":""}`}>
 													{t.title}
 												</p>
 												{t.assignee_id && (
 													<p className="text-xs text-muted-text">
-														Assigned to {t.profiles?.display_name || t.assignee_id.slice(0, 8)}
+														Assigned to {t.profiles?.display_name || "Team member"}
 													</p>
 												)}
 											</div>
@@ -178,7 +178,7 @@ export default function TeamDetail() {
 									)}
 								</div>
 
-								<form method="post" className="mt-6">
+								{isMember&&<form method="post" className="mt-6">
 									<input type="hidden" name="action" value="create_task" />
 									<input type="hidden" name="team_id" value={team.id} />
 									<div className="flex gap-2">
@@ -187,7 +187,7 @@ export default function TeamDetail() {
 											Add
 										</Button>
 									</div>
-								</form>
+								</form>}
 							</section>
 						</div>
 					</CardContent>

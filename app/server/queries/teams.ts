@@ -62,7 +62,7 @@ export interface TeamTask {
 export async function listMyTeams(request: Request) {
  const supabase=createClient(request);
  const {data:{user}}=await supabase.auth.getUser();if(!user)return {teams:[],error:"not_authenticated"};
- const {data,error}=await supabase.from("team_members").select("teams!team_members_team_id_fkey(id,event_id,name,created_by,created_at,archived_at,events(slug,title,published_at,cancelled_at),team_members(user_id))").eq("user_id",user.id).is("left_at",null);
+ const {data,error}=await supabase.from("team_members").select("teams!team_members_team_id_fkey(id,event_id,name,created_by,created_at,archived_at,events!teams_event_id_fkey(slug,title,published_at,cancelled_at),team_members(user_id,left_at))").eq("user_id",user.id).is("left_at",null);
  return {teams:(data??[]).flatMap(m=>m.teams?[m.teams]:[]) as unknown as Team[],error:error?.message??null};
 }
 
@@ -77,15 +77,8 @@ export async function getTeamById(request: Request, teamId: string) {
 		.select(
 			`
 			id, event_id, name, created_by, created_at, archived_at,
-			events (slug, title, mode, city, starts_at, ends_at),
-			team_members (
-				id, user_id, joined_at, left_at,
-				profiles (display_name, identity_kind)
-			),
-			team_tasks (
-				id, title, assignee_id, completed_at, created_at,
-				profiles (display_name)
-			)
+			events!teams_event_id_fkey (slug, title, mode, city, starts_at, ends_at),
+			team_tasks (id, title, assignee_id, completed_at, created_at)
 		`
 		)
 		.eq("id", teamId)
@@ -95,35 +88,18 @@ export async function getTeamById(request: Request, teamId: string) {
 		return { team: null, error: error.message };
 	}
 
-	return { team: data as Team, error: null };
+	const {data:roster,error:rosterError}=await supabase.rpc("list_event_team_roster",{p_team_id:teamId});
+ if(rosterError)return {team:null,error:"Team roster unavailable. Apply the database update."};
+ const members=(roster??[]).map((r:{id:string;user_id:string;joined_at:string;display_name:string})=>({...r,profiles:{display_name:r.display_name}}));
+ const tasks=(data.team_tasks??[]).map((t:{assignee_id:string|null})=>({...t,profiles:{display_name:members.find((m:{user_id:string})=>m.user_id===t.assignee_id)?.display_name}}));
+ return { team: {...data,team_members:members,team_tasks:tasks} as Team, error: null };
 }
 
 // ---------------------------------------------------------------------------
 // List pending invites received by the current user
 // ---------------------------------------------------------------------------
-export async function listMyInvites(request: Request) {
-	const supabase = createClient(request);
-
-	const { data, error } = await supabase
-		.from("team_invites")
-		.select(
-			`
-			id, event_id, team_id, inviter_id, invitee_id, status,
-			idempotency_key, created_at, decided_at, decided_by, version,
-			teams (name, event_id),
-			profiles!team_invites_inviter_id_fkey (display_name),
-			events (title, slug)
-		`
-		)
-		.eq("invitee_id", (supabase as any).auth?.getUser?.())
-		.eq("status", "pending")
-		.order("created_at", { ascending: false });
-
-	if (error) {
-		return { invites: [], error: error.message };
-	}
-
-	return { invites: (data ?? []) as unknown as TeamInvite[], error: null };
+export async function listMyInvites(request:Request){
+ const db=createClient(request);const {data,error}=await db.rpc("list_my_team_invites");return {invites:((data??[]) as {id:string;team_id:string;event_id:string;team_name:string;event_title:string;inviter_name:string;idempotency_key:string;created_at:string}[]).map(i=>({...i,teams:{name:i.team_name,event_id:i.event_id},profiles:{display_name:i.inviter_name},events:{title:i.event_title}})),error:error?.message??null};
 }
 
 // ---------------------------------------------------------------------------

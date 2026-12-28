@@ -1,134 +1,20 @@
-import { redirect, useLoaderData } from "react-router";
+import { useState } from "react";
+import { Form, Link, redirect, useActionData, useLoaderData, type ActionFunctionArgs } from "react-router";
+import { UserRound, ShieldCheck, LockKeyhole, Check, ArrowUpRight } from "lucide-react";
 import { requireAuth } from "../server/auth";
-
-export const loader = async ({ request }: { request: Request }) => {
-	const result = await requireAuth(request);
-	return result;
-};
-
-export default function Me() {
-	type MeLoaderData = {
-	user: { id: string; email: string | null } | null;
-	profile: {
-		id: string;
-		display_name: string;
-		headline: string;
-		identity_kind: string;
-		role_grants?: { role: string; revoked_at: string | null }[];
-		privacy_settings?: { talent_visible: boolean; recruiter_contact_consent: boolean };
-	} | null;
-	error: string | null;
-};
-
-const loaderData = useLoaderData() as MeLoaderData;
-const { user, profile, error } = loaderData;
-
-	if (error || !user || !profile) {
-		return (
-			<div className="min-h-screen flex items-center justify-center bg-muted-surface/50 p-4">
-				<div className="bg-raised-surface border border-border rounded-lg p-6 text-center max-w-md w-full">
-					<h1 className="text-lg font-medium text-primary-text mb-2">
-						{error || "Unable to load profile"}
-					</h1>
-					<p className="text-muted-text text-sm mb-6">
-						Please sign in again or contact support.
-					</p>
-				</div>
-			</div>
-		);
-	}
-
-	const roles = (profile.role_grants as { role: string; revoked_at: string | null }[] | undefined)
-		?.filter((g) => g.revoked_at === null)
-		.map((g) => g.role)
-		.join(", ") || "participant";
-
-	const settings = (profile.privacy_settings as { talent_visible: boolean; recruiter_contact_consent: boolean } | undefined) ?? {
-		talent_visible: false,
-		recruiter_contact_consent: false,
-	};
-
-	return (
-		<div className="min-h-screen flex flex-col">
-
-			<div className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-				<div className="mb-8">
-					<h1 className="text-2xl font-bold text-primary-text">Account settings</h1>
-					<p className="text-muted-text mt-2">Your profile, privacy settings, and account capabilities.</p>
-				</div>
-
-				<div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-					<section className="bg-raised-surface border border-border rounded-lg p-6">
-						<h2 className="text-lg font-semibold text-primary-text mb-4">Profile</h2>
-						<div className="space-y-3">
-							<div>
-								<label className="block text-sm font-medium text-muted-text">Name</label>
-								<p className="text-primary-text">{profile.display_name}</p>
-							</div>
-							<div>
-								<label className="block text-sm font-medium text-muted-text">Email</label>
-								<p className="text-primary-text">{user.email}</p>
-							</div>
-							<div>
-								<label className="block text-sm font-medium text-muted-text">Role</label>
-								<p className="text-primary-text capitalize">{roles}</p>
-							</div>
-							<div>
-								<label className="block text-sm font-medium text-muted-text">Headline</label>
-								<p className="text-muted-text">{profile.headline || "—"}</p>
-							</div>
-						</div>
-					</section>
-
-					<section className="bg-raised-surface border border-border rounded-lg p-6">
-						<h2 className="text-lg font-semibold text-primary-text mb-4">Privacy &amp; Consent</h2>
-						<div className="space-y-4">
-							<div className="flex items-center justify-between">
-								<div>
-									<h3 className="text-sm font-medium text-primary-text">Visible to recruiters</h3>
-									<p className="text-xs text-muted-text">
-										When enabled, approved recruiters can find your profile and
-										submitted project evidence in the talent directory.
-									</p>
-								</div>
-								<label className="relative inline-flex items-center cursor-pointer">
-									<input
-										type="checkbox"
-										className="sr-only peer"
-										checked={settings.talent_visible}
-										disabled
-										readOnly
-									/>
-									<div className="w-9 h-5 bg-border rounded-full peer peer-checked:bg-accent after:absolute after:left-[2px] after:top-[2px] after:w-4 after:h-4 after:bg-white after:rounded-full after:transition-all peer-checked:after:translate-x-full after:peer-checked:after:border-white"></div>
-								</label>
-							</div>
-							<div className="flex items-center justify-between">
-								<div>
-									<h3 className="text-sm font-medium text-primary-text">Recruiter contact consent</h3>
-									<p className="text-xs text-muted-text">
-										When enabled and visible, recruiters may request an interview.
-										You can withdraw consent at any time.
-									</p>
-								</div>
-								<label className="relative inline-flex items-center cursor-pointer">
-									<input
-										type="checkbox"
-										className="sr-only peer"
-										checked={settings.recruiter_contact_consent}
-										disabled
-										readOnly
-									/>
-									<div className="w-9 h-5 bg-border rounded-full peer peer-checked:bg-accent after:absolute after:left-[2px] after:top-[2px] after:w-4 after:h-4 after:bg-white after:rounded-full after:transition-all peer-checked:after:translate-x-full after:peer-checked:after:border-white"></div>
-								</label>
-							</div>
-							<p className="text-xs text-muted-text mt-2">
-								Consent defaults are false (opt-in). Withdrawal removes you from new
-								discovery and blocks new contact immediately.
-							</p>
-						</div>
-					</section>
-				</div>
-			</div>
-		</div>
-	);
+import { createClient } from "../server/db/supabase/server";
+import { Heading } from "../components/workspace-ui";
+export const loader=({request}:{request:Request})=>requireAuth(request);
+export async function action({request}:ActionFunctionArgs){
+ if(request.headers.get("Origin")!==new URL(request.url).origin)return Response.json({error:"Invalid request origin"},{status:403});
+ const auth=await requireAuth(request);const form=await request.formData();const db=createClient(request);
+ if(form.get("intent")==="profile"){
+  const name=String(form.get("display_name")??"").trim(),headline=String(form.get("headline")??"").trim();if(!name||name.length>120||headline.length>200)return Response.json({error:"Enter a name and a headline of up to 200 characters."},{status:400});
+  const {error}=await db.from("profiles").update({display_name:name,headline}).eq("id",auth.user!.id);if(error)return Response.json({error:error.message},{status:400});
+ }else if(form.get("intent")==="privacy"){
+  const visible=form.get("talent_visible")==="on",contact=visible&&form.get("recruiter_contact_consent")==="on";
+  const {error}=await db.rpc("set_my_privacy",{p_visible:visible,p_contact:contact});if(error)return Response.json({error:error.code==="PGRST202"?"The privacy service requires the database update.":error.message},{status:400});
+ }else return Response.json({error:"Unknown settings action"},{status:400});
+ return redirect("/app/me?saved=1");
 }
+export default function AccountSettings(){const {user,profile,error}=useLoaderData<typeof loader>();const action=useActionData() as {error?:string}|undefined;const settings=profile?.privacy_settings as {talent_visible:boolean;recruiter_contact_consent:boolean}|null|undefined;const [visible,setVisible]=useState(!!settings?.talent_visible),[contact,setContact]=useState(!!settings?.recruiter_contact_consent);const roles=(profile?.role_grants??[]) as {role:string;revoked_at:string|null}[];const active=roles.filter(r=>r.revoked_at===null).map(r=>r.role);if(error||!user||!profile)return <section className="dashboard"><Heading title="Account settings" description="We couldn’t load your profile."/><p role="alert">{error}</p><Link className="ButtonTrigger" to="/login">Sign in again</Link></section>;return <section className="dashboard"><Heading kicker="Your account" title="Account settings" description="Manage the information you share and the permissions you hold."/>{action?.error&&<p role="alert" className="settings-error">{action.error}</p>}<div className="settings-identity"><div className="settings-avatar"><UserRound size={32} strokeWidth={1.5}/></div><div><h2>{profile.display_name}</h2><p>{user.email}</p><span className="settings-role">{active.length?active.join(" · "):"Participant"}</span></div><Form method="post" action="/auth/logout"><button className="ButtonTrigger" type="submit">Sign out</button></Form></div><div className="settings-grid"><section className="dash-panel"><h2>Profile</h2><p className="settings-caption">Your display name helps teammates recognize you.</p><Form method="post" className="settings-form"><input type="hidden" name="intent" value="profile"/><label htmlFor="display_name">Display name</label><input id="display_name" name="display_name" defaultValue={profile.display_name} required maxLength={120}/><label htmlFor="headline">Headline <span>Optional</span></label><input id="headline" name="headline" defaultValue={profile.headline??""} placeholder="What are you working on?" maxLength={200}/><button type="submit" className="ButtonTrigger">Save profile</button></Form></section><section className="dash-panel"><h2 className="flex items-center gap-2"><ShieldCheck size={23} strokeWidth={1.6}/> Privacy & consent</h2><p className="settings-caption">Your information is private until you explicitly choose otherwise.</p><Form method="post" className="settings-form"><input type="hidden" name="intent" value="privacy"/><label className="consent-toggle"><div><strong>Visible to recruiters</strong><span>Approved recruiters may view your opted-in profile and eligible project evidence.</span></div><input className="hyfe-switch" type="checkbox" name="talent_visible" checked={visible} onChange={e=>{setVisible(e.target.checked);if(!e.target.checked)setContact(false)}}/></label><label className="consent-toggle"><div><strong>Recruiter contact consent</strong><span>Allow recruiters to request an interview while your profile is visible.</span></div><input className="hyfe-switch" type="checkbox" name="recruiter_contact_consent" checked={contact&&visible} disabled={!visible} onChange={e=>setContact(e.target.checked)}/></label><div className="settings-privacy-note"><LockKeyhole size={17}/><p>Saving changes records your choice. Withdrawal stops new discovery and contact.</p></div><button type="submit" className="ButtonTrigger">Save privacy choices</button></Form></section></div><section className="dash-panel mt-6"><h2>Role access</h2><p className="settings-caption">Elevated permissions require an operator's approval. Editing your profile does not grant new abilities.</p><div className="role-access-list">{["participant","organizer","recruiter","sponsor"].map(role=><div key={role}><span className="capitalize">{role}</span>{role==="participant"||active.includes(role)?<span className="role-approved"><Check size={15}/> Active</span>:<span>Approval required</span>}</div>)}</div><Link className="text-sm font-medium underline" to="/support">Contact support <ArrowUpRight size={14} className="inline"/></Link></section></section>}

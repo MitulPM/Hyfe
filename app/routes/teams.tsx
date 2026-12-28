@@ -1,101 +1,21 @@
 import { Link, useLoaderData } from "react-router";
+import { ArrowUpRight, UsersRound, Plus } from "lucide-react";
 import { listMyTeams } from "../server/queries";
-import { requireAuth } from "../server/auth";
+import { requireAuth, hasRole } from "../server/auth";
+import { createClient } from "../server/db/supabase/server";
+import { Heading, Notice } from "../components/workspace-ui";
 
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "../components/ui/card";
-import { Button } from "../components/ui/button";
-import { EmptyState } from "../components/shared";
-import { StatusBadge } from "../components/shared";
-
-export const loader = async ({ request }: { request: Request }) => {
-	await requireAuth(request);
-	const { teams, error } = await listMyTeams(request);
-	return { teams, error };
+export const loader=async({request}:{request:Request})=>{
+ const auth=await requireAuth(request);const event=new URL(request.url).searchParams.get("event");
+ if(event&&/^[0-9a-f-]{36}$/i.test(event)&&hasRole(auth.profile,"organizer")){
+  const db=createClient(request);const owned=await db.from("events").select("id,title").eq("id",event).eq("owner_id",auth.user!.id).maybeSingle();
+  if(owned.data){const {data,error}=await db.from("teams").select("id,name,event_id,archived_at,events!teams_event_id_fkey(title),team_members(user_id,left_at)").eq("event_id",event).is("archived_at",null).order("created_at");return {teams:data??[],error:error?.message??null,organized:owned.data.title,event};}
+ }
+ const {teams,error}=await listMyTeams(request);return {teams:event?teams.filter(t=>t.event_id===event):teams,error,organized:null,event};
 };
-
-export default function MyTeams() {
-	const { teams, error } = useLoaderData() as {
-		teams: Array<{
-			id: string;
-			name: string;
-			event_id: string;
-			events?: { slug: string; title: string; published_at: string | null; cancelled_at: string | null };
-			team_members?: Array<{ user_id: string }>;
-		}>;
-		error: string | null;
-	};
-
-	if (error) {
-		return (
-			<div className="min-h-screen flex items-center justify-center bg-muted-surface/50 p-4">
-				<div className="bg-raised-surface border border-destructive-dark rounded-lg p-6 text-center max-w-md w-full">
-					<h1 className="text-lg font-medium text-destructive-dark mb-2">Unable to load teams</h1>
-					<p className="text-muted-text text-sm mb-6">{error}</p>
-				</div>
-			</div>
-		);
-	}
-
-	return (
-		<div className="min-h-screen flex flex-col">
-
-			<div className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-				<div className="flex items-center justify-between mb-8">
-					<div>
-						<h1 className="text-2xl font-bold text-primary-text">My teams</h1>
-						<p className="text-muted-text mt-2">
-							Your event-scoped teams. One active team per event.
-						</p>
-					</div>
-					<Link to="/teams/create" className="ButtonTrigger">
-						Create team
-					</Link>
-				</div>
-
-				{!teams || teams.length === 0 && (
-					<EmptyState
-						title="No teams yet"
-						description="Create a team for an event you're organizing, or accept an invite to join one."
-						action={
-							<Link to="/events" className="text-sm text-primary-text hover:underline">
-								Browse events
-							</Link>
-						}
-					/>
-				)}
-
-				{teams && teams.length > 0 && (
-					<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-						{teams.map((team) => {
-							const event = team.events as { slug: string; title: string } | undefined;
-							const memberCount = team.team_members?.length ?? 0;
-							return (
-								<Card key={team.id}>
-									<CardHeader>
-										<CardTitle>{team.name}</CardTitle>
-										<CardDescription>
-											{event?.title} — {event?.slug}
-										</CardDescription>
-									</CardHeader>
-									<CardContent className="space-y-3">
-										<div className="flex items-center justify-between text-sm text-muted-text">
-											<span>{memberCount} member{memberCount !== 1 ? "s" : ""}</span>
-										</div>
-									</CardContent>
-									<CardFooter className="flex items-center justify-between">
-										<Link
-											to={`/teams/${team.id}`}
-											className="text-sm text-primary-text hover:underline"
-										>
-											Open team
-										</Link>
-									</CardFooter>
-								</Card>
-							);
-						})}
-					</div>
-				)}
-			</div>
-		</div>
-	);
+export default function MyTeams(){
+ const {teams,error,organized,event}=useLoaderData<typeof loader>();
+ const rows=teams as unknown as {id:string;name:string;event_id:string;events?:{title:string};team_members?:{user_id:string;left_at?:string|null}[]}[];
+ return <section className="dashboard"><Heading title={organized?"Event teams":"Your teams"} description={organized?`Teams working on ${organized}.`:"Find teammates and keep your build in motion."} action={!organized?<Link className="ButtonTrigger gap-2" to={`/teams/create${event?`?event=${event}`:""}`}><Plus size={17}/> Start a team</Link>:undefined}/>
+ <div className="dash-panel">{error?<Notice title="Teams couldn’t load" description="Refresh to try again. The database policy update may be required."/>:rows.length===0?<Notice title={organized?"No teams formed yet":"You haven’t joined a team yet"} description={organized?"Teams will appear as registered participants form them.":"Register for a published event and start a team, or accept an invitation."} href={organized?undefined:"/events"} label="Browse events" icon={UsersRound}/>:<div className="team-list">{rows.map(t=><Link to={`/teams/${t.id}`} className="team-list-row" key={t.id}><span><UsersRound size={23}/></span><div><strong>{t.name}</strong><small>{t.events?.title??"Event team"}</small></div><small>{t.team_members?.filter(m=>!m.left_at).length??0} members</small><ArrowUpRight size={18}/></Link>)}</div>}</div></section>;
 }

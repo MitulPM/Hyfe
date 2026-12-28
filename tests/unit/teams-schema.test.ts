@@ -40,16 +40,16 @@ describe("inviteToTeamSchema", () => {
 		const result = inviteToTeamSchema.safeParse({
 			event_id: "550e8400-e29b-41d4-a716-446655440000",
 			team_id: "660e8400-e29b-41d4-a716-446655440000",
-			invitee_email: "user@example.com",
+			invitee_id: "880e8400-e29b-41d4-a716-446655440000",
 		});
 		expect(result.success).toBe(true);
 	});
 
-	it("rejects invalid email", () => {
+	it("rejects invalid participant ID", () => {
 		const result = inviteToTeamSchema.safeParse({
 			event_id: "550e8400-e29b-41d4-a716-446655440000",
 			team_id: "660e8400-e29b-41d4-a716-446655440000",
-			invitee_email: "not-an-email",
+			invitee_id: "not-a-uuid",
 		});
 		expect(result.success).toBe(false);
 	});

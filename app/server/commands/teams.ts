@@ -19,7 +19,7 @@ export const createTeamSchema = z.object({
 export const inviteToTeamSchema = z.object({
 	event_id: z.string().uuid(),
 	team_id: z.string().uuid(),
-	invitee_email: z.string().email("Valid email required"),
+	invitee_id: z.string().uuid("Select a registered participant"),
 });
 
 export const acceptInviteSchema = z.object({
@@ -47,296 +47,46 @@ export const completeTeamTaskSchema = z.object({
 });
 
 // ---------------------------------------------------------------------------
-// Create team (event owner only)
+// Create team (registered participant)
 // ---------------------------------------------------------------------------
-export async function createTeam(request: Request, formData: FormData) {
-	const supabase = createClient(request);
-
-	const {
-		data: { user },
-		error: authError,
-	} = await supabase.auth.getUser();
-	if (authError || !user) {
-		return { error: "not_authenticated" };
-	}
-
-	const raw = Object.fromEntries(formData.entries());
-	const parsed = createTeamSchema.safeParse(raw);
-	if (!parsed.success) {
-		return { error: "validation_failed", issues: parsed.error.flatten() };
-	}
-
-	const data = parsed.data;
-
-	// Verify user is the event owner
-	const { data: event, error: fetchError } = await supabase
-		.from("events")
-		.select("id, owner_id, published_at, cancelled_at")
-		.eq("id", data.event_id)
-		.single();
-
-	if (fetchError || !event) {
-		return { error: "event_not_found" };
-	}
-
-	if (event.owner_id !== user.id) {
-		return { error: "not_owner" };
-	}
-
-	if (!event.published_at) {
-		return { error: "event_not_published" };
-	}
-
-	if (event.cancelled_at) {
-		return { error: "event_cancelled" };
-	}
-
-	const { data: inserted, error } = await supabase
-		.from("teams")
-		.insert({
-			event_id: data.event_id,
-			name: data.name,
-			created_by: user.id,
-		})
-		.select()
-		.single();
-
-	if (error) {
-		return { error: error.message };
-	}
-
-	// Auto-add creator as first member
-	const { error: memberError } = await supabase
-		.from("team_members")
-		.insert({
-			team_id: inserted.id,
-			event_id: data.event_id,
-			user_id: user.id,
-		});
-
-	if (memberError) {
-		// Non-fatal: team created but membership add failed
-		return { team: inserted, error: null, warning: memberError.message };
-	}
-
-	return { team: inserted, error: null };
+export async function createTeam(request:Request,formData:FormData){
+ const db=createClient(request);const parsed=createTeamSchema.safeParse(Object.fromEntries(formData));if(!parsed.success)return {error:"validation_failed",issues:parsed.error.flatten()};
+ const {data,error}=await db.rpc("create_event_team",{p_event_id:parsed.data.event_id,p_name:parsed.data.name});
+ return error||!data?{error:error?.code==="PGRST202"?"Team service needs the database update":error?.message??"Could not create team"}:{team:{id:data as string},error:null};
 }
 
 // ---------------------------------------------------------------------------
 // Invite to team (team member only, must be registered for the event)
 // ---------------------------------------------------------------------------
-export async function inviteToTeam(request: Request, formData: FormData) {
-	const supabase = createClient(request);
-
-	const {
-		data: { user },
-		error: authError,
-	} = await supabase.auth.getUser();
-	if (authError || !user) {
-		return { error: "not_authenticated" };
-	}
-
-	const raw = Object.fromEntries(formData.entries());
-	const parsed = inviteToTeamSchema.safeParse(raw);
-	if (!parsed.success) {
-		return { error: "validation_failed", issues: parsed.error.flatten() };
-	}
-
-	const data = parsed.data;
-
-	// Verify inviter is a member of the team
-	const { data: member, error: memberError } = await supabase
-		.from("team_members")
-		.select("team_id, event_id, user_id, left_at")
-		.eq("team_id", data.team_id)
-		.eq("user_id", user.id)
-		.is("left_at", null)
-		.single();
-
-	if (memberError || !member) {
-		return { error: "not_team_member" };
-	}
-
-	if (member.event_id !== data.event_id) {
-		return { error: "team_event_mismatch" };
-	}
-
-	// Verify invitee is registered for the event (look up by email → profile)
-	const { data: inviteeProfile, error: profileError } = await supabase
-		.from("profiles")
-		.select("id")
-		.eq("id", data.invitee_email) // invitee_email is actually a user ID in this schema
-		.single();
-
-	if (profileError || !inviteeProfile) {
-		return { error: "invitee_not_found" };
-	}
-
-	// Verify invitee is registered for the event
-	const { data: registration, error: regError } = await supabase
-		.from("registrations")
-		.select("id")
-		.eq("event_id", data.event_id)
-		.eq("user_id", inviteeProfile.id)
-		.eq("status", "registered")
-		.single();
-
-	if (regError || !registration) {
-		return { error: "invitee_not_registered" };
-	}
-
-	// Generate idempotency key
-	const idempotencyKey = crypto.randomUUID();
-
-	// Check for existing pending invite
-	const { data: existing } = await supabase
-		.from("team_invites")
-		.select("id, status")
-		.eq("team_id", data.team_id)
-		.eq("invitee_id", inviteeProfile.id)
-		.eq("status", "pending")
-		.maybeSingle();
-
-	if (existing) {
-		return { error: "invite_already_pending" };
-	}
-
-	const { data: inserted, error } = await supabase
-		.from("team_invites")
-		.insert({
-			event_id: data.event_id,
-			team_id: data.team_id,
-			inviter_id: user.id,
-			invitee_id: inviteeProfile.id,
-			status: "pending",
-			idempotency_key: idempotencyKey,
-		})
-		.select()
-		.single();
-
-	if (error) {
-		return { error: error.message };
-	}
-
-	return { invite: inserted, idempotency_key: idempotencyKey, error: null };
+export async function inviteToTeam(request:Request,formData:FormData){
+ const db=createClient(request);const parsed=inviteToTeamSchema.safeParse(Object.fromEntries(formData));if(!parsed.success)return {error:"validation_failed",issues:parsed.error.flatten()};
+ const {data,error}=await db.rpc("invite_event_team_member",{p_team_id:parsed.data.team_id,p_candidate_id:parsed.data.invitee_id});return error?{error:error.message}:{invite:{id:data},error:null};
 }
 
 // ---------------------------------------------------------------------------
 // Accept team invitation (via SQL RPC — atomic)
 // ---------------------------------------------------------------------------
-export async function acceptTeamInvite(request: Request, formData: FormData) {
-	const supabase = createClient(request);
-
-	const {
-		data: { user },
-		error: authError,
-	} = await supabase.auth.getUser();
-	if (authError || !user) {
-		return { error: "not_authenticated" };
-	}
-
-	const raw = Object.fromEntries(formData.entries());
-	const parsed = acceptInviteSchema.safeParse(raw);
-	if (!parsed.success) {
-		return { error: "validation_failed", issues: parsed.error.flatten() };
-	}
-
-	const { invite_id, idempotency_key } = parsed.data;
-
-	// Call the atomic RPC
-	const { data, error } = await supabase.rpc("accept_team_invitation", {
-		p_invite_id: invite_id,
-		p_invitee_id: user.id,
-		p_idempotency_key: idempotency_key,
-	});
-
-	if (error) {
-		return { error: error.message };
-	}
-
-	const result = data?.[0];
-	if (!result || !result.success) {
-		return { error: result?.error || "invite_accept_failed" };
-	}
-
-	return { team: { id: result.team_id, name: result.team_name }, error: null };
+export async function acceptTeamInvite(request:Request,formData:FormData){
+ const db=createClient(request);const parsed=acceptInviteSchema.safeParse(Object.fromEntries(formData));if(!parsed.success)return {error:"validation_failed",issues:parsed.error.flatten()};
+ const {data,error}=await db.rpc("respond_event_team_invite",{p_invite_id:parsed.data.invite_id,p_accept:true});return error||!data?{error:error?.message??"Could not accept invitation"}:{team:{id:data as string},error:null};
 }
 
 // ---------------------------------------------------------------------------
 // Decline team invitation (via SQL RPC)
 // ---------------------------------------------------------------------------
-export async function declineTeamInvite(request: Request, formData: FormData) {
-	const supabase = createClient(request);
-
-	const {
-		data: { user },
-		error: authError,
-	} = await supabase.auth.getUser();
-	if (authError || !user) {
-		return { error: "not_authenticated" };
-	}
-
-	const raw = Object.fromEntries(formData.entries());
-	const parsed = declineInviteSchema.safeParse(raw);
-	if (!parsed.success) {
-		return { error: "validation_failed", issues: parsed.error.flatten() };
-	}
-
-	const { invite_id, idempotency_key } = parsed.data;
-
-	const { data, error } = await supabase.rpc("decline_team_invitation", {
-		p_invite_id: invite_id,
-		p_invitee_id: user.id,
-		p_idempotency_key: idempotency_key,
-	});
-
-	if (error) {
-		return { error: error.message };
-	}
-
-	const result = data?.[0];
-	if (!result || !result.success) {
-		return { error: result?.error || "invite_decline_failed" };
-	}
-
-	return { success: true, error: null };
+export async function declineTeamInvite(request:Request,formData:FormData){
+ const db=createClient(request);const parsed=declineInviteSchema.safeParse(Object.fromEntries(formData));if(!parsed.success)return {error:"validation_failed",issues:parsed.error.flatten()};
+ const {error}=await db.rpc("respond_event_team_invite",{p_invite_id:parsed.data.invite_id,p_accept:false});return error?{error:error.message}:{success:true,error:null};
 }
 
 // ---------------------------------------------------------------------------
 // Revoke team invitation (inviter only)
 // ---------------------------------------------------------------------------
 export async function revokeTeamInvite(request: Request, formData: FormData) {
-	const supabase = createClient(request);
-
-	const {
-		data: { user },
-		error: authError,
-	} = await supabase.auth.getUser();
-	if (authError || !user) {
-		return { error: "not_authenticated" };
-	}
-
-	const raw = Object.fromEntries(formData.entries());
-	const parsed = revokeInviteSchema.safeParse(raw);
-	if (!parsed.success) {
-		return { error: "validation_failed", issues: parsed.error.flatten() };
-	}
-
-	const { data, error } = await supabase.rpc("revoke_team_invitation", {
-		p_invite_id: raw.invite_id,
-		p_inviter_id: user.id,
-	});
-
-	if (error) {
-		return { error: error.message };
-	}
-
-	const result = data?.[0];
-	if (!result || !result.success) {
-		return { error: result?.error || "invite_revoke_failed" };
-	}
-
-	return { success: true, error: null };
+ const db=createClient(request);const parsed=revokeInviteSchema.safeParse(Object.fromEntries(formData));
+ if(!parsed.success)return {error:"validation_failed",issues:parsed.error.flatten()};
+ const {error}=await db.rpc("revoke_my_team_invite",{p_invite_id:parsed.data.invite_id});
+ return error?{error:error.message}:{success:true,error:null};
 }
 
 // ---------------------------------------------------------------------------

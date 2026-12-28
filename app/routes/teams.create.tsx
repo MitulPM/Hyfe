@@ -18,7 +18,7 @@ import { EmptyState } from "../components/shared";
 
 export const loader = async ({ request }: ActionFunctionArgs) => {
 	const d = await getWorkspaceData(request);
-	return { events: d.owned.filter(e=>e.published_at&&!e.cancelled_at), selected:new URL(request.url).searchParams.get("event")??"" };
+	return { events: d.registered.flatMap(r=>r.events&&r.events.published_at&&!r.events.cancelled_at&&!d.teams.some(t=>t.event_id===r.event_id)?[r.events]:[]), selected:new URL(request.url).searchParams.get("event")??"" };
 };
 
 export const action = async ({ request }: ActionFunctionArgs) => {
@@ -40,7 +40,7 @@ export default function CreateTeam() {
 				<div className="mb-8">
 					<h1 className="text-2xl font-bold text-primary-text">Create team</h1>
 					<p className="text-muted-text mt-2">
-						Create a team for an event you're organizing. You'll be the first member.
+						Start a team in an event you’ve registered for. You’ll be its first member.
 					</p>
 				</div>
 
@@ -71,7 +71,7 @@ export default function CreateTeam() {
 							<div>
 								<Label htmlFor="event_id">Event</Label>
 <select id="event_id" name="event_id" required defaultValue={selected} className="w-full mt-2"><option value="" disabled>Select a published event</option>{events.map(e=><option key={e.id} value={e.id}>{e.title}</option>)}</select>
-{events.length===0&&<p className="text-muted-text text-sm mt-3">Team creation currently requires ownership of a published event. Participants can respond to team invitations.</p>}
+{events.length===0&&<p className="text-muted-text text-sm mt-3">Register for an open hackathon before starting a team. You can belong to one active team per event.</p>}
 </div>
 							<div>
 								<Label>Team name</Label>
