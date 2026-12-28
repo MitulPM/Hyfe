@@ -28,13 +28,19 @@ The initial focus is independent hackathon organizers and participants. Recruite
 
 ![The Hyfe event lifecycle: discover, register, form a team, submit, optionally judge, and report](docs/assets/event-lifecycle.svg)
 
-| For | The workflow |
-| :--- | :--- |
-| **Participants** | Discover events, register, find or form a team, manage invitations and submit projects. |
-| **Organizers** | Publish events, manage enrollment and capacity, coordinate teams, collect submissions and review event outcomes. |
-| **Judges** | Work with rubrics, invitations, scoring, reviews and results. |
-| **Recruiters** | Explore sanctioned opportunities through profiles, jobs, interview workflows and candidate pipelines. |
-| **Sponsors** | Manage sponsorship tiers, booths, leads and engagement records. |
+### Five roles, five journeys
+
+Each role has a different objective, handoff, and permission boundary within the same event.
+
+![Participant journey: Discover, Register, Form a team, Collaborate, Submit work, View outcome](docs/assets/journey-participant.svg)
+
+![Organizer journey: Create event, Publish, Manage roster, Coordinate, Run judging, Publish report](docs/assets/journey-organizer.svg)
+
+![Judge journey: Get invited, Accept invite, Review rubric, Review submissions, Record scores, Hand off results](docs/assets/journey-judge.svg)
+
+![Recruiter journey: Set up profile, Define opportunity, Publish job, Review candidates, Schedule interview, Track pipeline](docs/assets/journey-recruiter.svg)
+
+![Sponsor journey: Set up profile, Explore tiers, Register, Confirm booth, Record leads, Review ROI](docs/assets/journey-sponsor.svg)
 
 These workflows are represented in the repository's application routes, command/query modules and migrations. Source implementation is not the same as live operational acceptance.
 
