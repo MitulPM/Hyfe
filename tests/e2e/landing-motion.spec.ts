@@ -93,11 +93,17 @@ test("reduced-motion preference keeps a legible, usable scene",async({page})=>{
  const play=page.getByRole("button",{name:"Play light"});
  await expect(play).toBeVisible();
  expect(await reflection.evaluate(el=>getComputedStyle(el).animationPlayState)).toBe("paused");
- const held=await reflection.evaluate(el=>getComputedStyle(el).transform);
+ // Firefox can expose the CSS pause declaration before its compositor
+ // finishes the pending animation pause. Wait for that real transition.
+ await expect.poll(()=>reflection.evaluate(el=>el.getAnimations().length===1&&el.getAnimations().every(a=>!a.pending&&a.playState==="paused"))).toBe(true);
+ const held=await reflection.evaluate(async el=>{
+  await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));
+  return {transform:getComputedStyle(el).transform,time:el.getAnimations()[0].currentTime};
+ });
  await page.waitForTimeout(250);
- expect(await reflection.evaluate(el=>getComputedStyle(el).transform)).toBe(held);
+ expect(await reflection.evaluate(el=>({transform:getComputedStyle(el).transform,time:el.getAnimations()[0].currentTime}))).toEqual(held);
  await play.press("Enter");
- await expect.poll(()=>reflection.evaluate(el=>getComputedStyle(el).transform)).not.toBe(held);
+ await expect.poll(()=>reflection.evaluate(el=>getComputedStyle(el).transform)).not.toBe(held.transform);
 });
 
 // Decode the actual composited screenshot and measure the bright pixel area.
