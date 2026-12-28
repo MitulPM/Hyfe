@@ -84,7 +84,7 @@ export async function getCurrentUser(request: Request) {
 	// Fetch the profile (RLS allows self read)
 	const { data: profile, error: profileError } = await supabase
 		.from("profiles")
-		.select("*, role_grants(role, revoked_at), privacy_settings(talent_visible, recruiter_contact_consent)")
+		.select("*, role_grants!role_grants_user_id_fkey(role, revoked_at), privacy_settings(talent_visible, recruiter_contact_consent)")
 		.eq("id", user.id)
 		.single();
 
