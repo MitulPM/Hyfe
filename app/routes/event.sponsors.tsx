@@ -1,3 +1,4 @@
+import { scopedId } from "../server/event-scope";
 import { Link, useLoaderData } from "react-router";
 import { listEventSponsorBooths } from "../server/queries";
 
@@ -7,8 +8,8 @@ import { EmptyState } from "../components/shared";
 import { StatusBadge } from "../components/shared";
 
 export const loader = async ({ request, params }: { request: Request; params: Record<string, string> }) => {
-	const { booths, error } = await listEventSponsorBooths(request, params.eventId!);
-	return { booths, error, eventId: params.eventId };
+	const { booths, error } = await listEventSponsorBooths(request, scopedId(request, "event", "/events"));
+	return { booths, error, eventId: scopedId(request, "event", "/events") };
 };
 
 export default function EventSponsors() {
@@ -39,24 +40,12 @@ export default function EventSponsors() {
 	if (!booths || booths.length === 0) {
 		return (
 			<div className="min-h-screen flex flex-col">
-				<header className="border-b border-border bg-raised-surface/95 backdrop-blur sticky top-0 z-10">
-					<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-						<div className="flex items-center justify-between h-16">
-							<Link to="/" className="flex items-center gap-2">
-								<span className="font-semibold text-primary-text tracking-tight">Hyfe</span>
-							</Link>
-							<Link to={`/events/${eventId}`} className="text-sm text-muted-text hover:text-primary-text">
-								← Back to event
-							</Link>
-						</div>
-					</div>
-				</header>
-				<main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+				<div className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 					<EmptyState
 						title="No sponsors yet"
 						description="Sponsors will appear here once confirmed."
 					/>
-				</main>
+				</div>
 			</div>
 		);
 	}
@@ -65,20 +54,8 @@ export default function EventSponsors() {
 
 	return (
 		<div className="min-h-screen flex flex-col">
-			<header className="border-b border-border bg-raised-surface/95 backdrop-blur sticky top-0 z-10">
-				<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-					<div className="flex items-center justify-between h-16">
-						<Link to="/" className="flex items-center gap-2">
-							<span className="font-semibold text-primary-text tracking-tight">Hyfe</span>
-						</Link>
-						<Link to={`/events/${eventId}`} className="text-sm text-muted-text hover:text-primary-text">
-							← Back to event
-						</Link>
-					</div>
-				</div>
-			</header>
 
-			<main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+			<div className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 				<div className="mb-8">
 					<h1 className="text-2xl font-bold text-primary-text">Event Sponsors</h1>
 					<p className="text-muted-text mt-2">Our sponsors make this event possible.</p>
@@ -134,7 +111,7 @@ export default function EventSponsors() {
 						))}
 					</div>
 				)}
-			</main>
+			</div>
 		</div>
 	);
 }

@@ -3,9 +3,6 @@ import { requireAuth } from "../server/auth";
 
 export const loader = async ({ request }: { request: Request }) => {
 	const result = await requireAuth(request);
-	if ("redirect" in result) {
-		return redirect(result.redirect);
-	}
 	return result;
 };
 
@@ -53,24 +50,10 @@ const { user, profile, error } = loaderData;
 
 	return (
 		<div className="min-h-screen flex flex-col">
-			<nav className="border-b border-border bg-raised-surface/95 backdrop-blur sticky top-0 z-10">
-				<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-					<div className="flex items-center justify-between h-16">
-						<a href="/" className="flex items-center gap-2 font-semibold text-primary-text tracking-tight">
-							Hyfe
-						</a>
-						<div className="flex items-center gap-3">
-							<span className="text-sm text-muted-text">{user.email}</span>
-							<span className="text-xs font-medium text-accent-text bg-accent px-2 py-0.5 rounded">{roles}</span>
-							<button className="text-sm text-primary-text hover:underline">Sign out</button>
-						</div>
-					</div>
-				</div>
-			</nav>
 
 			<div className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 				<div className="mb-8">
-					<h1 className="text-2xl font-bold text-primary-text">Me</h1>
+					<h1 className="text-2xl font-bold text-primary-text">Account settings</h1>
 					<p className="text-muted-text mt-2">Your profile, privacy settings, and account capabilities.</p>
 				</div>
 

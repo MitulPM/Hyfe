@@ -65,17 +65,8 @@ export default function RecruiterProfile() {
 	if (!profile) {
 		return (
 			<div className="min-h-screen flex flex-col">
-				<header className="border-b border-border bg-raised-surface/95 backdrop-blur sticky top-0 z-10">
-					<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-						<div className="flex items-center justify-between h-16">
-							<Link to="/" className="flex items-center gap-2">
-								<span className="font-semibold text-primary-text tracking-tight">Hyfe</span>
-							</Link>
-						</div>
-					</div>
-				</header>
 
-				<main className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+				<div className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 					<EmptyState
 						title="No recruiter profile"
 						description="You need to be an approved recruiter to access this page."
@@ -85,7 +76,7 @@ export default function RecruiterProfile() {
 							</Link>
 						}
 					/>
-				</main>
+				</div>
 			</div>
 		);
 	}
@@ -94,25 +85,8 @@ export default function RecruiterProfile() {
 
 	return (
 		<div className="min-h-screen flex flex-col">
-			<header className="border-b border-border bg-raised-surface/95 backdrop-blur sticky top-0 z-10">
-				<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-					<div className="flex items-center justify-between h-16">
-						<Link to="/" className="flex items-center gap-2">
-							<span className="font-semibold text-primary-text tracking-tight">Hyfe</span>
-						</Link>
-						<nav className="flex items-center gap-4">
-							<Link to="/recruiter/interviews" className="text-sm text-muted-text hover:text-primary-text">
-								Interviews
-							</Link>
-							<Link to="/recruiter/jobs" className="text-sm text-muted-text hover:text-primary-text">
-								Job Postings
-							</Link>
-						</nav>
-					</div>
-				</div>
-			</header>
 
-			<main className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+			<div className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 				<div className="flex items-center justify-between mb-8">
 					<div>
 						<h1 className="text-2xl font-bold text-primary-text">Recruiter Profile</h1>
@@ -217,7 +191,7 @@ export default function RecruiterProfile() {
 						</Button>
 					</CardFooter>
 				</form>
-			</main>
+			</div>
 		</div>
 	);
 }

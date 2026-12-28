@@ -1,3 +1,4 @@
+import { scopedId } from "../server/event-scope";
 import {
 	type ActionFunctionArgs,
 	redirect,
@@ -17,9 +18,9 @@ import { EmptyState } from "../components/shared";
 
 export const loader = async ({ request, params }: { request: Request; params: Record<string, string> }) => {
 	await requireAuth(request);
-	const { scores, error: scoresError } = await listSubmissionScores(request, params.submissionId!);
-	const { rubric, error: rubricError } = await getEventRubric(request, params.eventId!);
-	return { scores, rubric, error: scoresError || rubricError, submissionId: params.submissionId, eventId: params.eventId };
+	const { scores, error: scoresError } = await listSubmissionScores(request, scopedId(request, "submission"));
+	const { rubric, error: rubricError } = await getEventRubric(request, scopedId(request));
+	return { scores, rubric, error: scoresError || rubricError, submissionId: scopedId(request, "submission"), eventId: scopedId(request) };
 };
 
 export const action = async ({ request }: ActionFunctionArgs) => {
@@ -78,18 +79,6 @@ export default function ScoreSubmission() {
 
 	return (
 		<div className="min-h-screen flex flex-col">
-			<header className="border-b border-border bg-raised-surface/95 backdrop-blur sticky top-0 z-10">
-				<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-					<div className="flex items-center justify-between h-16">
-						<Link to="/" className="flex items-center gap-2">
-							<span className="font-semibold text-primary-text tracking-tight">Hyfe</span>
-						</Link>
-						<Link to="/judging" className="text-sm text-muted-text hover:text-primary-text">
-							← Back to judging
-						</Link>
-					</div>
-				</div>
-			</header>
 
 			<div className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 				<div className="mb-8">

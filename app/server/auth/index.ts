@@ -62,7 +62,7 @@ export async function authCallback(request: Request) {
 
 	return new Response(null, {
 		status: 302,
-		headers: { Location: "/app/me" },
+		headers: { Location: "/app" },
 	});
 }
 
@@ -150,7 +150,7 @@ export function isOperator(profile: { role_grants?: { role: string; revoked_at: 
 export async function requireAuth(request: Request) {
 	const result = await getCurrentUser(request);
 	if (!result.user) {
-		return { redirect: "/login" };
+		throw new Response(null, { status: 302, headers: { Location: "/login" } });
 	}
 	return result;
 }

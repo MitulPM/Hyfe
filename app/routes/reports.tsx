@@ -1,3 +1,4 @@
+import { scopedId } from "../server/event-scope";
 import { Link, useLoaderData } from "react-router";
 import { listEventReports } from "../server/queries";
 import { requireAuth } from "../server/auth";
@@ -9,8 +10,8 @@ import { StatusBadge } from "../components/shared";
 
 export const loader = async ({ request, params }: { request: Request; params: Record<string, string> }) => {
 	await requireAuth(request);
-	const { reports, error } = await listEventReports(request, params.eventId!);
-	return { reports, error, eventId: params.eventId };
+	const { reports, error } = await listEventReports(request, scopedId(request));
+	return { reports, error, eventId: scopedId(request) };
 };
 
 export default function Reports() {
@@ -47,18 +48,6 @@ export default function Reports() {
 	if (!reports || reports.length === 0) {
 		return (
 			<div className="min-h-screen flex flex-col">
-				<header className="border-b border-border bg-raised-surface/95 backdrop-blur sticky top-0 z-10">
-					<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-						<div className="flex items-center justify-between h-16">
-							<Link to="/" className="flex items-center gap-2">
-								<span className="font-semibold text-primary-text tracking-tight">Hyfe</span>
-							</Link>
-							<Link to={`/events/${eventId}`} className="text-sm text-muted-text hover:text-primary-text">
-								← Back to event
-							</Link>
-						</div>
-					</div>
-				</header>
 
 				<div className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 					<EmptyState
@@ -72,18 +61,6 @@ export default function Reports() {
 
 	return (
 		<div className="min-h-screen flex flex-col">
-			<header className="border-b border-border bg-raised-surface/95 backdrop-blur sticky top-0 z-10">
-				<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-					<div className="flex items-center justify-between h-16">
-						<Link to="/" className="flex items-center gap-2">
-							<span className="font-semibold text-primary-text tracking-tight">Hyfe</span>
-						</Link>
-						<Link to={`/events/${eventId}`} className="text-sm text-muted-text hover:text-primary-text">
-							← Back to event
-						</Link>
-					</div>
-				</div>
-			</header>
 
 			<div className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 				<div className="flex items-center justify-between mb-8">

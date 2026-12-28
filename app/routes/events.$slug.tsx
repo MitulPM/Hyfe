@@ -47,7 +47,9 @@ export const action = async ({ request, params }: ActionFunctionArgs) => {
 	}
 
 	if (actionType === "cancel_registration") {
-		const result = await cancelRegistration(request, params.slug!);
+		const { event } = await getPublishedEvent(request, params.slug!);
+		if (!event) return Response.json({error:"Event not found"},{status:404});
+		const result = await cancelRegistration(request, event.id);
 		if (result.error) {
 			return Response.json({ error: result.error }, { status: 400 });
 		}
@@ -116,18 +118,6 @@ export default function EventDetail() {
 
 	return (
 		<div className="min-h-screen flex flex-col">
-			<header className="border-b border-border bg-raised-surface/95 backdrop-blur sticky top-0 z-10">
-				<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-					<div className="flex items-center justify-between h-16">
-						<Link to="/" className="flex items-center gap-2">
-							<span className="font-semibold text-primary-text tracking-tight">Hyfe</span>
-						</Link>
-						<Link to="/events" className="text-sm text-muted-text hover:text-primary-text">
-							← Back to events
-						</Link>
-					</div>
-				</div>
-			</header>
 
 			<div className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 				{actionData?.error && (
@@ -206,7 +196,7 @@ export default function EventDetail() {
 					</CardContent>
 
 					<CardFooter className="flex items-center justify-between gap-4">
-						{registration ? (
+						{isRegistered ? (
 							<>
 								<form action="" method="post">
 									<input type="hidden" name="action" value="cancel_registration" />
@@ -218,13 +208,15 @@ export default function EventDetail() {
 										Cancel registration
 									</Button>
 								</form>
+								<Link to={`/app/event/${event.id}`} className="ButtonTrigger">Open event workspace</Link>
 								<span className="text-xs text-muted-text">
-									Registered {new Date(registration.registered_at).toLocaleDateString()}
+									Registered {new Date(registration!.registered_at).toLocaleDateString()}
 								</span>
 							</>
 						) : (
 							<form action="" method="post">
 								<input type="hidden" name="action" value="register" />
+								<input type="hidden" name="event_id" value={event.id} />
 								<Button type="submit" className="w-auto">
 									Register for event
 								</Button>

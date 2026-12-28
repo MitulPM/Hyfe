@@ -1,4 +1,4 @@
-import { Link, useLoaderData } from "react-router";
+import { Form, Link, useLoaderData } from "react-router";
 import { listPublishedEvents } from "../server/queries";
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "../components/ui/card";
@@ -6,12 +6,12 @@ import { Button } from "../components/ui/button";
 import { EmptyState } from "../components/shared";
 
 export const loader = async ({ request }: { request: Request }) => {
-	const { events, error } = await listPublishedEvents(request);
-	return { events, error };
+	const url=new URL(request.url);const city=url.searchParams.get("city")?.trim()||undefined;const mode=url.searchParams.get("mode")||undefined;const { events, error } = await listPublishedEvents(request, {city,mode:mode==="online"||mode==="hybrid"||mode==="in_person"?mode:undefined});
+	return { events, error, city:city??"", mode:mode??"" };
 };
 
 export default function Events() {
-	const { events, error } = useLoaderData() as {
+	const { events, error, city, mode } = useLoaderData() as {
 		events: Array<{
 			id: string;
 			slug: string;
@@ -28,7 +28,7 @@ export default function Events() {
 			published_at: string | null;
 			_registration_count?: number;
 		}>;
-		error: string | null;
+		error: string | null; city:string;mode:string;
 	};
 
 	if (error) {
@@ -45,29 +45,16 @@ export default function Events() {
 	if (!events || events.length === 0) {
 		return (
 			<div className="min-h-screen flex flex-col">
-				<header className="border-b border-border bg-raised-surface/95 backdrop-blur sticky top-0 z-10">
-					<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-						<div className="flex items-center justify-between h-16">
-							<Link to="/" className="flex items-center gap-2">
-								<span className="font-semibold text-primary-text tracking-tight">Hyfe</span>
-							</Link>
-							<a href="/auth/login" className="text-sm text-muted-text hover:text-primary-text">
-								Sign in
-							</a>
-						</div>
-					</div>
-				</header>
 
 				<div className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 					<div className="mb-8">
-						<h1 className="text-2xl font-bold text-primary-text">Explore events</h1>
+						<h1 className="text-2xl font-bold text-primary-text">Explore hackathons</h1>
 						<p className="text-muted-text mt-2">
-							Discover hackathons accepting registrations. Public listing shows only
-							published events.
+							Find your next opportunity to build.
 						</p>
 					</div>
 
-					<EmptyState
+					<Form method="get" className="flex flex-wrap gap-3 mb-7"><label className="text-sm text-muted-text">City<input name="city" placeholder="Any city" defaultValue={city} className="block p-3 border border-border rounded-md bg-white"/></label><label className="text-sm text-muted-text">Format<select name="mode" defaultValue={mode} className="block p-3 border border-border rounded-md bg-white"><option value="">Any format</option><option value="online">Online</option><option value="in_person">In person</option><option value="hybrid">Hybrid</option></select></label><Button type="submit" className="self-end">Find events</Button></Form><EmptyState
 						title="No events yet"
 						description="Check back soon for published hackathons."
 						action={
@@ -83,22 +70,10 @@ export default function Events() {
 
 	return (
 		<div className="min-h-screen flex flex-col">
-			<header className="border-b border-border bg-raised-surface/95 backdrop-blur sticky top-0 z-10">
-				<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-					<div className="flex items-center justify-between h-16">
-						<Link to="/" className="flex items-center gap-2">
-							<span className="font-semibold text-primary-text tracking-tight">Hyfe</span>
-						</Link>
-						<a href="/auth/login" className="text-sm text-muted-text hover:text-primary-text">
-							Sign in
-						</a>
-					</div>
-				</div>
-			</header>
 
 			<div className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 				<div className="mb-8">
-					<h1 className="text-2xl font-bold text-primary-text">Explore events</h1>
+					<h1 className="text-2xl font-bold text-primary-text">Explore hackathons</h1>
 					<p className="text-muted-text mt-2">
 						Discover hackathons accepting registrations. Public listing shows only
 						published events.

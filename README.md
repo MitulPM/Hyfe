@@ -77,7 +77,7 @@ The [SQL migrations](supabase/migrations/) define the data model and access poli
 
 ### Requirements
 
-Use Node.js and pnpm (the existing CI specifies Node.js 26 and pnpm 12), plus a disposable Supabase development project. To run the database locally, use the Supabase CLI with Docker.
+Use Node.js 24 and pnpm 11.25.0, plus a disposable Supabase development project. To run the database locally, use the Supabase CLI with Docker.
 
 ```bash
 git clone https://github.com/MitulPM/Hyfe.git
@@ -122,7 +122,7 @@ docs/              Decision history and project visuals
 
 ## Project status
 
-> **Development-stage beta candidate.** Hyfe is an implemented project undergoing qualification, not a verified public event service.
+> **Development-stage beta candidate.** Hyfe is deployed at [hyfe.mitul-kumar.workers.dev](https://hyfe.mitul-kumar.workers.dev). Google sign-in and first-time profiles have been exercised by the owner; the cross-role event journeys require further integrated qualification.
 
 The development log for December 23, 2026 reports **93 passing unit tests** and **14 passing accessibility checks, with one skipped**, plus successful local typecheck and build. The [hosted CI run](https://github.com/MitulPM/Hyfe/actions/runs/52292935483) failed during Node setup before executing the tests.
 

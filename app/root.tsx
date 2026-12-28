@@ -33,7 +33,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
 				<Links />
 			</head>
 			<body>
-				<main id="main-content">{children}</main>
+				<a href="#main-content" className="skip-link">Skip to content</a>
+				<main id="main-content" tabIndex={-1}>{children}</main>
 				<ScrollRestoration />
 				<Scripts />
 			</body>

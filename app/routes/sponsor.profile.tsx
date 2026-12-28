@@ -51,17 +51,8 @@ export default function SponsorProfile() {
 	if (!profile) {
 		return (
 			<div className="min-h-screen flex flex-col">
-				<header className="border-b border-border bg-raised-surface/95 backdrop-blur sticky top-0 z-10">
-					<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-						<div className="flex items-center justify-between h-16">
-							<Link to="/" className="flex items-center gap-2">
-								<span className="font-semibold text-primary-text tracking-tight">Hyfe</span>
-							</Link>
-						</div>
-					</div>
-				</header>
 
-				<main className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+				<div className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 					<EmptyState
 						title="No sponsor profile"
 						description="You need to be an approved sponsor to access this page."
@@ -71,7 +62,7 @@ export default function SponsorProfile() {
 							</Link>
 						}
 					/>
-				</main>
+				</div>
 			</div>
 		);
 	}
@@ -80,28 +71,8 @@ export default function SponsorProfile() {
 
 	return (
 		<div className="min-h-screen flex flex-col">
-			<header className="border-b border-border bg-raised-surface/95 backdrop-blur sticky top-0 z-10">
-				<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-					<div className="flex items-center justify-between h-16">
-						<Link to="/" className="flex items-center gap-2">
-							<span className="font-semibold text-primary-text tracking-tight">Hyfe</span>
-						</Link>
-						<nav className="flex items-center gap-4">
-							<Link to="/sponsor/booths" className="text-sm text-muted-text hover:text-primary-text">
-								Booths
-							</Link>
-							<Link to="/sponsor/leads" className="text-sm text-muted-text hover:text-primary-text">
-								Leads
-							</Link>
-							<Link to="/sponsor/roi" className="text-sm text-muted-text hover:text-primary-text">
-								ROI
-							</Link>
-						</nav>
-					</div>
-				</div>
-			</header>
 
-			<main className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+			<div className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 				<div className="flex items-center justify-between mb-8">
 					<div>
 						<h1 className="text-2xl font-bold text-primary-text">Sponsor Profile</h1>
@@ -206,7 +177,7 @@ export default function SponsorProfile() {
 						</Button>
 					</CardFooter>
 				</form>
-			</main>
+			</div>
 		</div>
 	);
 }

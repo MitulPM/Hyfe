@@ -1,65 +1,35 @@
+import { useState } from "react";
 import { Link } from "react-router";
+import { ArrowUpRight, ArrowRight, CalendarDays, UsersRound, Code2, ClipboardCheck, ChartNoAxesCombined, BriefcaseBusiness, Handshake, ShieldCheck, GitBranch } from "lucide-react";
+import { Brand } from "../components/brand";
 
+const roles = [
+  { name: "Participants", title: "Find your people. Build something worth sharing.", description: "Discover hackathons, join the right team, manage the work and submit your project without losing the thread.", steps: ["Find an event", "Form your team", "Ship your project"], icon: UsersRound },
+  { name: "Organizers", title: "Run the event, not the spreadsheet.", description: "Create and publish events, manage registrations and teams, coordinate submissions and bring the results together.", steps: ["Publish an event", "Coordinate the build", "Publish results"], icon: CalendarDays },
+  { name: "Judges", title: "Give great work the attention it deserves.", description: "Review assigned submissions against a common rubric and record clear, consistent assessments.", steps: ["Accept invitation", "Review projects", "Record scores"], icon: ClipboardCheck },
+  { name: "Recruiters", title: "Discover talent through the work itself.", description: "Find consented participants and their project evidence, manage opportunities, and coordinate interviews.", steps: ["Find opted-in talent", "Open a conversation", "Coordinate interviews"], icon: BriefcaseBusiness },
+  { name: "Sponsors", title: "Take part in the event, see what it produced.", description: "Explore sponsorship packages, connect with organizers and review event outcomes with clear boundaries.", steps: ["Explore packages", "Coordinate involvement", "Review outcomes"], icon: Handshake },
+];
+const phases = [
+  { label: "01 / DISCOVER", title: "Make it easy to join.", text: "A public event listing, clear details and registration in one place.", icon: CalendarDays },
+  { label: "02 / BUILD", title: "Keep the team connected.", text: "Event-scoped teams, invitations, shared tasks and conversations.", icon: GitBranch },
+  { label: "03 / SUBMIT", title: "Give the work a home.", text: "Draft, refine and submit projects with their evidence and links.", icon: Code2 },
+  { label: "04 / REVIEW", title: "Make outcomes meaningful.", text: "Optional judging, documented assessments and event reports.", icon: ChartNoAxesCombined },
+];
 export default function Landing() {
-	return (
-		<div className="min-h-screen flex flex-col">
-			<nav className="border-b border-border bg-raised-surface/95 backdrop-blur sticky top-0 z-10">
-				<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-					<div className="flex items-center justify-between h-16">
-						<div className="flex items-center gap-2">
-							<span className="font-semibold text-primary-text tracking-tight">Hyfe</span>
-							<span className="text-xs font-medium text-accent-text bg-accent px-2 py-0.5 rounded">Beta</span>
-						</div>
-						<div className="flex items-center gap-4">
-							<Link to="/events" className="text-sm text-muted-text hover:text-primary-text">
-								Explore events
-							</Link>
-							<Link to="/auth/login" className="ButtonTrigger">Sign in</Link>
-						</div>
-					</div>
-				</div>
-			</nav>
-
-			<div className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-				<div className="text-center">
-					<h1 className="text-4xl md:text-5xl font-bold text-primary-text tracking-tight mb-6">
-						Operate your hackathon,<br />
-						<span className="text-accent">from registration to evidence.</span>
-					</h1>
-					<p className="text-lg text-muted-text mb-10 max-w-2xl mx-auto">
-						One continuous event record: public discovery, enrollment, event-scoped teams,
-						submissions, optional judging, and honest post-event reporting — built for
-						independent organizers.
-					</p>
-					<div className="flex flex-col sm:flex-row gap-4 justify-center">
-						<Link
-							to="/events"
-							className="inline-flex items-center justify-center px-6 py-3 bg-primary-text text-background text-sm font-medium rounded-md hover:bg-primary-text/90"
-						>
-							Explore events
-						</Link>
-						<Link
-							to="/auth/login"
-							className="inline-flex items-center justify-center px-6 py-3 border border-input bg-background text-sm font-medium rounded-md hover:bg-muted-surface"
-						>
-							Sign in
-						</Link>
-					</div>
-				</div>
-			</div>
-
-			<footer className="border-t border-border bg-raised-surface/95 py-8 mt-auto">
-				<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-					<div className="flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-muted-text">
-						<p>Hyfe 2.0 — Beta. Not a verification platform. Registrations are not attendance.</p>
-						<div className="flex gap-6">
-							<Link to="/privacy">Privacy</Link>
-							<Link to="/terms">Terms</Link>
-							<Link to="/support">Support</Link>
-						</div>
-					</div>
-				</div>
-			</footer>
-		</div>
-	);
+  const [selected, setSelected] = useState(0);
+  const role=roles[selected]; const Icon=role.icon;
+  return <div className="hyfe-landing">
+    <header className="landing-nav"><div className="landing-boundary landing-nav-inner"><Brand/><nav aria-label="Main navigation"><a href="#how">How it works</a><a href="#roles">Who it’s for</a><Link to="/events">Explore events</Link></nav><Link to="/login" className="land-cta compact">Sign in <ArrowUpRight size={16}/></Link></div></header>
+    <section className="landing-hero" aria-labelledby="hero-title"><div className="hero-visual" aria-hidden="true"/><div className="landing-boundary hero-content"><div className="landing-eyebrow"><span className="status-light"/> THE CONNECTED HACKATHON WORKSPACE <span className="eyebrow-rule"/></div><h1 id="hero-title">Great ideas.<br/>Better <em>together.</em></h1><p>One home for every hackathon. From the first registration to the final project, keep people, progress and outcomes connected.</p><div className="hero-actions"><Link to="/events" className="land-cta">Explore hackathons <ArrowUpRight size={20}/></Link><Link to="/login" className="land-secondary">Open your workspace <ArrowRight size={19}/></Link></div><div className="hero-caption"><span>01 — DISCOVER</span><span>02 — BUILD</span><span>03 — SHOW YOUR WORK</span></div></div><span className="hero-art-label" aria-hidden="true">THE POWER OF MANY / A SHARED CREATION</span></section>
+    <div className="landing-strip"><div className="landing-boundary"><span>BUILT FOR THE PEOPLE WHO MAKE THINGS HAPPEN.</span><div>Participants <b>·</b> Organizers <b>·</b> Judges <b>·</b> Recruiters <b>·</b> Sponsors</div></div></div>
+    <section id="how" className="landing-boundary land-section"><div className="section-heading"><div><span className="section-kicker">01 / THE EVENT RECORD</span><h2>From a spark<br/>to a <em>finished build.</em></h2></div><p>Hackathons are fast. The experience shouldn't be a collection of disconnected forms, spreadsheets and chat threads. Hyfe ties every part of the event together.</p></div><div className="phase-grid">{phases.map(p=><article className="phase" key={p.label}><div className="phase-top"><span>{p.label}</span><p.icon size={27} strokeWidth={1.5}/></div><h3>{p.title}</h3><p>{p.text}</p></article>)}</div></section>
+    <section id="roles" className="role-section"><div className="landing-boundary land-section"><div className="section-heading"><div><span className="section-kicker">02 / FIVE PERSPECTIVES</span><h2>Different goals.<br/>Same <em>shared event.</em></h2></div><p>Everyone has a different job to do. Your workspace surfaces the right next action for your role.</p></div><div className="role-experience"><div className="role-list" aria-label="Choose a role">{roles.map((r,i)=><button key={r.name} type="button" aria-pressed={selected===i} className={selected===i?"role-choice selected":"role-choice"} onClick={()=>setSelected(i)}><r.icon size={20} strokeWidth={1.7}/><span>{r.name}</span><ArrowUpRight size={15}/></button>)}</div><div className="role-feature"><div className="role-icon"><Icon size={52} strokeWidth={1.15}/></div><span className="role-index">{String(selected+1).padStart(2,"0")} / 05</span><h3>{role.title}</h3><p>{role.description}</p><div className="role-steps">{role.steps.map((step,i)=><div key={step}><span>0{i+1}</span>{step}</div>)}</div></div></div></div></section>
+    <section className="landing-boundary land-section workspace-preview"><div className="section-heading"><div><span className="section-kicker">THE WORKSPACE</span><h2>Your next move,<br/> <em>in sight.</em></h2></div><p>Find the events you're part of and the work that needs your attention. The workspace keeps your next step close.</p></div><div className="preview-frame" aria-label="Illustration of the workspace layout, not live data"><div className="preview-side"><Brand/><span>WORKSPACE</span><b>Overview</b><b>Events</b><b>Teams</b><b>Submissions</b><b>Inbox</b></div><div className="preview-main"><small>Illustration of the workspace</small><h3>Your hackathon workspace</h3><div className="preview-feature"><CalendarDays size={28}/><div><strong>Discover your next event</strong><p>Browse hackathons and start building.</p></div><ArrowRight size={22}/></div><div className="preview-columns"><div><UsersRound size={24}/><strong>Your teams</strong><span>Work together</span></div><div><Code2 size={24}/><strong>Your projects</strong><span>Share the build</span></div></div></div></div></section>
+    <section className="role-section"><div className="landing-boundary land-section organizer-section"><div><span className="section-kicker">FOR EVENT ORGANIZERS</span><h2>Focus on the<br/><em>people building.</em></h2><p>Prepare the event, publish when ready, and follow the work as it happens. Make decisions from evidence, rather than merging spreadsheets at the end.</p><Link to="/login" className="land-cta">Open your workspace <ArrowUpRight size={19}/></Link></div><ol><li><strong>Prepare</strong><span>Set dates, eligibility and team limits.</span></li><li><strong>Coordinate</strong><span>Manage registrations, teams and submissions.</span></li><li><strong>Review</strong><span>Assign judging and review the results.</span></li></ol></div></section>
+    <section className="landing-boundary trust-section"><ShieldCheck size={44} strokeWidth={1.4}/><div><span className="section-kicker">BUILT AROUND TRUST</span><h2>People own their participation.</h2><p>Role permissions, participant consent and evidence boundaries are part of the workspace. Registrations are not attendance, and results are not verified credentials.</p></div></section>
+    <section className="landing-boundary land-section faq-section"><div><span className="section-kicker">A FEW THINGS TO KNOW</span><h2>Before you begin.</h2></div><div><details><summary>Can I browse without an account?</summary><p>Yes. Published hackathons are public. Sign in to register and manage your work.</p></details><details><summary>Can I create an event?</summary><p>Event creation requires an approved organizer role. This protects participants and event records.</p></details><details><summary>Is my profile visible to recruiters?</summary><p>Not by default. Visibility and contact consent are explicit choices.</p></details><details><summary>Are results verified credentials?</summary><p>No. Hyfe records event activity and reported outcomes; it does not verify attendance or credentials.</p></details></div></section>
+    <section className="land-final"><div className="landing-boundary"><span className="section-kicker">READY TO MAKE SOMETHING?</span><h2>Find the next thing<br/>you’ll build.</h2><Link to="/events" className="land-cta">Explore events <ArrowUpRight size={20}/></Link></div></section>
+    <footer className="landing-boundary landing-footer"><Brand/><p>Hackathons, connected. <span>Hyfe · Development beta</span></p><nav aria-label="Footer navigation"><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link><Link to="/support">Support</Link></nav></footer>
+  </div>;
 }

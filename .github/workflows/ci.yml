@@ -15,11 +15,10 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "26"
-          cache: "pnpm"
+          node-version: "24"
 
       - name: Install pnpm
-        run: npm install -g pnpm@12
+        run: npm install -g pnpm@11.25.0
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -37,6 +36,6 @@ jobs:
         run: pnpm run build
 
       - name: Wrangler deploy dry-run
-        run: wrangler deploy --dry-run
+        run: pnpm exec wrangler deploy --dry-run
         env:
           WRANGLER_LOG_LEVEL: info

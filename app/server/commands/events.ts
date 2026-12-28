@@ -59,7 +59,14 @@ export async function createEvent(request: Request, formData: FormData) {
 	}
 
 	// Parse and validate input
-	const raw = Object.fromEntries(formData.entries());
+	const { data: grants, error: roleError } = await supabase.from("role_grants").select("role").eq("user_id", user.id).eq("role", "organizer").is("revoked_at", null);
+	if (roleError || !grants?.length) return { error: "organizer_approval_required" };
+	const raw: Record<string, unknown> = Object.fromEntries(formData.entries());
+	for (const key of ["starts_at", "ends_at"]) {
+		if (!raw[key]) raw[key] = null;
+		else if (typeof raw[key] === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(raw[key])) raw[key] += ":00Z";
+	}
+	raw.judging_enabled = raw.judging_enabled === "on" || raw.judging_enabled === "true";
 	const parsed = createEventSchema.safeParse(raw);
 	if (!parsed.success) {
 		return { error: "validation_failed", issues: parsed.error.flatten() };

@@ -44,25 +44,8 @@ export default function MyJobPostings() {
 
 	return (
 		<div className="min-h-screen flex flex-col">
-			<header className="border-b border-border bg-raised-surface/95 backdrop-blur sticky top-0 z-10">
-				<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-					<div className="flex items-center justify-between h-16">
-						<Link to="/" className="flex items-center gap-2">
-							<span className="font-semibold text-primary-text tracking-tight">Hyfe</span>
-						</Link>
-						<nav className="flex items-center gap-4">
-							<Link to="/recruiter/profile" className="text-sm text-muted-text hover:text-primary-text">
-								Profile
-							</Link>
-							<Link to="/recruiter/interviews" className="text-sm text-muted-text hover:text-primary-text">
-								Interviews
-							</Link>
-						</nav>
-					</div>
-				</div>
-			</header>
 
-			<main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+			<div className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 				<div className="flex items-center justify-between mb-8">
 					<div>
 						<h1 className="text-2xl font-bold text-primary-text">Job Postings</h1>
@@ -124,7 +107,7 @@ export default function MyJobPostings() {
 						))}
 					</div>
 				)}
-			</main>
+			</div>
 		</div>
 	);
 }

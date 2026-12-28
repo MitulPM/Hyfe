@@ -1,3 +1,4 @@
+import { scopedId } from "../server/event-scope";
 import { Link, useLoaderData } from "react-router";
 import { listEventRubrics } from "../server/queries";
 import { requireAuth } from "../server/auth";
@@ -8,8 +9,8 @@ import { EmptyState } from "../components/shared";
 
 export const loader = async ({ request, params }: { request: Request; params: Record<string, string> }) => {
 	await requireAuth(request);
-	const { rubrics, error } = await listEventRubrics(request, params.eventId!);
-	return { rubrics, error, eventId: params.eventId };
+	const { rubrics, error } = await listEventRubrics(request, scopedId(request));
+	return { rubrics, error, eventId: scopedId(request) };
 };
 
 export default function Rubrics() {
@@ -40,18 +41,6 @@ export default function Rubrics() {
 
 	return (
 		<div className="min-h-screen flex flex-col">
-			<header className="border-b border-border bg-raised-surface/95 backdrop-blur sticky top-0 z-10">
-				<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-					<div className="flex items-center justify-between h-16">
-						<Link to="/" className="flex items-center gap-2">
-							<span className="font-semibold text-primary-text tracking-tight">Hyfe</span>
-						</Link>
-						<Link to={`/events/${eventId}`} className="text-sm text-muted-text hover:text-primary-text">
-							← Back to event
-						</Link>
-					</div>
-				</div>
-			</header>
 
 			<div className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 				<div className="flex items-center justify-between mb-8">

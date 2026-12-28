@@ -7,6 +7,7 @@ import {
 } from "react-router";
 import { listEventSponsorTiers, getMySponsorProfile } from "../server/queries";
 import { registerForTier } from "../server/commands";
+import { scopedId } from "../server/event-scope";
 import { requireAuth } from "../server/auth";
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "../components/ui/card";
@@ -17,7 +18,7 @@ export const loader = async ({ request }: { request: Request }) => {
 	await requireAuth(request);
 	const [sponsorResult, tiersResult] = await Promise.all([
 		getMySponsorProfile(request),
-		listEventSponsorTiers(request, ""), // This will need eventId, but we'll filter in the component
+		listEventSponsorTiers(request, scopedId(request)),
 	]);
 	return { sponsor: sponsorResult.profile, tiers: tiersResult.tiers, error: sponsorResult.error || tiersResult.error };
 };
@@ -76,17 +77,8 @@ export default function RegisterForTier() {
 	if (!sponsor) {
 		return (
 			<div className="min-h-screen flex flex-col">
-				<header className="border-b border-border bg-raised-surface/95 backdrop-blur sticky top-0 z-10">
-					<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-						<div className="flex items-center justify-between h-16">
-							<Link to="/" className="flex items-center gap-2">
-								<span className="font-semibold text-primary-text tracking-tight">Hyfe</span>
-							</Link>
-						</div>
-					</div>
-				</header>
 
-				<main className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+				<div className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 					<EmptyState
 						title="No sponsor profile"
 						description="You need to be an approved sponsor to register for events."
@@ -96,7 +88,7 @@ export default function RegisterForTier() {
 							</Link>
 						}
 					/>
-				</main>
+				</div>
 			</div>
 		);
 	}
@@ -106,20 +98,8 @@ export default function RegisterForTier() {
 	if (!tiers || tiers.length === 0) {
 		return (
 			<div className="min-h-screen flex flex-col">
-				<header className="border-b border-border bg-raised-surface/95 backdrop-blur sticky top-0 z-10">
-					<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-						<div className="flex items-center justify-between h-16">
-							<Link to="/" className="flex items-center gap-2">
-								<span className="font-semibold text-primary-text tracking-tight">Hyfe</span>
-							</Link>
-							<Link to="/sponsor/profile" className="text-sm text-muted-text hover:text-primary-text">
-								Profile
-							</Link>
-						</div>
-					</div>
-				</header>
 
-				<main className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+				<div className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 					<EmptyState
 						title="No sponsorship tiers available"
 						description="Check back later for available sponsorship opportunities."
@@ -129,27 +109,15 @@ export default function RegisterForTier() {
 							</Link>
 						}
 					/>
-				</main>
+				</div>
 			</div>
 		);
 	}
 
 	return (
 		<div className="min-h-screen flex flex-col">
-			<header className="border-b border-border bg-raised-surface/95 backdrop-blur sticky top-0 z-10">
-				<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-					<div className="flex items-center justify-between h-16">
-						<Link to="/" className="flex items-center gap-2">
-							<span className="font-semibold text-primary-text tracking-tight">Hyfe</span>
-						</Link>
-						<Link to="/sponsor/profile" className="text-sm text-muted-text hover:text-primary-text">
-							Profile
-						</Link>
-					</div>
-				</div>
-			</header>
 
-			<main className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+			<div className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 				<div className="mb-8">
 					<h1 className="text-2xl font-bold text-primary-text">Register for Sponsorship</h1>
 					<p className="text-muted-text mt=2">Choose a sponsorship tier at an event you'd like to sponsor.</p>
@@ -210,7 +178,7 @@ export default function RegisterForTier() {
 						</Card>
 					</form>
 				)}
-			</main>
+			</div>
 		</div>
 	);
 }

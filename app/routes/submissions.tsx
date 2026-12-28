@@ -1,3 +1,4 @@
+import { scopedId } from "../server/event-scope";
 import { Link, useLoaderData } from "react-router";
 import { getMyTeamSubmission, listEventAnnouncements } from "../server/queries";
 import { requireAuth } from "../server/auth";
@@ -9,8 +10,8 @@ import { StatusBadge } from "../components/shared";
 
 export const loader = async ({ request, params }: { request: Request; params: Record<string, string> }) => {
 	await requireAuth(request);
-	const { submission, error: subError } = await getMyTeamSubmission(request, params.eventId!);
-	const { announcements, error: annError } = await listEventAnnouncements(request, params.eventId!);
+	const { submission, error: subError } = await getMyTeamSubmission(request, scopedId(request));
+	const { announcements, error: annError } = await listEventAnnouncements(request, scopedId(request));
 	return { submission, announcements, error: subError || annError };
 };
 
@@ -53,18 +54,6 @@ export default function Submissions() {
 
 	return (
 		<div className="min-h-screen flex flex-col">
-			<header className="border-b border-border bg-raised-surface/95 backdrop-blur sticky top-0 z-10">
-				<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-					<div className="flex items-center justify-between h-16">
-						<Link to="/" className="flex items-center gap-2">
-							<span className="font-semibold text-primary-text tracking-tight">Hyfe</span>
-						</Link>
-						<Link to="/events" className="text-sm text-muted-text hover:text-primary-text">
-							Events
-						</Link>
-					</div>
-				</div>
-			</header>
 
 			<div className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 				<div className="mb-8">

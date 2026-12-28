@@ -5,6 +5,7 @@ import {
 	useActionData,
 	useLoaderData,
 } from "react-router";
+import { getWorkspaceData } from "../server/queries/workspace";
 import { createTeam } from "../server/commands";
 import { requireAuth } from "../server/auth";
 
@@ -16,8 +17,8 @@ import { Label } from "../components/ui/input";
 import { EmptyState } from "../components/shared";
 
 export const loader = async ({ request }: ActionFunctionArgs) => {
-	await requireAuth(request);
-	return {};
+	const d = await getWorkspaceData(request);
+	return { events: d.owned.filter(e=>e.published_at&&!e.cancelled_at), selected:new URL(request.url).searchParams.get("event")??"" };
 };
 
 export const action = async ({ request }: ActionFunctionArgs) => {
@@ -29,22 +30,11 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 };
 
 export default function CreateTeam() {
+	const {events,selected}=useLoaderData<typeof loader>();
 	const actionData = useActionData() as { error?: string; issues?: { fieldErrors?: Record<string, string[]> } } | undefined;
 
 	return (
 		<div className="min-h-screen flex flex-col">
-			<header className="border-b border-border bg-raised-surface/95 backdrop-blur sticky top-0 z-10">
-				<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-					<div className="flex items-center justify-between h-16">
-						<Link to="/" className="flex items-center gap-2">
-							<span className="font-semibold text-primary-text tracking-tight">Hyfe</span>
-						</Link>
-						<Link to="/teams" className="text-sm text-muted-text hover:text-primary-text">
-							← Back to teams
-						</Link>
-					</div>
-				</div>
-			</header>
 
 			<div className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 				<div className="mb-8">
@@ -79,24 +69,17 @@ export default function CreateTeam() {
 						</CardHeader>
 						<CardContent className="space-y-6">
 							<div>
-								<Label>Event</Label>
-								<EmptyState
-									title="Select an event first"
-									description="You must register for and select an event before creating a team. Team creation is scoped to events you organize."
-									action={
-										<Link to="/events" className="text-sm text-primary-text hover:underline">
-											Browse events
-										</Link>
-									}
-								/>
-							</div>
+								<Label htmlFor="event_id">Event</Label>
+<select id="event_id" name="event_id" required defaultValue={selected} className="w-full mt-2"><option value="" disabled>Select a published event</option>{events.map(e=><option key={e.id} value={e.id}>{e.title}</option>)}</select>
+{events.length===0&&<p className="text-muted-text text-sm mt-3">Team creation currently requires ownership of a published event. Participants can respond to team invitations.</p>}
+</div>
 							<div>
 								<Label>Team name</Label>
 								<Input name="name" placeholder="e.g. Team Nebula" required />
 							</div>
 						</CardContent>
 						<CardFooter className="flex justify-end">
-							<Button type="submit" className="w-auto">
+							<Button type="submit" className="w-auto" disabled={!events.length}>
 								Create team
 							</Button>
 						</CardFooter>

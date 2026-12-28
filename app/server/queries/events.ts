@@ -126,30 +126,11 @@ export async function getPublishedEvent(request: Request, slug: string) {
 // Get events owned by the current user (organizer dashboard)
 // ---------------------------------------------------------------------------
 export async function listOwnEvents(request: Request) {
-	const supabase = createClient(request);
-
-	const { data, error } = await supabase
-		.from("events")
-		.select(
-			`
-			*,
-			registrations!inner(count)
-		`
-		)
-		.eq("owner_id", (supabase as any).auth?.getUser?.())
-		.order("created_at", { ascending: false });
-
-	// Note: auth.uid() is used via RLS; fetch all owned events and let RLS filter.
-	const { data: all, error: listError } = await supabase
-		.from("events")
-		.select("*")
-		.order("created_at", { ascending: false });
-
-	if (listError) {
-		return { events: [], error: listError.message };
-	}
-
-	return { events: (all ?? []) as Event[], error: null };
+ const supabase = createClient(request);
+ const { data: { user } } = await supabase.auth.getUser();
+ if(!user) return { events: [], error: "not_authenticated" };
+ const { data, error } = await supabase.from("events").select("*").eq("owner_id", user.id).order("created_at", { ascending: false });
+ return { events: (data ?? []) as Event[], error: error?.message ?? null };
 }
 
 // ---------------------------------------------------------------------------
@@ -197,11 +178,13 @@ export async function listEventRegistrations(request: Request, eventId: string) 
 export async function getMyRegistration(request: Request, eventId: string) {
 	const supabase = createClient(request);
 
+	const { data: { user } } = await supabase.auth.getUser();
+	if (!user) return { registration: null, error: null };
 	const { data, error } = await supabase
 		.from("registrations")
 		.select("*")
 		.eq("event_id", eventId)
-		.eq("user_id", (supabase as any).auth?.getUser?.())
+		.eq("user_id", user.id)
 		.maybeSingle();
 
 	if (error) {

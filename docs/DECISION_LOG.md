@@ -337,3 +337,10 @@
 
 
 
+
+## Experience rebuild — 2026-12-28
+
+- New direction: Carbon & Lime, based on the existing Hyfe artwork. Original editorial landing, persistent role-aware navigation, signed-in overview, event workspaces and projects/judging lists. Replaced duplicated route headers while retaining the existing URLs and command contracts.
+- OpenUI and Taste frontend skills installed locally and pinned in `skills-lock.json`. OpenUI is a generative-interface framework; no new AI runtime, secret, or external model service was added to this operational application.
+- Repaired missing event context, team/project selectors, auth redirects and sign-out. Organizer draft creation is gated on an approved role at app level; actual database permission policies require separate verification.
+- Existing cross-role RLS policies still need an integrated audit: the previous role-grants recursion repair does not establish every lifecycle or consent path. No historical schema migration was applied automatically; no demo records were inserted into the hosted database. The preview illustration on the landing page is labeled rather than presented as actual user data.

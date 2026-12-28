@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { getCurrentUser } from "../../app/server/auth";
+import { getCurrentUser,requireAuth } from "../../app/server/auth";
 import { createClient } from "../../app/server/db/supabase/server";
 
 vi.mock("../../app/server/db/supabase/server", () => ({ createClient: vi.fn() }));
@@ -58,4 +58,9 @@ describe("profile lookup and onboarding", () => {
 		expect(await getCurrentUser(request)).toEqual({ user: null, profile: null, error: "not_authenticated" });
 		expect(m.from).not.toHaveBeenCalled();
 	});
+});
+
+it("redirects an unauthenticated loader instead of returning an ignored redirect object", async () => {
+ const m=setup();m.getUser.mockResolvedValueOnce({data:{user:null},error:null});
+ await expect(requireAuth(request)).rejects.toMatchObject({status:302});
 });

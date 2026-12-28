@@ -1,10 +1,18 @@
-import { type RouteConfig, index, route } from "@react-router/dev/routes";
+import { type RouteConfig, index, route, layout } from "@react-router/dev/routes";
 
 export default [
 	index("routes/index.tsx"),
 	route("login", "routes/login.tsx"),
 	route("auth/login", "routes/auth.login.tsx"),
 	route("auth/callback", "routes/auth.callback.tsx"),
+	route("auth/logout", "routes/auth.logout.tsx"),
+	layout("routes/workspace-shell.tsx", [
+	route("app", "routes/app.dashboard.tsx"),
+	route("app/events", "routes/app.events.tsx"),
+	route("app/organize", "routes/app.organize.tsx"),
+	route("app/event/$eventId", "routes/app.event.tsx"),
+	route("app/submissions", "routes/app.submissions.tsx"),
+	route("app/judging", "routes/app.judging.tsx"),
 	route("app/me", "routes/app.me.tsx"),
 	route("events", "routes/events.tsx"),
 	route("events/create", "routes/events.create.tsx"),
@@ -41,6 +49,7 @@ export default [
 	route("sponsor/register", "routes/sponsor.register.tsx"),
 	route("sponsor/leads", "routes/sponsor.leads.tsx"),
 	route("sponsor/roi", "routes/sponsor.roi.tsx"),
+	]),
 	route("privacy", "routes/privacy.tsx"),
 	route("terms", "routes/terms.tsx"),
 	route("support", "routes/support.tsx"),

@@ -48,20 +48,8 @@ export default function JobPostingDetail() {
 
 	return (
 		<div className="min-h-screen flex flex-col">
-			<header className="border-b border-border bg-raised-surface/95 backdrop-blur sticky top-0 z-10">
-				<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-					<div className="flex items-center justify-between h-16">
-						<Link to="/" className="flex items-center gap-2">
-							<span className="font-semibold text-primary-text tracking-tight">Hyfe</span>
-						</Link>
-						<Link to="/recruiter/jobs" className="text-sm text-muted-text hover:text-primary-text">
-							← Back to job postings
-						</Link>
-					</div>
-				</div>
-			</header>
 
-			<main className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+			<div className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 				{actionData?.error && (
 					<div className="mb-6 p-4 rounded-lg border border-destructive-dark bg-destructive-dark/10 text-destructive-dark text-sm">
 						{actionData.error}
@@ -192,7 +180,7 @@ export default function JobPostingDetail() {
 						</CardFooter>
 					</Card>
 				</form>
-			</main>
+			</div>
 		</div>
 	);
 }

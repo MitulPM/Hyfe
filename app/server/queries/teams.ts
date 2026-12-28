@@ -60,41 +60,10 @@ export interface TeamTask {
 // List teams the current user is an active member of
 // ---------------------------------------------------------------------------
 export async function listMyTeams(request: Request) {
-	const supabase = createClient(request);
-
-	const { data, error } = await supabase
-		.from("team_members")
-		.select(
-			`
-			*,
-			teams (
-				id, name, created_at, archived_at, event_id,
-				events (slug, title, published_at, cancelled_at)
-			)
-		`
-		)
-		.eq("user_id", (supabase as any).auth?.getUser?.())
-		.is("left_at", null)
-		.order("joined_at", { ascending: false });
-
-	// RLS handles filtering; fetch directly via teams table for cleaner shape
-	const { data: teams, error: teamsError } = await supabase
-		.from("teams")
-		.select(
-			`
-			id, event_id, name, created_by, created_at, archived_at,
-			events (slug, title, published_at, cancelled_at),
-			team_members!inner (user_id)
-		`
-		)
-		.is("archived_at", null)
-		.order("created_at", { ascending: false });
-
-	if (teamsError) {
-		return { teams: [], error: teamsError.message };
-	}
-
-	return { teams: (teams ?? []) as Team[], error: null };
+ const supabase=createClient(request);
+ const {data:{user}}=await supabase.auth.getUser();if(!user)return {teams:[],error:"not_authenticated"};
+ const {data,error}=await supabase.from("team_members").select("teams!team_members_team_id_fkey(id,event_id,name,created_by,created_at,archived_at,events(slug,title,published_at,cancelled_at),team_members(user_id))").eq("user_id",user.id).is("left_at",null);
+ return {teams:(data??[]).flatMap(m=>m.teams?[m.teams]:[]) as unknown as Team[],error:error?.message??null};
 }
 
 // ---------------------------------------------------------------------------
