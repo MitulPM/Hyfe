@@ -4,6 +4,7 @@ Historical implementation plans, verification notes, review records, and trackin
 
 | Record | Purpose |
 | --- | --- |
+| [Deployment guide](DEPLOYMENT.md) | Cloudflare build, Supabase auth and smoke checks |
 | [Master implementation plan](MASTER_IMPLEMENTATION_PLAN.md) | Phase-by-phase scope and acceptance gates |
 | [Beta hardening plan](P9_BETA_HARDENING_PLAN.md) | Hardening checklist |
 | [Progress](PROGRESS.md) | Historical implementation and test reports |
