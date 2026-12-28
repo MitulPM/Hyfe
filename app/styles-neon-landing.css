@@ -70,3 +70,30 @@
 .neon-motion-toggle{display:flex;gap:7px;align-items:center;font-size:12px;color:#b5c1ab;padding:9px 0;min-height:44px}.neon-motion-toggle:hover{color:var(--n-accent)}
 .neon-landing[data-paused=yes] .neon-fallback-space,.neon-landing[data-paused=yes] .neon-fallback-layer>span,.neon-landing[data-paused=yes] .neon-fallback-ribbon:after,.neon-landing[data-paused=yes] .neon-track-wire:after{animation-play-state:paused}
 @media(max-width:680px){.neon-hero-bottom>a{width:44px;height:44px}.neon-hero-bottom{font-size:10px}.neon-motion-toggle{font-size:10px}.neon-network-core>strong{font-size:25px}.neon-landing .hx-demo-top button{min-height:44px}.neon-footer nav a{display:inline-flex;min-height:44px;align-items:center}}
+
+/* Second rendered critique: connect the ribbons to the shared object, keep
+   the role label above the connectors, and improve the light-to-dark edge. */
+.neon-fallback-ribbon{z-index:auto;width:126%;height:17%;border-radius:16% 5% 5% 16%;box-shadow:0 0 15px #acff1644,inset 0 0 11px #c7ff2b30}
+.neon-fallback-ribbon.r-one{transform:translateX(28%) translateZ(9px)}
+.neon-fallback-ribbon.r-two{transform:rotate(90deg) translateX(28%) translateZ(9px)}
+.neon-fallback-ribbon.r-three{transform:rotate(180deg) translateX(28%) translateZ(9px)}
+.neon-fallback-ribbon.r-four{transform:rotate(270deg) translateX(28%) translateZ(9px)}
+.neon-network-core{z-index:2}
+.neon-network-connections{z-index:0}
+.neon-role-node{z-index:3}
+.neon-demo-event-art{transform-style:preserve-3d}
+.neon-hero-copy p{color:#c2c9bc}
+@media(min-width:1100px){.neon-hero h1{font-size:clamp(82px,7vw,106px)}}
+
+.neon-fallback{translate:calc(var(--scene-pointer-x,0)*20px) calc(var(--scene-pointer-y,0)*16px);transition:translate .6s cubic-bezier(.2,.75,.2,1)}
+.neon-landing[data-paused=yes] .neon-fallback{translate:0 0}
+@media(prefers-reduced-motion:reduce){.neon-fallback{translate:0 0}}
+
+/* Keep the first-render preview and real glass within the same brightness
+   range. The handoff is on opacity, not an abrupt swap of luminance. */
+.neon-scene .neon-canvas{opacity:0;transition:opacity .5s ease}
+.neon-scene .neon-fallback{transition:opacity .5s ease,visibility 0s .5s,translate .6s cubic-bezier(.2,.75,.2,1)}
+.neon-scene[data-renderer=webgl] .neon-canvas{opacity:1}
+.neon-scene[data-renderer=css] .neon-fallback{visibility:visible;transition-delay:0s}
+.neon-fallback-core{background:radial-gradient(ellipse,#d9fa93,#a8e91b 25%,#476d03 72%,#141d05);box-shadow:0 0 30px #aeff2070,0 0 72px #9bff2344,inset 0 0 13px #fff4}
+@media(prefers-reduced-motion:reduce){.neon-scene .neon-canvas,.neon-scene .neon-fallback{transition:none}}

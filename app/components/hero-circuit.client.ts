@@ -27,7 +27,7 @@ void main(){
   vec3 ink=vec3(.19,.35,.015);
   vec3 acid=vec3(.72,1.,.12);
   vec3 color=mix(ink,acid,clamp(f*.6+pulse*.9,.0,1.0));
-  gl_FragColor=vec4(color,.64+f*.31+pulse*.05);
+  gl_FragColor=vec4(color*.66,.45+f*.25+pulse*.12);
 }
 `;
 
@@ -63,30 +63,30 @@ function ribbonGeometry(curve:THREE.CatmullRomCurve3,width:number){
  geometry.setIndex(indices);geometry.computeVertexNormals();return geometry;
 }
 
-export function mountCircuit(host:HTMLDivElement,onReady:()=>void,onFallback:()=>void,reduced:boolean) {
- const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:"low-power"});
+export function mountCircuit(host:HTMLDivElement,onReady:()=>void,onFallback:()=>void,reduced:boolean,canvas:HTMLCanvasElement,context:WebGL2RenderingContext) {
+ const renderer=new THREE.WebGLRenderer({canvas,context,alpha:true,antialias:true,powerPreference:"low-power"});
  renderer.setClearColor(0x000000,0);
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.45));
  renderer.toneMapping=THREE.ACESFilmicToneMapping;
- renderer.toneMappingExposure=1.38;
+ renderer.toneMappingExposure=.88;
  const scene=new THREE.Scene();
  const camera=new THREE.PerspectiveCamera(36,1,.1,90);
  camera.position.set(5.9,4.3,6.5);camera.lookAt(0,.1,0);
  const pmrem=new THREE.PMREMGenerator(renderer);
  const environmentRoom=new RoomEnvironment();
  const env=pmrem.fromScene(environmentRoom,.05);
- scene.environment=env.texture;scene.environmentIntensity=.74;
+ scene.environment=env.texture;scene.environmentIntensity=.56;
  environmentRoom.dispose();pmrem.dispose();
- scene.add(new THREE.AmbientLight(0x8cae54,1.3));
- const main=new THREE.DirectionalLight(0xeaffa0,3.4);main.position.set(2,7,5);scene.add(main);
- const rim=new THREE.DirectionalLight(0x9eff00,5.4);rim.position.set(-4,2.5,-4);scene.add(rim);
- const fill=new THREE.DirectionalLight(0xdae5c5,1.6);fill.position.set(5,1,-2);scene.add(fill);
- const coreLight=new THREE.PointLight(0xa7ff08,20,6,1.8);coreLight.position.set(0,.4,0);scene.add(coreLight);
+ scene.add(new THREE.AmbientLight(0x8cae54,.65));
+ const main=new THREE.DirectionalLight(0xeaffa0,1.8);main.position.set(2,7,5);scene.add(main);
+ const rim=new THREE.DirectionalLight(0x9eff00,2.25);rim.position.set(-4,2.5,-4);scene.add(rim);
+ const fill=new THREE.DirectionalLight(0xdae5c5,.85);fill.position.set(5,1,-2);scene.add(fill);
+ const coreLight=new THREE.PointLight(0xa7ff08,6,6,1.8);coreLight.position.set(0,.4,0);scene.add(coreLight);
  const group=new THREE.Group();group.rotation.y=-.12;scene.add(group);
- const glass=new THREE.MeshPhysicalMaterial({color:0x759a16,metalness:.04,roughness:.135,transmission:.64,thickness:.33,ior:1.46,clearcoat:1,clearcoatRoughness:.06,attenuationColor:0x8cff17,attenuationDistance:1.45,envMapIntensity:1.35,transparent:false});
- const lowerGlass=new THREE.MeshPhysicalMaterial({color:0x3b4c10,metalness:.13,roughness:.12,transmission:.45,thickness:.35,ior:1.48,clearcoat:1,attenuationColor:0xa0ff27,attenuationDistance:1.0,envMapIntensity:1.4});
- const edgeMaterial=new THREE.MeshBasicMaterial({color:0xb5ff31,toneMapped:false});
- const lineDark=new THREE.MeshBasicMaterial({color:0x4f7810,toneMapped:false});
+ const glass=new THREE.MeshPhysicalMaterial({color:0x536e0d,metalness:.04,roughness:.135,transmission:.64,thickness:.33,ior:1.46,clearcoat:1,clearcoatRoughness:.06,attenuationColor:0x8cff17,attenuationDistance:1.45,envMapIntensity:.82,transparent:false});
+ const lowerGlass=new THREE.MeshPhysicalMaterial({color:0x3b4c10,metalness:.13,roughness:.12,transmission:.45,thickness:.35,ior:1.48,clearcoat:1,attenuationColor:0xa0ff27,attenuationDistance:1.0,envMapIntensity:.85});
+ const edgeMaterial=new THREE.MeshBasicMaterial({color:0xb5ff31,toneMapped:true});
+ const lineDark=new THREE.MeshBasicMaterial({color:0x4f7810,toneMapped:true});
  const layers:THREE.Group[]=[];
  for(let i=0;i<4;i++){
   const layer=new THREE.Group();layer.position.y=(i-1.5)*.38;
@@ -97,12 +97,12 @@ export function mountCircuit(host:HTMLDivElement,onReady:()=>void,onFallback:()=
   const upper=new THREE.Mesh(new THREE.TubeGeometry(roundedOutline(width-.18,1.94,.2,-.115),64,.009,5,true),lineDark);layer.add(upper);
   group.add(layer);layers.push(layer);
  }
- const core=new THREE.Mesh(new RoundedBoxGeometry(1.18,.16,1.04,5,.12),new THREE.MeshStandardMaterial({color:0xb0f91e,emissive:0x72ff00,emissiveIntensity:2.8,roughness:.25,metalness:.2}));
+ const core=new THREE.Mesh(new RoundedBoxGeometry(1.18,.16,1.04,5,.12),new THREE.MeshStandardMaterial({color:0xb0f91e,emissive:0x72ff00,emissiveIntensity:1.05,roughness:.25,metalness:.2}));
  core.position.y=.15;group.add(core);
- const capCore=new THREE.Mesh(new RoundedBoxGeometry(.87,.055,.79,5,.12),new THREE.MeshPhysicalMaterial({color:0xbafa42,metalness:.05,roughness:.07,transmission:.38,thickness:.2,clearcoat:1,emissive:0x6fa700,emissiveIntensity:.55}));
+ const capCore=new THREE.Mesh(new RoundedBoxGeometry(.87,.055,.79,5,.12),new THREE.MeshPhysicalMaterial({color:0xbafa42,metalness:.05,roughness:.07,transmission:.38,thickness:.2,clearcoat:1,emissive:0x6fa700,emissiveIntensity:.24}));
  capCore.position.y=.755;group.add(capCore);
  const seams=new THREE.Group();group.add(seams);
- const ribbonGlass=new THREE.MeshPhysicalMaterial({color:0x5e9212,roughness:.16,metalness:.28,clearcoat:1,clearcoatRoughness:.08,transmission:.24,thickness:.14,side:THREE.DoubleSide,envMapIntensity:1.5});
+ const ribbonGlass=new THREE.MeshPhysicalMaterial({color:0x5e9212,roughness:.16,metalness:.28,clearcoat:1,clearcoatRoughness:.08,transmission:.24,thickness:.14,side:THREE.DoubleSide,envMapIntensity:.9});
  const ribbons:THREE.ShaderMaterial[]=[];
  const directions=[new THREE.Vector3(1,0,0),new THREE.Vector3(0,0,1),new THREE.Vector3(-1,0,0),new THREE.Vector3(0,0,-1)];
  directions.forEach((d,i)=>{
@@ -142,7 +142,7 @@ export function mountCircuit(host:HTMLDivElement,onReady:()=>void,onFallback:()=
   group.rotation.x=staticMode?0:y*.075;
   group.position.y=staticMode?0:Math.sin(t*.78)*.055+scroll*.16;
   for(let i=0;i<layers.length;i++)layers[i].position.y=(i-1.5)*(.38+(staticMode?0:Math.sin(t*.76)*.018));
-  coreLight.intensity=18+(staticMode?0:Math.sin(t*1.3)*2.3);
+  coreLight.intensity=6+(staticMode?0:Math.sin(t*1.3)*.55);
   for(const material of ribbons) material.uniforms.uTime.value=t;
   try{renderer.render(scene,camera)}catch{onFallback();return;}
   if(!started){started=true;onReady()}
@@ -163,6 +163,6 @@ export function mountCircuit(host:HTMLDivElement,onReady:()=>void,onFallback:()=
  return {setPaused(value:boolean){manualPause=value;motionChanged();},dispose(){disposed=true;if(frame)cancelAnimationFrame(frame);observer.disconnect();resizeObserver.disconnect();host.removeEventListener("pointermove",pointer);host.removeEventListener("pointerleave",leave);window.removeEventListener("scroll",onScroll);document.removeEventListener("visibilitychange",visibility);mq.removeEventListener("change",motionChanged);renderer.domElement.removeEventListener("webglcontextlost",contextLost);
   const materials=new Set<THREE.Material>(),geometry=new Set<THREE.BufferGeometry>();
   scene.traverse(obj=>{if(obj instanceof THREE.Mesh){geometry.add(obj.geometry);if(Array.isArray(obj.material))obj.material.forEach(m=>materials.add(m));else materials.add(obj.material);}});
-  geometry.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());env.dispose();renderer.dispose();renderer.domElement.remove();
+  geometry.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());env.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();
  }};
 }

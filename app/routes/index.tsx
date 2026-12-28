@@ -1,10 +1,18 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { ArrowUpRight, ArrowDown, ArrowRight, CalendarDays, UsersRound, ClipboardCheck, BriefcaseBusiness, Handshake, ShieldCheck, Check, Code2, Compass, LockKeyhole, Fingerprint, GitBranch, Pause, Play } from "lucide-react";
 import { Brand } from "../components/brand";
 import { LandingDemo } from "../components/landing-demo";
 import { HeroSculpture } from "../components/hero-sculpture";
 import { useLandingMotion } from "../components/landing-motion";
+
+export const headers=()=>({"Cache-Control":"no-store"});
+export const meta=()=>[
+ {title:"Hyfe — The hackathon starts here"},
+ {name:"description",content:"Discover hackathons, form your team, manage the event and share the work in one connected workspace."},
+ {property:"og:title",content:"Hyfe — The hackathon starts here"},
+ {property:"og:description",content:"One workspace for the entire hackathon journey."},
+];
 
 const roles = [
   { name: "Participants", title: "Your team. Your idea. Your next move.", description: "Find the right event, meet the builders, and take your project from a first thought to a finished submission.", steps: ["Discover and register", "Form a team", "Submit your project"], icon: UsersRound },
@@ -23,10 +31,12 @@ const phases=[{name:"Discover",icon:Compass},{name:"Register",icon:CalendarDays}
 export default function Landing() {
   const root=useRef<HTMLDivElement>(null);
   const [paused,setPaused]=useState(false);
+  const [hydrated,setHydrated]=useState(false);
+  useEffect(()=>setHydrated(true),[]);
   useLandingMotion(root,paused);
   const [selected,setSelected]=useState(0);
   const role=roles[selected]; const Icon=role.icon;
-  return <div className="neon-landing" ref={root} data-paused={paused?"yes":"no"}>
+  return <div className="neon-landing" ref={root} data-paused={paused?"yes":"no"} data-client-ready={hydrated?"yes":"no"}>
     <header className="neon-nav"><div className="neon-wrap neon-nav-inner"><Brand/><nav aria-label="Main navigation"><a href="#workflow">Product</a><a href="#roles">Who it’s for</a><Link to="/events">Explore events</Link></nav><Link to="/app" className="neon-button neon-button-small">Open workspace <ArrowUpRight size={16}/></Link></div></header>
     <div className="neon-main">
       <section className="neon-hero" aria-labelledby="hero-title">

@@ -46,3 +46,12 @@ The following is a sequence of distinct design decisions, not 20 claims of shipp
 - Qualification distinguishes browser-observed WebGL, CSS fallback, mobile emulation and local tests.
 
 Reference framework: [GSAP matchMedia](https://gsap.com/docs/v3/GSAP/gsap.matchMedia%28%29/), [ScrollTrigger](https://gsap.com/docs/v3/Plugins/ScrollTrigger/), and [Three.js material guide](https://threejs.org/manual/pages/materials.html).
+
+## Implemented feedback loop
+
+- First deployed pass: CSS geometry rendered in the cloud browser. The browser's WebGL context creation was explicitly denied by its graphics backend. The page did not show a static asset. The user's example was exercised through registration, team creation and submission to review, and the recruiter node activated correctly. Pause/resume worked in a clean tab.
+- Critique: initially cached pre-deployment HTML referred to deleted asset paths, and the CSS ribbon ends looked detached; role connector lines visually crossed the center wordmark.
+- Corrective pass: HTML no-store header, explicit title/description, connected procedural ribbons, wordmark above connectors, pointer-reactive CSS scene, WebGL capability preflight (avoid unnecessary code download), and independent desktop/mobile plus actual WebGL-render qualification on CI.
+- The browser used for the local visual review could not create WebGL; the shader path is not considered verified until the dedicated runner checks it. The 20 decisions are planning revisions, not a claim that twenty separate deployed designs were tested.
+
+- Owner's real-device feedback: the 3D object was right but brightened too much after 3–4 seconds. Reduced exposure, light intensity and emissive power, kept geometry unchanged, and added a gentle handoff from the fallback to the real render. Actual post-fix owner-device appearance remains to verify.
