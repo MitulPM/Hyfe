@@ -47,7 +47,7 @@ export async function authCallback(request: Request) {
 	if (error || !code) {
 		return new Response(null, {
 			status: 302,
-			headers: { Location: "/login?error=" + encodeURIComponent(error ?? "missing_code") },
+			headers: { Location: "/login?error=callback" },
 		});
 	}
 
@@ -56,7 +56,7 @@ export async function authCallback(request: Request) {
 	if (exchangeError) {
 		return new Response(null, {
 			status: 302,
-			headers: { Location: "/login?error=" + encodeURIComponent(exchangeError.message) },
+			headers: { Location: "/login?error=session" },
 		});
 	}
 

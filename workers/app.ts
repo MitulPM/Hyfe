@@ -1,4 +1,8 @@
 import { createRequestHandler } from "react-router";
+import { AsyncLocalStorage } from "node:async_hooks";
+import { installSupabaseRequestStorage, withSupabaseCookies, type CookieContext } from "../app/server/db/supabase/cookies";
+
+installSupabaseRequestStorage(new AsyncLocalStorage<CookieContext>());
 
 declare module "react-router" {
 	export interface AppLoadContext {
@@ -16,8 +20,8 @@ const requestHandler = createRequestHandler(
 
 export default {
 	fetch(request, env, ctx) {
-		return requestHandler(request, {
+		return withSupabaseCookies(request, () => requestHandler(request, {
 			cloudflare: { env, ctx },
-		});
+		}));
 	},
 } satisfies ExportedHandler<Env>;
