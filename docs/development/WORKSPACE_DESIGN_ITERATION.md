@@ -75,3 +75,7 @@ The following 30 targeted implementation/source-review passes track concrete cha
 - Local fixture bundle compiled; 106 unit tests passed on initial candidate. Production TypeScript/build and browser CI must qualify the final exact revision.
 - Local Chromium executable was absent; the cloud browser could not reach the isolated loopback server. The browser workflow runs actual Chromium/Firefox in GitHub Actions and uploads evidence. No hosted role grants or real database migrations were applied, no live signed-in account was accessible for this review.
 - Existing backend gaps (including hosted migration 016/017 confirmation, full judging/criteria flow, and consent-backed recruiting workflow) are not claimed solved by visual change. ProductBrain is unaffected.
+
+### First browser review and repair
+
+PR #1, initial commit `eb647e7`: CI passed all 12 workspace browser scenarios in Chromium and Firefox (20.6 seconds), including real keyboard search, mobile navigation, role state, consent control gates, errors, responsive discovery and desktop axe checks. I inspected the actual synthetic desktop, phone and event renders. The old white hamburger on the dark mobile chrome was the clearest visual defect. The next revision fixes it, compacts sidebar vertical rhythm, makes the secondary discover action quieter, removes the redundant label from the signal composition, gives the event date an unambiguous reading format and adds a browser CSS regression for the corrected mobile control.

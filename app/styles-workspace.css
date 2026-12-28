@@ -258,3 +258,20 @@
 .hyfe-product-theme .shared-empty{border:1px dashed #394537;background:#121612;border-radius:9px;padding:35px 20px;min-height:190px;}
 .hyfe-product-theme .shared-empty h2{color:var(--work-text);font-size:19px;font-weight:620;}.hyfe-product-theme .shared-empty p{color:var(--work-quiet);font-size:14px;line-height:1.6;}.hyfe-product-theme .shared-empty a{color:var(--work-accent);}.hyfe-product-theme .shared-empty .ButtonTrigger{color:var(--work-accent-ink);}
 .hyfe-product-theme .bg-accent\/10.text-accent-text{color:var(--work-accent);}.hyfe-product-theme .workspace-body .bg-muted-surface\/50.rounded{background:#1a201a;border:1px solid #30382d;}
+
+/* Render review: remove legacy white hamburger, compact low-height navigation,
+   strengthen the active event composition without adding extra motion. */
+.hyfe-product-theme .mobile-nav-toggle{background:#161c16!important;color:#e8f0e4!important;box-shadow:none!important;}
+.hyfe-product-theme .mobile-nav-toggle:hover{background:#263223!important;color:var(--work-accent)!important;}
+.hyfe-product-theme .workspace-sidebar{padding-top:17px;}
+.hyfe-product-theme .sidebar-brand-row{padding-bottom:15px;}
+.hyfe-product-theme .workspace-context{margin-bottom:12px;}
+.hyfe-product-theme .workspace-nav{gap:9px;}
+.hyfe-product-theme .workspace-link{min-height:35px;padding-block:6px;}
+.hyfe-product-theme .nav-group-title{padding-block:4px;}
+.hyfe-product-theme .workspace-sidebar-footer{padding-top:7px;}
+.hyfe-product-theme .workspace-feature{background:radial-gradient(ellipse at 79% 48%,#25371d 0,transparent 58%),linear-gradient(145deg,#161d15,#121811);}
+.feature-network{width:43%;right:1%;opacity:.87;}
+.feature-network svg{filter:drop-shadow(0 0 18px #c9ff4b40);}
+@media(max-width:850px){.hyfe-mobile-drawer .workspace-link{min-height:44px;padding-block:10px;}}
+@media(max-width:570px){.feature-network{width:56%;right:-13%;opacity:.23;}.hyfe-product-theme .overview-summary>a{min-height:90px;}}
