@@ -36,9 +36,15 @@
 .neon-fallback-layer{position:absolute;width:100%;height:86%;transform:translateZ(calc((var(--layer) - 1.5)*39px));border:1.5px solid #aaff3788;border-radius:19%;background:linear-gradient(136deg,#c6ff3520 0%,#17220cbb 28%,#6bac1830 45%,#0a1009b0 75%,#b6fb2555 100%);box-shadow:inset 0 0 14px #b9ff2766,inset 0 0 55px #719d1e4b,0 10px 0 -1px #1d320d66,0 19px 0 -1px #4b751b55,0 24px 29px #000b;overflow:hidden}
 .neon-fallback-layer>div{position:absolute;inset:7%;border-radius:inherit;border:1px solid #deff7d50}.neon-fallback-layer>span{position:absolute;inset:-30%;background:linear-gradient(110deg,transparent 42%,#dcff7775 49%,transparent 55%);animation:neon-reflect 5.5s ease-in-out infinite;animation-delay:calc(var(--layer)*-.35s)}
 .neon-fallback-core{position:absolute;transform:translateZ(64px);width:40%;height:35%;border-radius:22%;border:1px solid #eaffb0;background:radial-gradient(ellipse,#f1ffad,#bdff1b 25%,#507d03 72%,#141d05);box-shadow:0 0 40px #aeff20a0,0 0 90px #9bff2366,inset 0 0 15px #fff6}
-.neon-fallback-ribbon{position:absolute;width:118%;height:18%;z-index:-1;transform-origin:left center;border:1.5px solid #bfff357e;border-radius:26% 8% 8% 25%;background:linear-gradient(180deg,#e5ff7a5c 0%,#263c0cbf 14%,#76b91e9a 50%,#1a2c0966 88%,#b4ff3c8c);box-shadow:0 0 21px #acff1655;overflow:hidden}
+.neon-fallback-ribbon{position:absolute;left:50%;top:50%;width:84%;height:17%;transform-origin:0 50%;border:1.5px solid #bfff357e;border-radius:26% 8% 8% 25%;background:linear-gradient(180deg,#e5ff7a5c 0%,#263c0cbf 14%,#76b91e9a 50%,#1a2c0966 88%,#b4ff3c8c);box-shadow:0 0 21px #acff1655;overflow:hidden}
 .neon-fallback-ribbon:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 30%,#eaff8266 51%,transparent 75%);animation:neon-reflect 3.4s linear infinite}
-.neon-fallback-ribbon.r-one{transform:translateX(44%) rotate(0deg)}.neon-fallback-ribbon.r-two{transform:rotate(90deg) translateX(44%)}.neon-fallback-ribbon.r-three{transform:rotate(180deg) translateX(44%)}.neon-fallback-ribbon.r-four{transform:rotate(270deg) translateX(44%)}
+/* Each ribbon starts from the same sculpture-local center and extends
+   along one cardinal axis. Its inner end overlaps the glass footprint. */
+.neon-fallback-ribbon{transform:translateY(-50%) rotate(var(--ribbon-angle)) translateX(44%) translateZ(9px)}
+.neon-fallback-ribbon.r-one{--ribbon-angle:0deg}
+.neon-fallback-ribbon.r-two{--ribbon-angle:90deg}
+.neon-fallback-ribbon.r-three{--ribbon-angle:180deg}
+.neon-fallback-ribbon.r-four{--ribbon-angle:270deg}
 @keyframes neon-float{0%,100%{transform:perspective(1050px) rotateX(55deg) rotateZ(-33deg) translateZ(0)}50%{transform:perspective(1050px) rotateX(58deg) rotateZ(-29deg) translateZ(16px)}}
 @keyframes neon-reflect{from{transform:translateX(-70%)}to{transform:translateX(70%)}}
 .neon-continuity{padding-block:var(--n-space) 62px;border-bottom:1px solid var(--n-line);background:radial-gradient(ellipse at 62% -30%,#20310b45,transparent 55%),#050605}
@@ -70,11 +76,7 @@
 
 /* Second rendered critique: connect the ribbons to the shared object, keep
    the role label above the connectors, and improve the light-to-dark edge. */
-.neon-fallback-ribbon{z-index:auto;width:126%;height:17%;border-radius:16% 5% 5% 16%;box-shadow:0 0 15px #acff1644,inset 0 0 11px #c7ff2b30}
-.neon-fallback-ribbon.r-one{transform:translateX(28%) translateZ(9px)}
-.neon-fallback-ribbon.r-two{transform:rotate(90deg) translateX(28%) translateZ(9px)}
-.neon-fallback-ribbon.r-three{transform:rotate(180deg) translateX(28%) translateZ(9px)}
-.neon-fallback-ribbon.r-four{transform:rotate(270deg) translateX(28%) translateZ(9px)}
+.neon-fallback-ribbon{border-radius:16% 5% 5% 16%;box-shadow:0 0 15px #acff1644,inset 0 0 11px #c7ff2b30}
 .neon-network-core{z-index:2}
 .neon-network-connections{z-index:0}
 .neon-role-node{z-index:3}

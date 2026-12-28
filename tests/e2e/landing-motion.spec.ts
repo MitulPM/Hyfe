@@ -24,6 +24,32 @@ for(const viewport of [{name:"desktop",width:1280,height:800},{name:"phone",widt
   await page.setViewportSize(viewport);await ready(page);
   await expect(page.getByRole("heading",{level:1})).toContainText("The hackathon");
   await expect(page.locator(".neon-scene")).toBeVisible();
+  // Check local coordinates before the common perspective/float transform.
+  // All four rays must have equal radial starts, correct directions and overlap
+  // the corresponding glass edge, rather than rotating around offset grid items.
+  const branches=await page.locator(".neon-fallback-space").evaluate(space=>{
+   const cx=space.clientWidth/2,cy=space.clientHeight/2;
+   return Array.from(space.querySelectorAll<HTMLElement>(".neon-fallback-ribbon")).map(el=>{
+    const style=getComputedStyle(el),m=new DOMMatrix(style.transform);
+    const origin=style.transformOrigin.split(" ").map(parseFloat);
+    const start=new DOMPoint(0-origin[0],el.offsetHeight/2-origin[1],0).matrixTransform(m);
+    const end=new DOMPoint(el.offsetWidth-origin[0],el.offsetHeight/2-origin[1],0).matrixTransform(m);
+    const x=el.offsetLeft+origin[0]+start.x-cx,y=el.offsetTop+origin[1]+start.y-cy;
+    return {x,y,length:Math.hypot(end.x-start.x,end.y-start.y),dx:end.x-start.x,dy:end.y-start.y,w:space.clientWidth,h:space.clientHeight};
+   });
+  });
+  expect(branches).toHaveLength(4);
+  for(let i=0;i<4;i++){
+   const b=branches[i],angle=i*Math.PI/2;
+   const ux=Math.cos(angle),uy=Math.sin(angle);
+   expect(Math.abs(b.x*uy-b.y*ux)).toBeLessThan(2);
+   expect(Math.abs(b.dx*uy-b.dy*ux)).toBeLessThan(2);
+   expect(b.x*ux+b.y*uy).toBeGreaterThan(b.w*.30);
+   expect(b.x*ux+b.y*uy).toBeLessThan((i%2===0?b.w:b.h*.86)/2-2);
+   expect(Math.abs(Math.hypot(b.x,b.y)-Math.hypot(branches[0].x,branches[0].y))).toBeLessThan(2);
+   expect(Math.abs(b.length-branches[0].length)).toBeLessThan(2);
+  }
+  if(viewport.name==="desktop")await logPreview(page,await page.screenshot(),"ALIGNED_DESKTOP");
   if(viewport.name==="phone"){
    await logPreview(page,await page.screenshot(),"PHONE");
    await page.getByRole("button",{name:"Open navigation"}).press("Enter");
