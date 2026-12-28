@@ -1,5 +1,21 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 
+/** Small, bounded variation for each complete lighting pass. The CSS
+ * start/end pose is fixed, so a new pass never changes the sculpture or
+ * snaps the reflection to a different angle at the loop boundary. */
+export function glassLightVariation(random:()=>number=Math.random) {
+  const between=(min:number,max:number)=>min+Math.round(random()*(max-min));
+  return {
+    "--light-turn-a":`${between(8,19)}deg`,
+    "--light-turn-b":`${between(-23,-12)}deg`,
+    "--light-turn-c":`${between(14,26)}deg`,
+    "--light-turn-d":`${between(-18,-7)}deg`,
+    "--light-travel-a":`${between(78,96)}%`,
+    "--light-travel-b":`${between(-36,-21)}%`,
+    "--light-travel-c":`${between(46,70)}%`,
+  };
+}
+
 /** Owner-selected live glass sculpture. The same geometric DOM is rendered
  * on the server and remains after hydration: no second renderer or swap. */
 export function HeroSculpture({paused=false}:{paused?:boolean}) {
@@ -9,7 +25,14 @@ export function HeroSculpture({paused=false}:{paused?:boolean}) {
     const el=host.current;if(!el)return;
     const observer=new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting));
     observer.observe(el);
-    return ()=>observer.disconnect();
+    const top=el.querySelectorAll(".neon-fallback-layer>span")[3];
+    const vary=()=>Object.entries(glassLightVariation()).forEach(([key,value])=>el.style.setProperty(key,value));
+    const next=(event:AnimationEvent)=>{
+      if(event.target===top&&event.animationName==="neon-glass-light")vary();
+    };
+    vary();
+    el.addEventListener("animationiteration",next);
+    return ()=>{observer.disconnect();el.removeEventListener("animationiteration",next);};
   },[]);
   function move(event:PointerEvent<HTMLDivElement>){
     if(paused||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;

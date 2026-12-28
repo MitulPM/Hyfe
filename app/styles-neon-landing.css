@@ -34,15 +34,31 @@
 .neon-fallback-halo{position:absolute;width:46%;height:35%;border-radius:50%;background:#86df14;filter:blur(100px);opacity:.12}
 .neon-fallback-space{position:absolute;width:min(48%,350px);aspect-ratio:1;transform-style:preserve-3d;transform:perspective(1050px) rotateX(55deg) rotateZ(-33deg);animation:neon-float 7s ease-in-out infinite;display:grid;place-items:center}
 .neon-fallback-layer{position:absolute;width:100%;height:86%;transform:translateZ(calc((var(--layer) - 1.5)*39px));border:1.5px solid #aaff3788;border-radius:19%;background:linear-gradient(136deg,#c6ff3520 0%,#17220cbb 28%,#6bac1830 45%,#0a1009b0 75%,#b6fb2555 100%);box-shadow:inset 0 0 14px #b9ff2766,inset 0 0 55px #719d1e4b,0 10px 0 -1px #1d320d66,0 19px 0 -1px #4b751b55,0 24px 29px #000b;overflow:hidden}
-.neon-fallback-layer>div{position:absolute;inset:7%;border-radius:inherit;border:1px solid #deff7d50}/* A broad, glancing light crosses the existing transparent glass. The
+.neon-fallback-layer>div{position:absolute;inset:7%;border-radius:inherit;border:1px solid #deff7d50}
+/* A broad, glancing light crosses the existing transparent glass. The
    separate depths catch the same pass a fraction of a second apart. */
-.neon-fallback-layer>span{position:absolute;inset:-10% auto -10% 0;width:65%;pointer-events:none;background:linear-gradient(106deg,transparent 12%,#aaff2524 30%,#ceff6760 44%,#e5ff9c88 50%,#b6ff384a 59%,transparent 84%);transform:translateX(38%);animation:neon-glass-light 4.8s ease-in-out infinite alternate;animation-delay:calc((3 - var(--layer))*-.13s)}
-@keyframes neon-glass-light{from{transform:translateX(-47%)}to{transform:translateX(106%)}}
+.neon-fallback-layer>span{position:absolute;inset:-30% auto -30% 0;width:65%;pointer-events:none;background:linear-gradient(106deg,transparent 12%,#aaff2524 30%,#ceff6760 44%,#e5ff9c88 50%,#b6ff384a 59%,transparent 84%);transform:translate(8%,0) rotate(-6deg);animation:neon-glass-light 16s ease-in-out infinite;animation-delay:calc((3 - var(--layer))*-.13s)}
+/* Choreography: glancing pass, slower turn across the face, return from
+   another angle, then a soft approach to the shared loop pose. Independent,
+   bounded angle/travel variations are renewed by the live scene each cycle. */
+@keyframes neon-glass-light{
+ 0%,5%,95%,100%{transform:translate(8%,0) rotate(-6deg)}
+ 24%{transform:translate(var(--light-travel-a,88%),-6%) rotate(var(--light-turn-a,14deg))}
+ 41%{transform:translate(48%,6%) rotate(var(--light-turn-b,-18deg))}
+ 60%{transform:translate(var(--light-travel-b,-30%),-3%) rotate(var(--light-turn-c,20deg))}
+ 78%{transform:translate(var(--light-travel-c,58%),4%) rotate(var(--light-turn-d,-12deg))}
+}
 .neon-fallback-core{position:absolute;transform:translateZ(64px);width:40%;height:35%;border-radius:22%;border:1px solid #eaffb0;background:radial-gradient(ellipse,#f1ffad,#bdff1b 25%,#507d03 72%,#141d05);box-shadow:0 0 40px #aeff20a0,0 0 90px #9bff2366,inset 0 0 15px #fff6}
 .neon-fallback-ribbon{position:absolute;left:50%;top:50%;width:71%;height:17%;transform-origin:0 50%;border:1.5px solid #bfff357e;border-radius:26% 8% 8% 25%;background:linear-gradient(180deg,#e5ff7a5c 0%,#263c0cbf 14%,#76b91e9a 50%,#1a2c0966 88%,#b4ff3c8c);box-shadow:0 0 21px #acff1655;overflow:hidden}
-.neon-fallback-ribbon:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 15%,#9aff2720 32%,#d8ff8872 50%,#baff3444 62%,transparent 85%);transform:translateX(-12%);animation:neon-ray-light 4.8s ease-in-out infinite alternate}
-.neon-fallback-ribbon.r-three:after,.neon-fallback-ribbon.r-four:after{animation-direction:alternate-reverse}
-@keyframes neon-ray-light{from{transform:translateX(-62%)}to{transform:translateX(62%)}}
+.neon-fallback-ribbon:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 15%,#9aff2720 32%,#d8ff8872 50%,#baff3444 62%,transparent 85%);transform:translateX(-12%);animation:neon-ray-light 16s ease-in-out infinite}
+.neon-fallback-ribbon.r-two:after{animation-delay:-1.3s}.neon-fallback-ribbon.r-three:after{animation-delay:-4.2s;animation-direction:reverse}.neon-fallback-ribbon.r-four:after{animation-delay:-2.8s;animation-direction:reverse}
+@keyframes neon-ray-light{
+ 0%,5%,95%,100%{transform:translateX(-12%)}
+ 24%{transform:translateX(58%)}
+ 41%{transform:translateX(18%)}
+ 60%{transform:translateX(-58%)}
+ 78%{transform:translateX(33%)}
+}
 /* Each ribbon starts from the same sculpture-local center and extends
    along one cardinal axis. Its inner end overlaps the glass footprint. */
 .neon-fallback-ribbon{transform:translateY(-50%) rotate(var(--ribbon-angle)) translateX(52%) translateZ(9px)}
@@ -94,8 +110,14 @@
 @media(prefers-reduced-motion:reduce){.neon-fallback{translate:0 0}}
 
 /* Keep the owner-selected live glass sculpture; no renderer handoff. */
-.neon-fallback-core{background:radial-gradient(ellipse,#d9fa93,#a8e91b 25%,#476d03 72%,#141d05);background-size:138% 112%;background-position:50% 50%;animation:neon-core-light 4.8s ease-in-out infinite alternate;box-shadow:0 0 30px #aeff2070,0 0 72px #9bff2344,inset 0 0 13px #fff4}
-@keyframes neon-core-light{from{background-position:100% 50%}to{background-position:0% 50%}}
+.neon-fallback-core{background:radial-gradient(ellipse,#d9fa93,#a8e91b 25%,#476d03 72%,#141d05);background-size:138% 112%;background-position:50% 50%;animation:neon-core-light 16s ease-in-out infinite;box-shadow:0 0 30px #aeff2070,0 0 72px #9bff2344,inset 0 0 13px #fff4}
+@keyframes neon-core-light{
+ 0%,5%,95%,100%{background-position:68% 50%}
+ 24%{background-position:8% 74%}
+ 41%{background-position:48% 24%}
+ 60%{background-position:93% 66%}
+ 78%{background-position:30% 35%}
+}
 @media(prefers-reduced-motion:reduce){.neon-scene .neon-fallback{transition:none}}
 
 /* Navigation and information density refinement. */
@@ -122,13 +144,16 @@
 @media(max-width:680px){.neon-scene{height:378px;width:113%;right:-6.5%;bottom:61px}}
 
 
-/* Respect system reduced motion by default, but allow a deliberate opt-in to
-   the localized glass light with the visible Play light control. No floating,
-   parallax, scrolling or other movement is re-enabled. */
+/* The owner-selected ambient light is localized and slow, not a movement
+   of the sculpture. In reduced-motion mode it runs without floating,
+   parallax, pointer displacement or other animation; the control pauses it. */
 @media(prefers-reduced-motion:reduce){
- .neon-landing[data-light-override=yes] .neon-fallback-layer>span{animation:neon-glass-light 4.8s ease-in-out infinite alternate!important;animation-delay:calc((3 - var(--layer))*-.13s)!important}
- .neon-landing[data-light-override=yes] .neon-fallback-ribbon:after{animation:neon-ray-light 4.8s ease-in-out infinite alternate!important}
- .neon-landing[data-light-override=yes] .neon-fallback-ribbon.r-three:after,.neon-landing[data-light-override=yes] .neon-fallback-ribbon.r-four:after{animation-direction:alternate-reverse!important}
- .neon-landing[data-light-override=yes] .neon-fallback-core{animation:neon-core-light 4.8s ease-in-out infinite alternate!important}
- .neon-landing[data-light-override=yes] .neon-scene[data-visible=no] :is(.neon-fallback-core,.neon-fallback-layer>span),.neon-landing[data-light-override=yes] .neon-scene[data-visible=no] .neon-fallback-ribbon:after{animation-play-state:paused!important}
+ .neon-landing .neon-fallback-layer>span{animation:neon-glass-light 16s ease-in-out infinite!important;animation-delay:calc((3 - var(--layer))*-.13s)!important}
+ .neon-landing .neon-fallback-ribbon:after{animation:neon-ray-light 16s ease-in-out infinite!important}
+ .neon-landing .neon-fallback-ribbon.r-two:after{animation-delay:-1.3s!important}
+ .neon-landing .neon-fallback-ribbon.r-three:after{animation-delay:-4.2s!important;animation-direction:reverse!important}
+ .neon-landing .neon-fallback-ribbon.r-four:after{animation-delay:-2.8s!important;animation-direction:reverse!important}
+ .neon-landing .neon-fallback-core{animation:neon-core-light 16s ease-in-out infinite!important}
+ .neon-landing[data-paused=yes] .neon-fallback-layer>span,.neon-landing[data-paused=yes] .neon-fallback-ribbon:after,.neon-landing[data-paused=yes] .neon-fallback-core,
+ .neon-landing .neon-scene[data-visible=no] .neon-fallback-layer>span,.neon-landing .neon-scene[data-visible=no] .neon-fallback-ribbon:after,.neon-landing .neon-scene[data-visible=no] .neon-fallback-core{animation-play-state:paused!important}
 }
