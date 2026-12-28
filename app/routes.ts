@@ -14,6 +14,7 @@ export default [
 	route("organize/events", "routes/app.organize.tsx",{id:"organizer-events"}),
 	route("app/organize", "routes/legacy-workspace.tsx",{id:"legacy-organize"}),
 	route("organize/events/new","routes/events.create.tsx"),
+	route("organize/events/:eventId/people","routes/event-people.tsx"),
 	route("organize/events/:eventId/outcomes","routes/event-outcomes.tsx",{id:"organizer-event-outcomes"}),
 	route("app/events/:eventId/outcomes","routes/event-outcomes.tsx",{id:"participant-event-outcomes"}),
 	route("organize/events/:eventId/updates","routes/event-updates.tsx",{id:"organizer-event-updates"}),
