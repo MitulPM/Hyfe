@@ -13,6 +13,9 @@ export function glassLightVariation(random:()=>number=Math.random) {
     "--light-travel-a":`${between(78,96)}%`,
     "--light-travel-b":`${between(-36,-21)}%`,
     "--light-travel-c":`${between(46,70)}%`,
+    "--light-lift-a":`${between(-9,-4)}%`,
+    "--light-lift-b":`${between(-6,2)}%`,
+    "--light-lift-c":`${between(2,8)}%`,
   };
 }
 

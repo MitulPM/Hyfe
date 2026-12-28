@@ -37,27 +37,35 @@
 .neon-fallback-layer>div{position:absolute;inset:7%;border-radius:inherit;border:1px solid #deff7d50}
 /* A broad, glancing light crosses the existing transparent glass. The
    separate depths catch the same pass a fraction of a second apart. */
-.neon-fallback-layer>span{position:absolute;inset:-30% auto -30% 0;width:65%;pointer-events:none;background:linear-gradient(106deg,transparent 12%,#aaff2524 30%,#ceff6760 44%,#e5ff9c88 50%,#b6ff384a 59%,transparent 84%);transform:translate(8%,0) rotate(-6deg);animation:neon-glass-light 16s ease-in-out infinite;animation-delay:calc((3 - var(--layer))*-.13s)}
+.neon-fallback-layer>span{position:absolute;inset:-30% auto -30% 0;width:65%;pointer-events:none;background:linear-gradient(106deg,transparent 8%,#aaff2510 23%,#baff3531 35%,#ceff6760 44%,#e5ff9c88 50%,#d7ff7767 54%,#b6ff383c 64%,#86bc1614 77%,transparent 91%);transform:translate(8%,0) rotate(-6deg);animation:neon-glass-light 16s ease-in-out infinite;animation-delay:calc((3 - var(--layer))*-.13s)}
 /* Choreography: glancing pass, slower turn across the face, return from
    another angle, then a soft approach to the shared loop pose. Independent,
    bounded angle/travel variations are renewed by the live scene each cycle. */
 @keyframes neon-glass-light{
- 0%,5%,95%,100%{transform:translate(8%,0) rotate(-6deg)}
- 24%{transform:translate(var(--light-travel-a,88%),-6%) rotate(var(--light-turn-a,14deg))}
- 41%{transform:translate(48%,6%) rotate(var(--light-turn-b,-18deg))}
- 60%{transform:translate(var(--light-travel-b,-30%),-3%) rotate(var(--light-turn-c,20deg))}
- 78%{transform:translate(var(--light-travel-c,58%),4%) rotate(var(--light-turn-d,-12deg))}
+ /* The fixed seam moves continuously; all randomized points live away
+    from it, so renewal cannot cause a snap or a stationary hold. */
+ 0%,100%{transform:translate(8%,0) rotate(-6deg);opacity:.91;animation-timing-function:linear}
+ 4%{transform:translate(16%,-1%) rotate(-4deg);opacity:.93;animation-timing-function:cubic-bezier(.35,.25,.7,1)}
+ 24%{transform:translate(var(--light-travel-a,88%),var(--light-lift-a,-6%)) rotate(var(--light-turn-a,14deg));opacity:1;animation-timing-function:cubic-bezier(.36,0,.68,.9)}
+ 41%{transform:translate(48%,6%) rotate(var(--light-turn-b,-18deg));opacity:.88;animation-timing-function:cubic-bezier(.3,.1,.65,1)}
+ 60%{transform:translate(var(--light-travel-b,-30%),var(--light-lift-b,-3%)) rotate(var(--light-turn-c,20deg));opacity:.98}
+ 78%{transform:translate(var(--light-travel-c,58%),var(--light-lift-c,4%)) rotate(var(--light-turn-d,-12deg));opacity:.92}
+ 92%{transform:translate(-8%,2%) rotate(-10deg);opacity:.87;animation-timing-function:cubic-bezier(.35,0,.6,.9)}
+ 96%{transform:translate(0%,1%) rotate(-8deg);opacity:.89;animation-timing-function:linear}
 }
 .neon-fallback-core{position:absolute;transform:translateZ(64px);width:40%;height:35%;border-radius:22%;border:1px solid #eaffb0;background:radial-gradient(ellipse,#f1ffad,#bdff1b 25%,#507d03 72%,#141d05);box-shadow:0 0 40px #aeff20a0,0 0 90px #9bff2366,inset 0 0 15px #fff6}
 .neon-fallback-ribbon{position:absolute;left:50%;top:50%;width:71%;height:17%;transform-origin:0 50%;border:1.5px solid #bfff357e;border-radius:26% 8% 8% 25%;background:linear-gradient(180deg,#e5ff7a5c 0%,#263c0cbf 14%,#76b91e9a 50%,#1a2c0966 88%,#b4ff3c8c);box-shadow:0 0 21px #acff1655;overflow:hidden}
-.neon-fallback-ribbon:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 15%,#9aff2720 32%,#d8ff8872 50%,#baff3444 62%,transparent 85%);transform:translateX(-12%);animation:neon-ray-light 16s ease-in-out infinite}
+.neon-fallback-ribbon:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 10%,#9aff2710 22%,#9aff2734 36%,#d8ff8872 50%,#baff3444 62%,#98d61b15 77%,transparent 91%);transform:translateX(-12%);animation:neon-ray-light 16s ease-in-out infinite}
 .neon-fallback-ribbon.r-two:after{animation-delay:-1.3s}.neon-fallback-ribbon.r-three:after{animation-delay:-4.2s;animation-direction:reverse}.neon-fallback-ribbon.r-four:after{animation-delay:-2.8s;animation-direction:reverse}
 @keyframes neon-ray-light{
- 0%,5%,95%,100%{transform:translateX(-12%)}
- 24%{transform:translateX(58%)}
- 41%{transform:translateX(18%)}
- 60%{transform:translateX(-58%)}
- 78%{transform:translateX(33%)}
+ 0%,100%{transform:translateX(-12%);opacity:.88;animation-timing-function:linear}
+ 4%{transform:translateX(-6%);opacity:.91;animation-timing-function:cubic-bezier(.35,.25,.7,1)}
+ 24%{transform:translateX(58%);opacity:1;animation-timing-function:cubic-bezier(.36,0,.68,.9)}
+ 41%{transform:translateX(18%);opacity:.92;animation-timing-function:cubic-bezier(.3,.1,.65,1)}
+ 60%{transform:translateX(-58%);opacity:.96}
+ 78%{transform:translateX(33%);opacity:.86}
+ 92%{transform:translateX(-24%);opacity:.84}
+ 96%{transform:translateX(-18%);opacity:.86;animation-timing-function:linear}
 }
 /* Each ribbon starts from the same sculpture-local center and extends
    along one cardinal axis. Its inner end overlaps the glass footprint. */
@@ -112,11 +120,14 @@
 /* Keep the owner-selected live glass sculpture; no renderer handoff. */
 .neon-fallback-core{background:radial-gradient(ellipse,#d9fa93,#a8e91b 25%,#476d03 72%,#141d05);background-size:138% 112%;background-position:50% 50%;animation:neon-core-light 16s ease-in-out infinite;box-shadow:0 0 30px #aeff2070,0 0 72px #9bff2344,inset 0 0 13px #fff4}
 @keyframes neon-core-light{
- 0%,5%,95%,100%{background-position:68% 50%}
- 24%{background-position:8% 74%}
- 41%{background-position:48% 24%}
+ 0%,100%{background-position:68% 50%;animation-timing-function:linear}
+ 4%{background-position:62% 51%;animation-timing-function:cubic-bezier(.35,.25,.7,1)}
+ 24%{background-position:8% 74%;animation-timing-function:cubic-bezier(.36,0,.68,.9)}
+ 41%{background-position:48% 24%;animation-timing-function:cubic-bezier(.3,.1,.65,1)}
  60%{background-position:93% 66%}
  78%{background-position:30% 35%}
+ 92%{background-position:80% 48%}
+ 96%{background-position:74% 49%;animation-timing-function:linear}
 }
 @media(prefers-reduced-motion:reduce){.neon-scene .neon-fallback{transition:none}}
 
