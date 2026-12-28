@@ -118,3 +118,5 @@
  .neon-landing #workflow,.neon-landing #roles,.neon-landing #organizers{scroll-margin-top:68px}
  .neon-track{margin-top:24px}
 }
+
+@media(max-width:680px){.neon-scene{height:378px;width:113%;right:-6.5%;bottom:61px}}

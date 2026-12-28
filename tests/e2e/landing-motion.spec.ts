@@ -81,8 +81,8 @@ test("WebGL scene renders and avoids excessive brightness after startup",async({
  console.log("WebGL luminance samples",JSON.stringify({first,later}));
  expect(first.visibleFraction).toBeGreaterThan(.035);
  expect(later.visibleFraction).toBeGreaterThan(.035);
- expect(later.brightFraction).toBeLessThan(.18);
- expect(later.brightFraction-first.brightFraction).toBeLessThan(.05);
+ expect(later.brightFraction).toBeLessThan(.08);
+ expect(later.brightFraction-first.brightFraction).toBeLessThan(.025);
  expect(errors).toEqual([]);
  const hero=await page.screenshot({path:testInfo.outputPath("webgl-hero.png")});
  await logPreview(page,hero,"WEBGL_AFTER_4S");
