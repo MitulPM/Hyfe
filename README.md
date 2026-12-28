@@ -130,11 +130,11 @@ The next meaningful milestone is an authorized real-event pilot after qualifying
 
 | Project documents | Purpose |
 | :--- | :--- |
-| [Implementation plan](MASTER_IMPLEMENTATION_PLAN.md) | Scope, delivery phases and acceptance gates |
-| [Progress](PROGRESS.md) | Development record and reported verification |
+| [Implementation plan](docs/development/MASTER_IMPLEMENTATION_PLAN.md) | Scope, delivery phases and acceptance gates |
+| [Progress](docs/development/PROGRESS.md) | Development record and reported verification |
 | [Decision log](docs/DECISION_LOG.md) | Engineering and product decisions |
-| [Blockers](BLOCKERS.md) | Unresolved dependencies |
-| [Traceability matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md) | Requirement-to-evidence structure |
+| [Blockers](docs/development/BLOCKERS.md) | Unresolved dependencies |
+| [Traceability matrix](docs/development/REQUIREMENTS_TRACEABILITY_MATRIX.md) | Requirement-to-evidence structure |
 
 ---
 
