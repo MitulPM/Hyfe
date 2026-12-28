@@ -77,6 +77,10 @@ for(const viewport of [{name:"desktop",width:1280,height:800},{name:"phone",widt
 test("reduced-motion preference keeps a legible, usable scene",async({page})=>{
  await page.emulateMedia({reducedMotion:"reduce"});await ready(page);
  expect(await page.locator(".neon-fallback-space").evaluate(el=>getComputedStyle(el).animationName)).toBe("none");
+ for(const selector of [".neon-fallback-layer>span",".neon-fallback-core",".neon-fallback-ribbon"]){
+  const pseudo=selector.endsWith("ribbon")?"::after":null;
+  expect(await page.locator(selector).first().evaluate((el,pseudo)=>getComputedStyle(el,pseudo).animationName,pseudo)).toBe("none");
+ }
  await expect(page.getByRole("link",{name:"Explore hackathons"}).first()).toBeVisible();
 });
 
@@ -119,4 +123,51 @@ test("owner-selected first sculpture persists after hydration and four seconds",
  await expect.poll(()=>scene.evaluate(el=>(el as HTMLElement).style.getPropertyValue("--scene-pointer-x"))).not.toBe("");
  const hero=await page.screenshot({path:testInfo.outputPath("owner-selected-hero.png")});
  await logPreview(page,hero,"CSS_AFTER_4S");
+});
+
+// Isolate the moving light from the existing sculpture transform. Seek two
+// genuine CSS animation phases without replacing geometry or its renderer.
+test("glass light travels across the sculpture without washing it out",async({page},testInfo)=>{
+ await page.setViewportSize({width:1280,height:800});
+ await ready(page);
+ const scene=page.locator(".neon-scene");
+ const light=scene.locator(".neon-fallback-layer>span").last();
+ await expect.poll(()=>light.evaluate(el=>getComputedStyle(el).animationPlayState)).toBe("running");
+ const initial=await light.evaluate(el=>getComputedStyle(el).transform);
+ await expect.poll(()=>light.evaluate(el=>getComputedStyle(el).transform)).not.toBe(initial);
+ await page.getByRole("button",{name:"Pause motion"}).press("Enter");
+ await expect.poll(()=>light.evaluate(el=>getComputedStyle(el).animationPlayState)).toBe("paused");
+ expect(await scene.locator(".neon-fallback-core").evaluate(el=>getComputedStyle(el).animationPlayState)).toBe("paused");
+ const frozen=await light.evaluate(el=>getComputedStyle(el).transform);
+ await page.waitForTimeout(350);
+ expect(await light.evaluate(el=>getComputedStyle(el).transform)).toBe(frozen);
+ await page.getByRole("button",{name:"Resume motion"}).press("Enter");
+ await expect.poll(()=>light.evaluate(el=>getComputedStyle(el).animationPlayState)).toBe("running");
+ const seek=async(ms:number)=>scene.evaluate((el,time)=>{
+  const animations=el.getAnimations({subtree:true});
+  const lighting=animations.filter(a=>a instanceof CSSAnimation&&/^neon-(glass|ray|core)-light$/.test(a.animationName));
+  for(const a of animations){a.pause();a.currentTime=lighting.includes(a)?time:0;}
+  return lighting.length;
+ },ms);
+ expect(await seek(900)).toBe(9);
+ const left=await scene.screenshot({path:testInfo.outputPath("moving-light-left.png")});
+ await logPreview(page,await page.screenshot(),"LIGHT_LEFT");
+ await seek(3500);
+ const right=await scene.screenshot({path:testInfo.outputPath("moving-light-right.png")});
+ await logPreview(page,await page.screenshot(),"LIGHT_RIGHT");
+ const a=await brightness(page,left),b=await brightness(page,right);
+ const changed=await page.evaluate(async([first,second])=>{
+  async function pixels(encoded:string){
+   const img=new Image();img.src="data:image/png;base64,"+encoded;await img.decode();
+   const c=document.createElement("canvas");c.width=img.width;c.height=img.height;
+   const ctx=c.getContext("2d")!;ctx.drawImage(img,0,0);return ctx.getImageData(0,0,c.width,c.height).data;
+  }
+  const x=await pixels(first),y=await pixels(second);let changed=0;
+  for(let i=0;i<x.length;i+=4)if(Math.abs(x[i+1]-y[i+1])>12)changed++;
+  return changed/(x.length/4);
+ },[left.toString("base64"),right.toString("base64")]);
+ console.log("Glass light phase quality",JSON.stringify({left:a,right:b,changed}));
+ expect(changed).toBeGreaterThan(.012);
+ expect(Math.max(a.brightFraction,b.brightFraction)).toBeLessThan(.02);
+ expect(Math.abs(a.mean-b.mean)).toBeLessThan(8);
 });
