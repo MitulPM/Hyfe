@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="480" viewBox="0 0 1280 480" role="img" aria-labelledby="title desc">
+<title id="title">Hyfe — The hackathon operating platform</title><desc id="desc">A lime and charcoal editorial banner visualizing an event lifecycle from discovery to outcomes.</desc>
+<defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#30342b" stroke-width="1" opacity=".5"/></pattern><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#111510"/><stop offset="1" stop-color="#20291b"/></linearGradient><radialGradient id="glow"><stop stop-color="#a0f33f" stop-opacity=".19"/><stop offset="1" stop-color="#a0f33f" stop-opacity="0"/></radialGradient></defs>
+<rect width="1280" height="480" rx="22" fill="url(#bg)"/><rect width="1280" height="480" rx="22" fill="url(#grid)"/><ellipse cx="1015" cy="230" rx="280" ry="270" fill="url(#glow)"/>
+<path d="M64 61h20v20H64z M90 61h10v20H90z" fill="#b9f86c"/><text x="115" y="79" font-family="Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="3" fill="#bef76f">HYFE / 2.0</text>
+<text x="62" y="190" font-family="Arial, sans-serif" font-size="100" font-weight="800" letter-spacing="-5" fill="#f5f7f2">Hyfe.</text>
+<text x="66" y="250" font-family="Arial, sans-serif" font-size="31" font-weight="700" fill="#dcf5c1">The hackathon operating platform.</text>
+<text x="67" y="295" font-family="Arial, sans-serif" font-size="21" fill="#b8c0b4">From the first registration to the final judging record.</text>
+<rect x="67" y="352" rx="19" width="144" height="39" fill="#b9f86c"/><text x="139" y="377" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#152013">BETA PROJECT</text>
+<text x="235" y="377" font-family="Arial, sans-serif" font-size="16" fill="#b8c0b4">React Router · Supabase · Cloudflare</text>
+<path d="M798 153H883 Q900 153 900 171V220 Q900 238 917 238H950 M798 326H883 Q900 326 900 308V258 Q900 238 917 238H950 M1063 238H1150" fill="none" stroke="#95d84f" stroke-width="3" stroke-linecap="round"/>
+<g font-family="Arial, sans-serif">
+<rect x="703" y="111" width="159" height="82" rx="13" fill="#232c20" stroke="#506a3e"/><circle cx="721" cy="133" r="4" fill="#c0fa75"/><text x="735" y="139" font-size="13" font-weight="bold" fill="#c3d4b6">01 / DISCOVER</text><text x="718" y="168" font-size="19" font-weight="bold" fill="#f4f6f0">Registration</text>
+<rect x="703" y="284" width="159" height="82" rx="13" fill="#232c20" stroke="#506a3e"/><circle cx="721" cy="306" r="4" fill="#c0fa75"/><text x="735" y="312" font-size="13" font-weight="bold" fill="#c3d4b6">02 / BUILD</text><text x="718" y="341" font-size="19" font-weight="bold" fill="#f4f6f0">Teams</text>
+<rect x="924" y="196" width="168" height="84" rx="13" fill="#c0fa75"/><text x="940" y="222" font-size="13" font-weight="bold" fill="#263919">03 / SUBMIT</text><text x="940" y="254" font-size="20" font-weight="bold" fill="#152013">Projects</text>
+<rect x="1110" y="196" width="124" height="84" rx="13" fill="#232c20" stroke="#506a3e"/><text x="1123" y="222" font-size="13" font-weight="bold" fill="#c3d4b6">04 / JUDGE</text><text x="1123" y="254" font-size="20" font-weight="bold" fill="#f4f6f0">Results</text></g>
+<path d="M64 423H1216" stroke="#3b4933" stroke-width="1"/><text x="64" y="450" font-family="Arial, sans-serif" font-size="13" letter-spacing="2" fill="#9da797">ONE EVENT RECORD · MULTIPLE PARTICIPANT ROLES</text><text x="1216" y="450" text-anchor="end" font-family="Arial,sans-serif" font-size="13" letter-spacing="2" fill="#9da797">MITUL KUMAR</text>
+</svg>

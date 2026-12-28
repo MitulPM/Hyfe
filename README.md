@@ -1,109 +1,176 @@
-# Welcome to React Router + Cloudflare Workers!
+<p align="center">
+  <img src="docs/assets/hyfe-banner.svg" alt="Hyfe: the hackathon operating platform, from registration to judging" width="100%" />
+</p>
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cloudflare/templates/tree/main/react-router-starter-template)
+<p align="center">
+  <a href="#how-hyfe-works">How it works</a> ·
+  <a href="#capabilities">Capabilities</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#getting-started">Getting started</a> ·
+  <a href="#project-status">Project status</a>
+</p>
 
-![React Router Starter Template Preview](https://imagedelivery.net/wSMYJvS3Xw-n339CbDyDIA/bfdc2f85-e5c9-4c92-128b-3a6711249800/public)
+# Hyfe
 
-<!-- dash-content-start -->
+**A hackathon is more than a registration form.**
 
-A modern, production-ready template for building full-stack React applications using [React Router](https://reactrouter.com/) and the [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/).
+Organizing a hackathon often means stitching together forms, spreadsheets, chat groups, project submission portals and judging sheets. Participants lose track of what comes next; organizers maintain duplicate records; judges need dependable criteria; sponsors and recruiters need clear consent boundaries.
 
-## Features
+Hyfe 2.0 is a full-stack hackathon operations project designed around these interconnected workflows. It connects discovery, enrollment, event-scoped teams, project submissions, optional judging and post-event reporting in one continuous event record.
 
-- 🚀 Server-side rendering
-- ⚡️ Hot Module Replacement (HMR)
-- 📦 Asset bundling and optimization
-- 🔄 Data loading and mutations
-- 🔒 TypeScript by default
-- 🎉 TailwindCSS for styling
-- 📖 [React Router docs](https://reactrouter.com/)
-- 🔎 Built-in Observability to monitor your Worker
-<!-- dash-content-end -->
+The project also explores how opportunities can extend beyond the event through recruiter and sponsor workflows, without treating participant data as a freely available lead list.
 
-## Getting Started
+> **Project status:** development-stage beta candidate. The repository contains the application, migrations and test suites; a real-event pilot and production deployment are not yet established.
 
-Outside of this repo, you can start a new project with this template using [C3](https://developers.cloudflare.com/pages/get-started/c3/) (the `create-cloudflare` CLI):
+## How Hyfe works
+
+```mermaid
+flowchart LR
+    A["Discover event"] --> B["Register"]
+    B --> C["Join or form team"]
+    C --> D["Build and submit"]
+    D --> E["Optional judging"]
+    E --> F["Event report"]
+    D --> F
+```
+
+| Role | What they need | Hyfe's approach |
+| --- | --- | --- |
+| **Participants** | Find relevant events, join teams and submit work on time | Event discovery, registration, invitations, tasks and submissions |
+| **Organizers** | Run events without juggling disconnected tools | Event publishing, enrollment, team coordination and event reports |
+| **Judges** | Evaluate submissions using consistent criteria | Rubrics, judge invitations, scoring and review workflows |
+| **Recruiters** | Discover opportunities with appropriate permission | Recruiter profiles, jobs, interview scheduling and candidate pipeline modules |
+| **Sponsors** | Coordinate event participation and assess engagement | Sponsorship tiers, booths, leads and ROI records |
+
+## Capabilities
+
+The following modules are represented in the current source tree. Their presence does not establish that every workflow is production-qualified.
+
+| Domain | Key scope |
+| --- | --- |
+| **Identity & privacy** | Google OAuth integration, participant profiles, role grants, privacy settings, consent history |
+| **Event operations** | Draft, publish and cancel events; discover published events; register and cancel enrollment |
+| **Teams** | Event-scoped memberships, invitations and acceptance/decline flows, team tasks |
+| **Submissions & communication** | Project details, repository/demo links, submission status, notifications and conversations |
+| **Judging & reporting** | Rubric criteria, judge invitations, score records and event results |
+| **Recruiting** | Recruiter profiles, job postings, interview proposals and candidate pipeline |
+| **Sponsorship** | Sponsor profiles, tier management, booth coordination, lead capture and ROI records |
+
+### Design decisions
+
+- **One continuous event record.** Tie enrollment, teams, submissions and judging to the relevant event.
+- **Event-scoped participation.** A participant's membership and submission belong to a specific event; capacity, deadlines and state changes should be enforced at the database boundary.
+- **Consent is explicit.** Privileged roles require approval; talent visibility and recruiter contact should depend on participant consent.
+- **Reports must reflect evidence.** A registration does not establish attendance, a score does not establish a verified credential, and a sponsor lead does not establish a hire.
+- **Operations before expansion.** Qualify the organizer-to-participant workflow at a real event before treating the recruiter and sponsor modules as production capabilities.
+
+## Architecture
+
+```mermaid
+flowchart TB
+    U["Browser · React 19 · TypeScript"] --> R["React Router 7 · loaders and actions"]
+    R --> W["Cloudflare Workers"]
+    W --> S["Supabase Auth · Google OAuth"]
+    W --> Q["Server queries and commands"]
+    Q --> P["PostgreSQL"]
+    P --> X["RLS policies · constraints · transactional RPCs"]
+```
+
+| Layer | Technologies |
+| --- | --- |
+| Application | React 19, React Router 7, TypeScript, Vite |
+| UI | Tailwind CSS 4, Radix UI primitives, React Hook Form, Lucide |
+| Validation | Zod |
+| Server | Cloudflare Workers, Wrangler |
+| Data & identity | Supabase, PostgreSQL, row-level security, Google OAuth |
+| Testing | Vitest, Playwright, axe-core |
+| Tooling | pnpm, GitHub Actions |
+
+The schema and row-level security policies are maintained as [SQL migrations](supabase/migrations/). Server-side query and command modules separate reads from mutations, with database constraints and RPCs supporting cross-record operations.
+
+## Getting started
+
+### Prerequisites
+
+- Node.js and pnpm (the existing CI configuration specifies Node.js 26 and pnpm 12).
+- A disposable local or development Supabase project with the repository's migrations applied.
+- Google OAuth configured in Supabase for authentication testing.
+- Docker and the Supabase CLI if using a local Supabase instance.
+
+### Install and run
 
 ```bash
-npm create cloudflare@latest -- --template=cloudflare/templates/react-router-starter-template
+git clone https://github.com/MitulPM/Hyfe.git
+cd Hyfe
+pnpm install --frozen-lockfile
+cp .env.example .env
+pnpm run dev
 ```
 
-A live public deployment of this template is available at [https://react-router-starter-template.templates.workers.dev](https://react-router-starter-template.templates.workers.dev)
+Populate the local environment before exercising database-backed routes. The development server is configured for `http://localhost:5173`.
 
-### Installation
+### Configuration
 
-Install the dependencies:
+| Variable | Purpose |
+| --- | --- |
+| `VITE_SUPABASE_URL` | Supabase API URL |
+| `VITE_SUPABASE_ANON_KEY` | Public anon key |
+| `PUBLIC_SITE_URL` | Application origin for local configuration |
+| `GOOGLE_OAUTH_CLIENT_ID` / `GOOGLE_OAUTH_CLIENT_SECRET` | OAuth configuration placeholders; configure the provider in Supabase and keep secrets server-side |
+
+See [`.env.example`](.env.example) for the available placeholders. Never commit real credentials or expose a service-role key in the browser. Full local onboarding and OAuth/session persistence require further qualification.
+
+### Verification commands
 
 ```bash
-npm install
+pnpm run typecheck
+pnpm run lint
+pnpm run test
+pnpm run build
+pnpm run test:e2e
 ```
 
-### Development
+Playwright requires installed browser binaries and a working development environment. The repository also defines `pnpm run check` for TypeScript, build and Wrangler deployment dry-run validation.
 
-Start the development server with HMR:
+## Project structure
 
-```bash
-npm run dev
+```text
+app/
+  components/         Shared UI and interaction primitives
+  routes/             Public and role-specific application routes
+  domain/             Domain types and validation
+  server/             Authentication, data access, queries and commands
+supabase/
+  migrations/         Database schema, access policies and RPCs
+workers/              Cloudflare Worker entry point
+tests/
+  unit/                Schema and role tests
+  e2e/                 Browser and accessibility tests
+docs/                  Architecture decisions and verification history
+.github/workflows/     CI definition
 ```
 
-Your application will be available at `http://localhost:5173`.
+## Project status
 
-## Typegen
+Hyfe's implementation record describes P0–P9 development slices, from foundation and identity through beta hardening. The December 23, 2026 development log reports 93 passing unit tests, a passing TypeScript/build check, and 14 passing accessibility checks with one skipped. These are historical reported local checks, **not an independent production qualification**.
 
-Generate types for your Cloudflare bindings in `wrangler.json`:
+The [recorded hosted CI run](https://github.com/MitulPM/Hyfe/actions/runs/51325453594) failed during toolchain setup before executing the test steps. Integration checks requiring a local Supabase database, reliable authenticated sessions, cross-role authorization and a real-event pilot remain necessary before public beta.
 
-```sh
-npm run typegen
-```
+| Milestone | Current position |
+| --- | --- |
+| Core event lifecycle | Source implementation present; integrated pilot pending |
+| Recruiter and sponsor workflows | Source modules present; real-world and consent qualification pending |
+| Database security | Migration policies present; live integration tests pending |
+| Deployment | Cloudflare Worker configuration present; production setup and release approval pending |
 
-## Building for Production
+For the detailed development record, see:
 
-Create a production build:
-
-```bash
-npm run build
-```
-
-## Previewing the Production Build
-
-Preview the production build locally:
-
-```bash
-npm run preview
-```
-
-## Deployment
-
-If you don't have a Cloudflare account, [create one here](https://dash.cloudflare.com/sign-up)! Go to your [Workers dashboard](https://dash.cloudflare.com/?to=%2F%3Aaccount%2Fworkers-and-pages) to see your [free custom Cloudflare Workers subdomain](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/) on `*.workers.dev`.
-
-Once that's done, you can build your app:
-
-```sh
-npm run build
-```
-
-And deploy it:
-
-```sh
-npm run deploy
-```
-
-To deploy a preview URL:
-
-```sh
-npx wrangler versions upload
-```
-
-You can then promote a version to production after verification or roll it out progressively.
-
-```sh
-npx wrangler versions deploy
-```
-
-## Styling
-
-This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience. You can use whatever CSS framework you prefer.
+- [Master implementation plan](MASTER_IMPLEMENTATION_PLAN.md)
+- [Progress and test evidence](PROGRESS.md)
+- [Architecture decision log](docs/DECISION_LOG.md)
+- [Known blockers](BLOCKERS.md)
+- [Requirements traceability matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md)
 
 ---
 
-Built with ❤️ using React Router.
+**Hyfe** is a project by [Mitul Kumar](https://github.com/MitulPM), exploring how a coherent, multi-role event lifecycle can reduce coordination overhead while preserving participant agency and evidence integrity.
