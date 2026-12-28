@@ -91,9 +91,9 @@ CREATE TABLE public.conversation_participants (
     conversation_id UUID NOT NULL REFERENCES public.conversations(id) ON DELETE CASCADE,
     user_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
     joined_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    left_at TIMESTAMPTZ,
-    UNIQUE (conversation_id, user_id) WHERE left_at IS NULL
+    left_at TIMESTAMPTZ
 );
+CREATE UNIQUE INDEX uq_conversation_participants_active ON public.conversation_participants(conversation_id,user_id) WHERE left_at IS NULL;
 
 CREATE INDEX idx_conversation_participants_conversation_id ON public.conversation_participants(conversation_id);
 CREATE INDEX idx_conversation_participants_user_id ON public.conversation_participants(user_id);

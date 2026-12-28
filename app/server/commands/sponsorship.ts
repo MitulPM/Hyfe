@@ -279,7 +279,6 @@ export async function createSponsorProfile(request: Request, formData: FormData)
 			industry: data.industry || null,
 			bio: data.bio || null,
 			sponsorship_intent: data.sponsorship_intent || null,
-			verified: false,
 		})
 		.select()
 		.single();

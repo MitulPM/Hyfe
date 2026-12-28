@@ -6,7 +6,7 @@ import {
 	useActionData,
 } from "react-router";
 import { createEvent } from "../server/commands";
-import { requireAuth, hasRole } from "../server/auth";
+import { requireWorkspaceMode } from "../server/auth/workspace";
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "../components/ui/card";
 import { Button } from "../components/ui/button";
@@ -14,12 +14,12 @@ import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/input";
 
 export const loader = async ({ request }: ActionFunctionArgs) => {
-	const auth = await requireAuth(request);
-	if (!hasRole(auth.profile, "organizer")) throw redirect("/app/organize");
+	await requireWorkspaceMode(request,"organizer");
 	return {};
 };
 
 export const action = async ({ request }: ActionFunctionArgs) => {
+	await requireWorkspaceMode(request,"organizer");
 	const result = await createEvent(request, await request.formData());
 	if (result.error) {
 		return Response.json(
@@ -27,7 +27,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 			{ status: 400 }
 		);
 	}
-	return redirect(`/app/event/${result.event!.id}`);
+	return redirect(`/organize/events/${result.event!.id}`);
 };
 
 export default function CreateEvent() {

@@ -1,7 +1,7 @@
 // Hyfe 2.0 — Sponsorship queries (P8)
 // Server-side reads for sponsor tiers, sponsors, booths, leads, and ROI.
 
-import { createClient } from "../db/supabase/server";
+import { createClient,getVerifiedUser } from "../db/supabase/server";
 
 export interface SponsorTier {
 	id: string;
@@ -113,20 +113,11 @@ export async function listEventSponsorTiers(request: Request, eventId: string) {
 // ---------------------------------------------------------------------------
 // Get current user's sponsor profile
 // ---------------------------------------------------------------------------
-export async function getMySponsorProfile(request: Request) {
-	const supabase = createClient(request);
-
-	const { data, error } = await supabase
-		.from("sponsors")
-		.select("*")
-		.eq("user_id", (supabase as any).auth?.getUser?.())
-		.single();
-
-	if (error) {
-		return { profile: null, error: error.message };
-	}
-
-	return { profile: data as unknown as Sponsor, error: null };
+export async function getMySponsorProfile(request:Request) {
+ const supabase=createClient(request);const {data:{user},error:authError}=await getVerifiedUser(request,supabase);
+ if(authError||!user)return {profile:null,error:"Sign in again."};
+ const {data,error}=await supabase.from("sponsors").select("*").eq("user_id",user.id).maybeSingle();
+ return {profile:data as Sponsor|null,error:error?.message??null};
 }
 
 // ---------------------------------------------------------------------------

@@ -111,7 +111,6 @@ export async function createRecruiterProfile(request: Request, formData: FormDat
 			industry: data.industry || null,
 			bio: data.bio || null,
 			hiring_intent: data.hiring_intent || null,
-			verified: false,
 		})
 		.select()
 		.single();
