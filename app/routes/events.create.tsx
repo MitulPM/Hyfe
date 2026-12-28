@@ -70,61 +70,56 @@ export default function CreateEvent() {
 						</CardHeader>
 						<CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
 							<div className="col-span-2 md:col-span-1">
-								<Label>Event title</Label>
-								<Input
+								<Label htmlFor="field-title">Event title</Label>
+								<Input id="field-title"
 									name="title"
 									placeholder="e.g. Summer Hackathon 2026"
 									required
 								/>
 							</div>
 							<div className="col-span-2 md:col-span-1">
-								<Label>Summary</Label>
-								<Input name="summary" placeholder="One-line description" />
+								<Label htmlFor="field-summary">Summary</Label>
+								<Input id="field-summary" name="summary" placeholder="One-line description" />
 							</div>
 							<div className="col-span-2">
-								<Label>Description</Label>
-								<Input name="description" placeholder="Full event description" />
+								<Label htmlFor="field-description">Description</Label>
+								<textarea id="field-description" name="description" placeholder="What should participants know?" rows={5} className="w-full mt-2" />
 							</div>
 							<div className="col-span-2 md:col-span-1">
-								<Label>Mode</Label>
-								<Input name="mode" type="text" list="mode-list" defaultValue="in_person" />
-								<datalist id="mode-list">
-									<option value="in_person" />
-									<option value="online" />
-									<option value="hybrid" />
-								</datalist>
+								<Label htmlFor="field-mode">Mode</Label>
+								<select id="field-mode" name="mode" defaultValue="in_person" className="w-full"><option value="in_person">In person</option><option value="online">Online</option><option value="hybrid">Hybrid</option></select>
 							</div>
 							<div className="col-span-2 md:col-span-1">
-								<Label>City</Label>
-								<Input name="city" placeholder="e.g. Berlin" />
+								<Label htmlFor="field-city">City</Label>
+								<Input id="field-city" name="city" placeholder="e.g. Berlin" />
 							</div>
 							<div className="col-span-2 md:col-span-1">
-								<Label>Venue</Label>
-								<Input name="venue" placeholder="e.g. Main Hall" />
+								<Label htmlFor="field-venue">Venue</Label>
+								<Input id="field-venue" name="venue" placeholder="e.g. Main Hall" />
 							</div>
 							<div className="col-span-2 md:col-span-1">
-								<Label>Timezone</Label>
-								<Input name="timezone" placeholder="UTC" defaultValue="UTC" />
+								<Label htmlFor="field-timezone">Timezone</Label>
+								<Input id="field-timezone" name="timezone" placeholder="UTC" defaultValue="UTC" />
 							</div>
 							<div className="col-span-2 md:col-span-1">
-								<Label>Starts at (UTC)</Label>
-								<Input name="starts_at" type="datetime-local" />
+								<Label htmlFor="field-starts_at">Starts at (UTC)</Label>
+								<Input id="field-starts_at" name="starts_at" type="datetime-local" />
 							</div>
 							<div className="col-span-2 md:col-span-1">
-								<Label>Ends at (UTC)</Label>
-								<Input name="ends_at" type="datetime-local" />
+								<Label htmlFor="field-ends_at">Ends at (UTC)</Label>
+								<Input id="field-ends_at" name="ends_at" type="datetime-local" />
 							</div>
 							<div className="col-span-2 md:col-span-1">
-								<Label>Capacity (0 = unlimited)</Label>
-								<Input name="capacity" type="number" defaultValue="0" min="0" />
+								<Label htmlFor="field-capacity">Capacity (0 = unlimited)</Label>
+								<Input id="field-capacity" name="capacity" type="number" defaultValue="0" min="0" />
 							</div>
 							<div className="col-span-2 md:col-span-1">
-								<Label>Min team size</Label>
-								<Input name="team_min" type="number" defaultValue="1" min="1" />
+								<Label htmlFor="field-team_min">Min team size</Label>
+								<Input id="field-team_min" name="team_min" type="number" defaultValue="1" min="1" />
 							</div>
 							<div className="col-span-2 md:col-span-1">
-								<Label>Max team size</Label>
-								<Input name="team_max" type="number" defaultValue="1" min="1" />
+								<Label htmlFor="field-team_max">Max team size</Label>
+								<Input id="field-team_max" name="team_max" type="number" defaultValue="1" min="1" />
 							</div>
 							<div className="col-span-2 md:col-span-1">
 								<div className="flex items-center gap-2">

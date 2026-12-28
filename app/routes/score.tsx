@@ -125,9 +125,9 @@ export default function ScoreSubmission() {
 									</CardHeader>
 									<CardContent className="space-y-3">
 										<div className="flex gap-3">
-											<Label>Points</Label>
+											<Label htmlFor={`criterion_${c.id}`}>Points</Label>
 											<Input
-												name={`criterion_${c.id}`}
+												id={`criterion_${c.id}`} name={`criterion_${c.id}`}
 												type="number"
 												min="0"
 												max={c.max_points}
@@ -139,8 +139,8 @@ export default function ScoreSubmission() {
 											</span>
 										</div>
 										<div>
-											<Label>Notes</Label>
-											<Input name={`notes_${c.id}`} defaultValue={existing?.notes ?? ""} />
+											<Label htmlFor={`notes_${c.id}`}>Notes</Label>
+											<Input id={`notes_${c.id}`} name={`notes_${c.id}`} defaultValue={existing?.notes ?? ""} />
 										</div>
 									</CardContent>
 								</Card>

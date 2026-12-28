@@ -1,21 +1,7 @@
 import { Link, useSearchParams } from "react-router";
-
+import { ArrowRight, ArrowUpRight, ShieldCheck } from "lucide-react";
+import { Brand } from "../components/brand";
 export default function Login() {
-	const [params] = useSearchParams();
-	const failed = params.has("error");
-	return (
-		<div className="min-h-screen flex items-center justify-center bg-muted-surface/50 p-6">
-			<div className="w-full max-w-sm border border-border bg-raised-surface rounded-xl p-8 space-y-6">
-				<Link to="/" className="font-semibold tracking-tight text-primary-text">Hyfe</Link>
-				<div className="space-y-2">
-					<h1 className="text-2xl font-bold text-primary-text">{failed ? "Sign-in didn’t finish" : "Sign in to Hyfe"}</h1>
-					<p className="text-sm text-muted-text" role={failed ? "alert" : undefined}>
-						{failed ? "Please try signing in again. If the issue persists, contact support." : "Continue with your Google account to access your workspace."}
-					</p>
-				</div>
-				<a href="/auth/login" className="flex items-center justify-center rounded-md border border-border px-4 py-3 text-sm font-medium text-primary-text hover:bg-muted-surface focus-visible:outline focus-visible:outline-2">Continue with Google</a>
-				<Link to="/events" className="block text-sm text-muted-text hover:underline">Browse events without signing in</Link>
-			</div>
-		</div>
-	);
+ const [params] = useSearchParams(); const failed = params.has("error");
+ return <div className="hyfe-product-theme sign-in-page"><div className="sign-in-art"><Brand/><div className="sign-in-art-copy"><h2>Build what<br/>comes next<span>.</span></h2><p>One place for the people, projects and possibilities of every hackathon.</p></div><div className="sign-in-orbit" aria-hidden="true"><i/><i/><i/></div><div className="sign-in-tag"><ShieldCheck size={17}/> Your workspace. Your choices.</div></div><section className="sign-in-content"><Link to="/" className="sign-in-back">Back to Hyfe <ArrowUpRight size={15}/></Link><div className="sign-in-box"><span className="sign-in-mobile-brand"><Brand/></span><h1>{failed?"Sign-in didn’t finish":"Welcome to Hyfe."}</h1><p role={failed?"alert":undefined}>{failed?"Please try signing in again. If the issue persists, contact support.":"Sign in with your Google account to open your workspace."}</p><a href="/auth/login" className="ButtonTrigger sign-in-google"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19"><path fill="#4285F4" d="M21.8 12.2c0-.7-.1-1.4-.2-2H12v3.9h5.5a4.7 4.7 0 0 1-2 3.1v2.6h3.3c1.9-1.7 3-4.3 3-7.6Z"/><path fill="#34A853" d="M12 22c2.7 0 5-1 6.8-2.2l-3.3-2.6c-.9.6-2.1 1-3.5 1-2.7 0-5-1.8-5.9-4.2H2.7v2.7A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.1 14a6 6 0 0 1 0-4V7.3H2.7A10 10 0 0 0 2 12c0 1.7.3 3.3.7 4.7Z"/><path fill="#EA4335" d="M12 5.8c1.5 0 2.8.5 3.9 1.5l2.9-2.8A9.6 9.6 0 0 0 12 2a10 10 0 0 0-9.3 5.3L6.1 10C7 7.6 9.3 5.8 12 5.8Z"/></svg>Continue with Google <ArrowRight size={17}/></a><Link to="/events" className="sign-in-secondary">Browse events without signing in <ArrowRight size={16}/></Link><p className="sign-in-legal"><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link><Link to="/support">Support</Link></p></div></section></div>
 }

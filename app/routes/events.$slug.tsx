@@ -1,230 +1,26 @@
-import {
-	type ActionFunctionArgs,
-	redirect,
-	useActionData,
-	useLoaderData,
-	Link,
-} from "react-router";
+import { type ActionFunctionArgs, redirect, useActionData, useLoaderData, Link, Form, useNavigation } from "react-router";
+import { ArrowLeft, ArrowUpRight, CalendarDays, MapPin, UsersRound, Clock3, ClipboardCheck, CircleAlert, CheckCircle2 } from "lucide-react";
 import { getPublishedEvent, getMyRegistration } from "../server/queries";
 import { registerForEvent, cancelRegistration } from "../server/commands";
-import { requireAuth } from "../server/auth";
-
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "../components/ui/card";
-import { Button } from "../components/ui/button";
-import { StatusBadge } from "../components/shared";
-
-import { EmptyState } from "../components/shared";
-
-export const loader = async ({ request, params }: { request: Request; params: Record<string, string> }) => {
-	const { event, error } = await getPublishedEvent(request, params.slug!);
-	if (error || !event) {
-		return { event: null, error: error || "Event not found" };
-	}
-
-	let registration = null;
-	let regError = null;
-	try {
-		const result = await getMyRegistration(request, event.id);
-		registration = result.registration;
-		regError = result.error;
-	} catch {
-		// Not authenticated — registration stays null
-	}
-
-	return { event, registration, error: null };
+import { getCurrentUser,hasRole } from "../server/auth";
+import { Notice } from "../components/workspace-ui";
+export const loader = async ({request,params}:ActionFunctionArgs) => {
+ const {event,error}=await getPublishedEvent(request,params.slug!);
+ if(error||!event)return {event:null,error:"This event is not available.",registration:null,regError:null,signedIn:false,isOwner:false,isSponsor:false};
+ const auth=request.headers.get("Cookie")?.includes("auth-token")?await getCurrentUser(request):null;
+ const user=auth?.user;
+ const result=user?await getMyRegistration(request,event.id):null;
+ return {event,error:null,registration:result?.registration??null,regError:result?.error??null,signedIn:!!user,isOwner:user?.id===event.owner_id,isSponsor:!!auth&&hasRole(auth.profile,"sponsor")};
 };
-
-export const action = async ({ request, params }: ActionFunctionArgs) => {
-	const formData = await request.formData();
-	const actionType = formData.get("action");
-
-	if (actionType === "register") {
-		const result = await registerForEvent(request, formData);
-		if (result.error) {
-			return Response.json({ error: result.error }, { status: 400 });
-		}
-		return redirect(`/events/${params.slug}`);
-	}
-
-	if (actionType === "cancel_registration") {
-		const { event } = await getPublishedEvent(request, params.slug!);
-		if (!event) return Response.json({error:"Event not found"},{status:404});
-		const result = await cancelRegistration(request, event.id);
-		if (result.error) {
-			return Response.json({ error: result.error }, { status: 400 });
-		}
-		return redirect(`/events/${params.slug}`);
-	}
-
-	return Response.json({ error: "unknown_action" }, { status: 400 });
+export const action=async({request,params}:ActionFunctionArgs)=>{
+ const formData=await request.formData(),intent=formData.get("action");
+ if(intent==="register") {const result=await registerForEvent(request,formData);if(result.error)return Response.json({error:result.error},{status:400});return redirect(`/events/${params.slug}`);}
+ if(intent==="cancel_registration"){const {event}=await getPublishedEvent(request,params.slug!);if(!event)return Response.json({error:"Event not found"},{status:404});const result=await cancelRegistration(request,event.id);if(result.error)return Response.json({error:result.error},{status:400});return redirect(`/events/${params.slug}`);}
+ return Response.json({error:"unknown_action"},{status:400});
 };
-
-export default function EventDetail() {
-	const { event, registration, error } = useLoaderData() as {
-		event: {
-			id: string;
-			slug: string;
-			title: string;
-			summary: string;
-			description: string;
-			mode: string;
-			city: string;
-			venue: string;
-			timezone: string;
-			starts_at: string | null;
-			ends_at: string | null;
-			capacity: number;
-			team_min: number;
-			team_max: number;
-			judging_enabled: boolean;
-			published_at: string | null;
-			cancelled_at: string | null;
-		};
-		registration: {
-			id: string;
-			event_id: string;
-			user_id: string;
-			status: "registered" | "cancelled";
-			registered_at: string;
-			cancelled_at: string | null;
-		} | null;
-		error: string | null;
-	};
-	const actionData = useActionData() as { error?: string } | undefined;
-
-	if (error || !event) {
-		return (
-			<div className="min-h-screen flex items-center justify-center bg-muted-surface/50 p-4">
-				<div className="bg-raised-surface border border-destructive-dark rounded-lg p-6 text-center max-w-md w-full">
-					<h1 className="text-lg font-medium text-destructive-dark mb-2">
-						{error || "Event not found"}
-					</h1>
-					<p className="text-muted-text text-sm mb-6">
-						The event you requested is not published or does not exist.
-					</p>
-					<Link to="/events" className="ButtonTrigger">
-						Back to events
-					</Link>
-				</div>
-			</div>
-		);
-	}
-
-	const isRegistered = registration?.status === "registered";
-	const isOwner = false; // Would need auth check; kept simple for public view
-
-	const startsAt = event.starts_at ? new Date(event.starts_at).toLocaleString() : "TBD";
-	const endsAt = event.ends_at ? new Date(event.ends_at).toLocaleString() : "TBD";
-
-	return (
-		<div className="min-h-screen flex flex-col">
-
-			<div className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-				{actionData?.error && (
-					<div className="mb-6 p-4 rounded-lg border border-destructive-dark bg-destructive-dark/10 text-destructive-dark text-sm">
-						{actionData.error}
-					</div>
-				)}
-
-				<Card>
-					<CardHeader>
-						<CardTitle>{event.title}</CardTitle>
-						<CardDescription>{event.summary || "No summary provided."}</CardDescription>
-					</CardHeader>
-					<CardContent className="space-y-4">
-						<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-							<div>
-								<h3 className="text-sm font-medium text-muted-text">Description</h3>
-								<p className="text-primary-text">{event.description || "No description provided."}</p>
-							</div>
-							<div>
-								<h3 className="text-sm font-medium text-muted-text">Status</h3>
-								<StatusBadge status="published" />
-							</div>
-						</div>
-
-						<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-							<div>
-								<h3 className="text-sm font-medium text-muted-text">Mode</h3>
-								<p className="text-primary-text">{event.mode.replace("_", " ")}</p>
-							</div>
-							<div>
-								<h3 className="text-sm font-medium text-muted-text">Location</h3>
-								<p className="text-primary-text">
-									{event.city || "TBD"} {event.venue ? `— ${event.venue}` : ""}
-								</p>
-							</div>
-						</div>
-
-						<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-							<div>
-								<h3 className="text-sm font-medium text-muted-text">Starts at</h3>
-								<p className="text-primary-text">{startsAt}</p>
-							</div>
-							<div>
-								<h3 className="text-sm font-medium text-muted-text">Ends at</h3>
-								<p className="text-primary-text">{endsAt}</p>
-							</div>
-						</div>
-
-						<div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-							<div>
-								<h3 className="text-sm font-medium text-muted-text">Capacity</h3>
-								<p className="text-primary-text">
-									{event.capacity === 0 ? "Unlimited" : event.capacity}
-								</p>
-							</div>
-							<div>
-								<h3 className="text-sm font-medium text-muted-text">Team size</h3>
-								<p className="text-primary-text">
-									{event.team_min} – {event.team_max}
-								</p>
-							</div>
-							<div>
-								<h3 className="text-sm font-medium text-muted-text">Judging</h3>
-								<p className="text-primary-text">
-									{event.judging_enabled ? "Enabled" : "Not enabled"}
-								</p>
-							</div>
-							<div>
-								<h3 className="text-sm font-medium text-muted-text">Published</h3>
-								<p className="text-primary-text">
-									{event.published_at ? new Date(event.published_at).toLocaleDateString() : "—"}
-								</p>
-							</div>
-						</div>
-					</CardContent>
-
-					<CardFooter className="flex items-center justify-between gap-4">
-						{isRegistered ? (
-							<>
-								<form action="" method="post">
-									<input type="hidden" name="action" value="cancel_registration" />
-									<Button
-										type="submit"
-										variant="outline"
-										className="w-auto"
-									>
-										Cancel registration
-									</Button>
-								</form>
-								<Link to={`/app/event/${event.id}`} className="ButtonTrigger">Open event workspace</Link>
-								<span className="text-xs text-muted-text">
-									Registered {new Date(registration!.registered_at).toLocaleDateString()}
-								</span>
-							</>
-						) : (
-							<form action="" method="post">
-								<input type="hidden" name="action" value="register" />
-								<input type="hidden" name="event_id" value={event.id} />
-								<Button type="submit" className="w-auto">
-									Register for event
-								</Button>
-							</form>
-						)}
-					</CardFooter>
-				</Card>
-			</div>
-		</div>
-	);
+function date(value:string|null){return value?new Intl.DateTimeFormat("en-GB",{dateStyle:"medium",timeStyle:"short",timeZone:"UTC"}).format(new Date(value))+" UTC":"To be announced";}
+export default function EventDetail(){const {event,registration,error,regError,signedIn,isOwner,isSponsor}=useLoaderData<typeof loader>();const action=useActionData() as {error?:string}|undefined;const pending=useNavigation().state!=="idle";
+ if(!event||error)return <section className="dashboard"><Notice title="Event unavailable" description="It may no longer be published." href="/events" label="Browse events" icon={CircleAlert}/></section>;
+ const registered=registration?.status==="registered";const closed=!!event.ends_at&&Date.parse(event.ends_at)<Date.now();
+ return <section className="dashboard event-detail-workspace"><Link to="/events" className="workspace-back"><ArrowLeft size={16}/> All events</Link><header className="event-detail-heading"><span className="event-format">{event.mode.replaceAll("_"," ")}</span><h1>{event.title}</h1>{event.summary&&<p>{event.summary}</p>}<div><span><CalendarDays size={17}/>{event.starts_at?date(event.starts_at):"Date TBA"}</span><span><MapPin size={17}/>{event.city||"Location TBA"}{event.venue?` · ${event.venue}`:""}</span></div></header><div className="event-detail-grid"><div><section className="overview-section"><header><h2>About the event</h2></header><div className="event-description">{event.description||"The organizer has not added a description yet."}</div></section><section className="overview-section mt-8"><header><h2>Event schedule</h2></header><dl className="event-facts"><div><Clock3 size={18}/><dt>Starts</dt><dd>{date(event.starts_at)}</dd></div><div><Clock3 size={18}/><dt>Ends</dt><dd>{date(event.ends_at)}</dd></div><div><ClipboardCheck size={18}/><dt>Judging</dt><dd>{event.judging_enabled?"Enabled":"Not enabled"}</dd></div></dl></section><section className="overview-section mt-8"><header><h2>Sponsorship</h2></header><Link className="workspace-secondary" to={`/event/sponsors?event=${event.id}`}>View confirmed sponsors <ArrowUpRight size={16}/></Link>{isSponsor&&<Link className="workspace-secondary ml-2" to={`/sponsor/register?event=${event.id}`}>Explore sponsorship packages <ArrowUpRight size={16}/></Link>}</section></div><aside className="dash-panel event-registration"><h2>{registered?"You’re registered":isOwner?"Your event":closed?"Event ended":"Join this event"}</h2><dl className="event-facts"><div><UsersRound size={18}/><dt>Capacity</dt><dd>{event.capacity===0?"Unlimited":event.capacity}</dd></div><div><UsersRound size={18}/><dt>Team size</dt><dd>{event.team_min}–{event.team_max}</dd></div></dl>{action?.error&&<p className="settings-error" role="alert">{action.error}</p>}{regError&&<p className="settings-error" role="alert">Registration status could not be checked. Refresh before proceeding.</p>}{isOwner?<Link className="ButtonTrigger" to={`/app/event/${event.id}`}>Manage event <ArrowUpRight size={16}/></Link>:registered?<><div className="registration-state"><CheckCircle2 size={17}/> Registration confirmed</div><Link className="ButtonTrigger" to={`/app/event/${event.id}`}>Open workspace <ArrowUpRight size={16}/></Link><details><summary>Cancel registration</summary><p>Withdraw your registration from this event.</p><Form method="post"><button type="submit" disabled={pending} className="workspace-secondary" name="action" value="cancel_registration">Confirm cancellation</button></Form></details></>:closed?<p className="overview-muted">This event has ended.</p>:regError?null:!signedIn?<Link className="ButtonTrigger" to="/login">Sign in to register <ArrowUpRight size={16}/></Link>:<Form method="post"><input type="hidden" name="event_id" value={event.id}/><button type="submit" name="action" value="register" className="ButtonTrigger" disabled={pending}>{pending?"Registering…":"Register for event"}<ArrowUpRight size={16}/></button></Form>}</aside></div></section>
 }

@@ -3,7 +3,7 @@ import { cn } from "../../lib/utils";
 
 export function EmptyState({ title, description, action }: { title: string; description?: string; action?: React.ReactNode }) {
 	return (
-		<div className="flex flex-col items-center justify-center py-12 text-center">
+		<div className="shared-empty flex flex-col items-center justify-center py-12 text-center">
 			<h2 className="text-lg font-medium text-primary-text">{title}</h2>
 			{description && <p className="text-muted-text mt-2 max-w-xs">{description}</p>}
 			{action && <div className="mt-6">{action}</div>}
@@ -13,7 +13,7 @@ export function EmptyState({ title, description, action }: { title: string; desc
 
 export function ErrorState({ title, description, onRetry }: { title: string; description?: string; onRetry?: () => void }) {
 	return (
-		<div className="flex flex-col items-center justify-center py-12 text-center">
+		<div className="shared-empty flex flex-col items-center justify-center py-12 text-center">
 			<h2 className="text-lg font-medium text-primary-text">{title}</h2>
 			{description && <p className="text-muted-text mt-2 max-w-xs">{description}</p>}
 			{onRetry && (
@@ -27,7 +27,7 @@ export function ErrorState({ title, description, onRetry }: { title: string; des
 
 export function Loading() {
 	return (
-		<div className="flex flex-col items-center justify-center py-12 text-center">
+		<div className="shared-empty flex flex-col items-center justify-center py-12 text-center">
 			<div className="h-8 w-8 rounded-full border-4 border-border border-t-primary-text animate-spin" />
 			<p className="text-muted-text mt-4 text-sm">Loading...</p>
 		</div>
@@ -50,7 +50,7 @@ export function StatusBadge({ status }: { status: string }) {
 	};
 	return (
 		<span className={`text-xs font-medium px-2.5 py-0.5 rounded-full ${variantMap[status] || variantMap.pending}`}>
-			{status}
+			{status.replaceAll("_", " ")}
 		</span>
 	);
 }

@@ -1,3 +1,5 @@
+import { MessageSquare, CircleAlert } from "lucide-react";
+import { Heading, Notice, Row } from "../components/workspace-ui";
 import { Link, useLoaderData } from "react-router";
 import { listMyConversations } from "../server/queries";
 import { requireAuth } from "../server/auth";
@@ -12,74 +14,7 @@ export const loader = async ({ request }: { request: Request }) => {
 	return { conversations, error };
 };
 
-export default function Conversations() {
-	const { conversations, error } = useLoaderData() as {
-		conversations: Array<{
-			id: string;
-			event_id: string;
-			type: string;
-			created_at: string;
-			events?: { title: string; slug: string };
-		}>;
-		error: string | null;
-	};
-
-	if (error) {
-		return (
-			<div className="min-h-screen flex items-center justify-center bg-muted-surface/50 p-4">
-				<div className="bg-raised-surface border border-destructive-dark rounded-lg p-6 text-center max-w-md w-full">
-					<h1 className="text-lg font-medium text-destructive-dark mb-2">Unable to load conversations</h1>
-					<p className="text-muted-text text-sm mb-6">{error}</p>
-				</div>
-			</div>
-		);
-	}
-
-	if (!conversations || conversations.length === 0) {
-		return (
-			<div className="min-h-screen flex flex-col">
-
-				<div className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-					<EmptyState
-						title="No conversations"
-						description="Start a conversation with an event organizer or team member."
-						action={
-							<Link to="/events" className="text-sm text-primary-text hover:underline">
-								Browse events
-							</Link>
-						}
-					/>
-				</div>
-			</div>
-		);
-	}
-
-	return (
-		<div className="min-h-screen flex flex-col">
-
-			<div className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-				<div className="mb-8">
-					<h1 className="text-2xl font-bold text-primary-text">Messages</h1>
-					<p className="text-muted-text mt-2">
-						Your conversations with organizers and team members.
-					</p>
-				</div>
-
-				<div className="space-y-3">
-					{conversations.map((c) => (
-						<Card key={c.id}>
-							<CardHeader>
-								<Link to={`/conversations/${c.id}`}>
-									<CardTitle>{c.events?.title || "Conversation"}</CardTitle>
-									<CardDescription>
-										{`${c.type} · ${new Date(c.created_at).toLocaleDateString()}`}
-									</CardDescription>
-								</Link>
-							</CardHeader>
-						</Card>
-					))}
-				</div>
-			</div>
-		</div>
-	);
+export default function Conversations(){
+ const {conversations,error}=useLoaderData() as {conversations:Array<{id:string;event_id:string;type:string;created_at:string;events?:{title:string;slug:string}}>;error:string|null};
+ return <section className="dashboard inbox-page"><Heading title="Messages" description="Conversations with your event organizers and teammates."/>{error?<Notice title="Messages unavailable" description="Refresh the page to try again." icon={CircleAlert}/>:!(conversations??[]).length?<Notice title="No conversations yet" description="Conversations associated with your events or teams will appear here." href="/app/events" label="My events" icon={MessageSquare}/>:<div className="overview-list">{conversations.map(c=><Row key={c.id} title={c.events?.title??"Conversation"} detail={`${c.type.replaceAll("_"," ")} · ${new Date(c.created_at).toLocaleDateString()}`} to={`/conversations/${c.id}`} icon={MessageSquare}/>)}</div>}</section>
 }

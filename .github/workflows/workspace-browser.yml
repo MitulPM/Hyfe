@@ -1,0 +1,32 @@
+name: Workspace browser qualification
+on:
+  pull_request:
+    branches: [main]
+    paths: ["app/**", "tests/fixtures/workspace/**", "tests/e2e/workspace-design.spec.ts", "vite.workspace.config.ts", "playwright.workspace.config.ts", ".github/workflows/workspace-browser.yml"]
+  push:
+    branches: [main]
+    paths: ["app/**", "tests/fixtures/workspace/**", "tests/e2e/workspace-design.spec.ts", "vite.workspace.config.ts", "playwright.workspace.config.ts", ".github/workflows/workspace-browser.yml"]
+permissions:
+  contents: read
+jobs:
+  workspace-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "24"}
+      - run: npm install -g pnpm@11.25.0
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - run: pnpm exec playwright install chromium firefox
+      - run: pnpm exec playwright test --config playwright.workspace.config.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: workspace-visual-evidence
+          path: test-results/
+          retention-days: 7

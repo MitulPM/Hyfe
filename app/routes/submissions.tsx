@@ -12,11 +12,11 @@ export const loader = async ({ request, params }: { request: Request; params: Re
 	await requireAuth(request);
 	const { submission, error: subError } = await getMyTeamSubmission(request, scopedId(request));
 	const { announcements, error: annError } = await listEventAnnouncements(request, scopedId(request));
-	return { submission, announcements, error: subError || annError };
+	return { submission, announcements, error: subError || annError, eventId: scopedId(request) };
 };
 
 export default function Submissions() {
-	const { submission, announcements, error } = useLoaderData() as {
+	const { submission, announcements, error, eventId } = useLoaderData() as {
 		submission: {
 			id: string;
 			event_id: string;
@@ -38,7 +38,7 @@ export default function Submissions() {
 			created_at: string;
 			profiles?: { display_name: string };
 		}>;
-		error: string | null;
+		error: string | null; eventId: string;
 	};
 
 	if (error) {
@@ -117,7 +117,7 @@ export default function Submissions() {
 								title="No submission yet"
 								description="Create a submission draft for your team."
 								action={
-									<Link to="/submissions/create" className="ButtonTrigger">
+									<Link to={`/submissions/create?event=${eventId}`} className="ButtonTrigger">
 										Create submission
 									</Link>
 								}

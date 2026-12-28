@@ -110,22 +110,22 @@ export default function SponsorProfile() {
 						</CardHeader>
 						<CardContent className="space-y-6">
 							<div>
-								<Label>Company name</Label>
-								<Input name="company_name" value={profile.company_name} required />
+								<Label htmlFor="field-company_name">Company name</Label>
+								<Input id="field-company_name" name="company_name" value={profile.company_name} required />
 							</div>
 							<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 								<div>
-									<Label>Company website</Label>
-									<Input name="company_website" type="url" value={profile.company_website} placeholder="https://company.com" />
+									<Label htmlFor="field-company_website">Company website</Label>
+									<Input id="field-company_website" name="company_website" type="url" value={profile.company_website} placeholder="https://company.com" />
 								</div>
 								<div>
-									<Label>Company size</Label>
-									<Input name="company_size" value={profile.company_size} placeholder="e.g. 51-200" />
+									<Label htmlFor="field-company_size">Company size</Label>
+									<Input id="field-company_size" name="company_size" value={profile.company_size} placeholder="e.g. 51-200" />
 								</div>
 							</div>
 							<div>
-								<Label>Industry</Label>
-								<Input name="industry" value={profile.industry} placeholder="e.g. Technology, Healthcare" />
+								<Label htmlFor="field-industry">Industry</Label>
+								<Input id="field-industry" name="industry" value={profile.industry} placeholder="e.g. Technology, Healthcare" />
 							</div>
 						</CardContent>
 					</Card>
@@ -139,16 +139,16 @@ export default function SponsorProfile() {
 						</CardHeader>
 						<CardContent className="space-y-6">
 							<div>
-								<Label>Company bio</Label>
-								<textarea
+								<Label htmlFor="field-bio">Company bio</Label>
+								<textarea id="field-bio"
 									name="bio"
 									className="w-full min-h-[100px] rounded-lg border border-input bg-background px-3 py-2 text-sm text-primary-text placeholder:text-muted-text focus:outline-none focus:ring-2 focus:ring-accent"
 									value={profile.bio}
 								></textarea>
 							</div>
 							<div>
-								<Label>Sponsorship intent</Label>
-								<textarea
+								<Label htmlFor="field-sponsorship_intent">Sponsorship intent</Label>
+								<textarea id="field-sponsorship_intent"
 									name="sponsorship_intent"
 									className="w-full min-h-[100px] rounded-lg border border-input bg-background px-3 py-2 text-sm text-primary-text placeholder:text-muted-text focus:outline-none focus:ring-2 focus:ring-accent"
 									value={profile.sponsorship_intent}

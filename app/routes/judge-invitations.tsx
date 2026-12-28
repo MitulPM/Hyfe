@@ -108,8 +108,8 @@ export default function JudgeInvitations() {
 						</CardHeader>
 						<CardContent className="space-y-4">
 							<div>
-								<Label>Judge user ID</Label>
-								<Input name="invitee_id" placeholder="User ID" required />
+								<Label htmlFor="field-invitee_id">Judge user ID</Label>
+								<Input id="field-invitee_id" name="invitee_id" placeholder="User ID" required />
 							</div>
 						</CardContent>
 						<CardFooter className="flex justify-end">

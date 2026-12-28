@@ -16,7 +16,7 @@ import { Label } from "../components/ui/input";
 import { EmptyState } from "../components/shared";
 
 export const loader = async ({ request }: ActionFunctionArgs) => {
-	const d=await getWorkspaceData(request);return {teams:d.teams,selected:new URL(request.url).searchParams.get("team")??""};
+	const d=await getWorkspaceData(request);const params=new URL(request.url).searchParams;const event=params.get("event");const teams=event?d.teams.filter(t=>t.event_id===event):d.teams;return {teams,selected:params.get("team")??(teams.length===1?teams[0].id:"")};
 };
 
 export const action = async ({ request }: ActionFunctionArgs) => {
@@ -68,20 +68,20 @@ export default function CreateSubmission() {
 						<CardContent className="space-y-6">
 							<div><Label htmlFor="team_id">Team</Label><select id="team_id" name="team_id" defaultValue={selected} required className="w-full mt-2"><option value="" disabled>Select your team</option>{teams.map(t=><option key={t.id} value={t.id}>{t.name}{t.events?` · ${t.events.title}`:""}</option>)}</select>{!teams.length&&<p className="text-sm text-muted-text mt-2">Join an event team first.</p>}</div>
 							<div>
-								<Label>Title</Label>
-								<Input name="title" placeholder="e.g. Project Nebula" required />
+								<Label htmlFor="field-title">Title</Label>
+								<Input id="field-title" name="title" placeholder="e.g. Project Nebula" required />
 							</div>
 							<div>
-								<Label>Description</Label>
-								<Input name="description" placeholder="What does your project do?" />
+								<Label htmlFor="field-description">Description</Label>
+								<textarea id="field-description" name="description" placeholder="What does your project do?" rows={4} className="w-full"/>
 							</div>
 							<div>
-								<Label>Repository URL</Label>
-								<Input name="repo_url" type="url" placeholder="https://github.com/team/repo" />
+								<Label htmlFor="field-repo_url">Repository URL</Label>
+								<Input id="field-repo_url" name="repo_url" type="url" placeholder="https://github.com/team/repo" />
 							</div>
 							<div>
-								<Label>Demo URL</Label>
-								<Input name="demo_url" type="url" placeholder="https://demo.example.com" />
+								<Label htmlFor="field-demo_url">Demo URL</Label>
+								<Input id="field-demo_url" name="demo_url" type="url" placeholder="https://demo.example.com" />
 							</div>
 						</CardContent>
 						<CardFooter className="flex justify-end">
