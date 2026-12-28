@@ -66,7 +66,8 @@ function ribbonGeometry(curve:THREE.CatmullRomCurve3,width:number){
 export function mountCircuit(host:HTMLDivElement,onReady:()=>void,onFallback:()=>void,reduced:boolean,canvas:HTMLCanvasElement,context:WebGL2RenderingContext) {
  const renderer=new THREE.WebGLRenderer({canvas,context,alpha:true,antialias:true,powerPreference:"low-power"});
  renderer.setClearColor(0x000000,0);
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.45));
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));
+ renderer.transmissionResolutionScale=.65;
  renderer.toneMapping=THREE.ACESFilmicToneMapping;
  renderer.toneMappingExposure=.88;
  const scene=new THREE.Scene();

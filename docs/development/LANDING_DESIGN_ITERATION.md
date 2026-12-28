@@ -55,3 +55,5 @@ Reference framework: [GSAP matchMedia](https://gsap.com/docs/v3/GSAP/gsap.matchM
 - The browser used for the local visual review could not create WebGL; the shader path is not considered verified until the dedicated runner checks it. The 20 decisions are planning revisions, not a claim that twenty separate deployed designs were tested.
 
 - Owner's real-device feedback: the 3D object was right but brightened too much after 3–4 seconds. Reduced exposure, light intensity and emissive power, kept geometry unchanged, and added a gentle handoff from the fallback to the real render. Actual post-fix owner-device appearance remains to verify.
+
+- The first separate CI run passed reduced motion and the actual WebGL render test (including screenshot evidence); its combined desktop/phone test timed out waiting for first-load hydration on a cold Vite dev server. The next gate exercises the prebuilt Worker, separates viewports and adds a screenshot-based brightness measurement across the owner-reported startup interval.
