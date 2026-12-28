@@ -1,0 +1,48 @@
+# Hyfe landing — Neon Circuit design iteration
+
+## Reference audit
+
+Two text-source passes were requested for the supplied 51 URLs; the second collected headings deeper in each page. Five endpoints were unavailable (Offbrand, Read.cv, Godly, Awwwards and Land-book). Browser inspection was separately attempted for Blood, Gamma, Lovable, Linear, Raycast, Vercel, Resend, Rive, Spline, Lusion and Bruno Simon. Some animations did not load in the cloud browser and some stepped scrolls did not reach the footer. This is not a claim of twice-scrolled visual acceptance for every reference.
+
+- Blood: meaningful controls next to working examples, compact explanation and explicit maturity.
+- Linear, Cursor, Railway, Attio, Huly, Supabase, Clerk, Warp, Mintlify, Vercel and Cal: concrete product artifacts and workflow sequences rather than decorative icon-card stacks.
+- Raycast and Resend: restrained black compositions with concentrated lighting, recognizable artifacts and a direct action; contrast and a coherent journey provide premium character.
+- Gamma, Lovable, Bolt, v0, Framer, Pitch, Figma, ElevenLabs, Runway and Superhuman: start with a clear value proposition or input, then show differentiated outcomes, product control and proof. Hyfe does not have verified customer logos, testimonials or growth metrics, so no invented social proof.
+- Rive, Spline, Lusion, Active Theory, Bruno Simon, Studio Freight: visual interaction as a subject; fallbacks are essential (several 3D sites returned blank/loading visuals in the cloud browser). No scroll-jacking or loading gate.
+- Nothing, Apple, Stripe, Arc, Midjourney, Perplexity, Cosmos and Layers: focused storytelling and distinct product identity; reserve high contrast for the dominant object/action. Arc's current homepage is a farewell, not a new-product sales reference.
+- Landing.love, Lapa Ninja, Landingfolio, Siteinspire, Minimal Gallery, One Page Love, Supahero and SaaS Landing Page: categorized section and hero inspiration; not a mandate to duplicate designs.
+
+## Twenty design-plan revision decisions
+
+The following is a sequence of distinct design decisions, not 20 claims of shipped visual variations.
+
+01. Reject the inherited dark-green-and-paper palette; make black the actual stage.
+02. Reject oversized green text as the principal brand treatment; reserve acid lime for actions, energy and live states.
+03. Replace static banner photography with a live sculptural subject.
+04. Shape the subject as stacked glass layers, flowing ribbons and an illuminated core: individual effort converging into a shared event.
+05. Replace arbitrary motion with directional light moving toward the core and gentle pointer response.
+06. Preserve readable content during loading and graphics failure; provide a real procedural DOM/CSS scene, not a static image.
+07. Constrain hero copy to a concise offer and two truthful actions. Name hackathons in the headline.
+08. Use asymmetry and strong negative space; art should not sit beneath body text.
+09. Make mobile a different composition: headline and actions first, art below; no tiny desktop shrink.
+10. Put a tangible product interaction immediately after the hero, not a manifesto of generic claims.
+11. Retain the existing real state machine for the example walk-through; style as a dark workspace rather than hallucinate a dashboard.
+12. Carry the event record through participant, team, submission and review; retain explicit simulated data.
+13. Make organizers a distinct narrative beat with a focused event operations artifact.
+14. Replace disconnected role cards and repeated tabs with an event-centric network and a selected role's three steps.
+15. Give project outcomes a visual treatment of their own, with the sample evidence clearly identified rather than a fake testimonial.
+16. Explain privacy via specific choices and boundaries, not an unsupported security badge or blanket promise.
+17. Give FAQ and footer a more functional role; keep the final CTA direct and preserve all legal routes.
+18. Use GSAP ScrollTrigger for scoped reveal and scrubbed depth; no native-scroll replacement, no animated essential text hidden on first paint.
+19. Use native WebGL/Three plus a custom GLSL energy material; cap resolution, stop offscreen, honor reduced motion and dispose resources.
+20. Require deployed visual inspection, desktop interactions, responsive/keyboard checks when available, and a second corrective code pass; remain explicit about unverified parts.
+
+## Acceptance gates
+- Hero is rendered from geometry and light; no static hero assets, even in WebGL fallback.
+- Primary CTA leads to published event discovery; secondary action opens the interactive demo.
+- Example actions have no real data side effects; reset and role selectors remain functional.
+- Real-time effects are decorative to screen readers, respect reduced motion and stop offscreen.
+- Correct MIME, clean build, no overflow at target desktop/phone widths, no broken navigation, no fabricated adoption data.
+- Qualification distinguishes browser-observed WebGL, CSS fallback, mobile emulation and local tests.
+
+Reference framework: [GSAP matchMedia](https://gsap.com/docs/v3/GSAP/gsap.matchMedia%28%29/), [ScrollTrigger](https://gsap.com/docs/v3/Plugins/ScrollTrigger/), and [Three.js material guide](https://threejs.org/manual/pages/materials.html).
