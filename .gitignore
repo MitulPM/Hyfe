@@ -201,3 +201,23 @@ dist
 ### React Router ###
 .react-router/
 /build/
+
+### Local AI development tools ###
+# Keep personal agent skills, commands and local tool state out of the public tree.
+/.agents/
+/.claude/
+/.hermes/
+/.codex/
+/.cursor/
+/.gemini/
+/.opencode/
+
+### Generated browser-test artifacts ###
+/playwright-report/
+/test-results/
+/playwright/.cache/
+/playwright/.auth/
+
+### Supabase local CLI state ###
+/supabase/.temp/
+/supabase/.branches/
