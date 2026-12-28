@@ -81,17 +81,40 @@ export async function getCurrentUser(request: Request) {
 		return { user: null, profile: null, error: error?.message ?? "not_authenticated" };
 	}
 
-	// Fetch the profile (RLS allows self read)
-	const { data: profile, error: profileError } = await supabase
-		.from("profiles")
+	// A verified Auth identity may predate its application profile. Match the
+	// actual grantee FK, and distinguish a missing row from a failed query.
+	const readProfile = () => supabase.from("profiles")
 		.select("*, role_grants!role_grants_user_id_fkey(role, revoked_at), privacy_settings(talent_visible, recruiter_contact_consent)")
 		.eq("id", user.id)
-		.single();
+		.maybeSingle();
+	let { data: profile, error: profileError } = await readProfile();
+	if (profileError) return { user, profile: null, error: profileError.message };
 
-	if (profileError) {
-		return { user, profile: null, error: profileError.message };
+	if (!profile) {
+		const name = [user.user_metadata?.full_name, user.user_metadata?.name]
+			.find((value): value is string => typeof value === "string" && value.trim().length > 0);
+		// The self-insert RLS policy binds this row to the verified auth.uid().
+		// Ignore duplicate inserts: retries/concurrent requests cannot overwrite
+		// an existing profile or alter its identity kind or role grants.
+		const { error: createError } = await supabase.from("profiles").upsert({
+			id: user.id,
+			display_name: name?.trim().slice(0, 120) || "Participant",
+		}, { onConflict: "id", ignoreDuplicates: true });
+		if (createError) return { user, profile: null, error: createError.message };
 	}
 
+	if (!profile || !profile.privacy_settings) {
+		// Missing settings start private. Never overwrite an existing consent choice.
+		const { error: privacyError } = await supabase.from("privacy_settings").upsert({
+			user_id: user.id,
+			talent_visible: false,
+			recruiter_contact_consent: false,
+		}, { onConflict: "user_id", ignoreDuplicates: true });
+		if (privacyError) return { user, profile: null, error: privacyError.message };
+		({ data: profile, error: profileError } = await readProfile());
+	}
+
+	if (profileError || !profile) return { user, profile: null, error: profileError?.message ?? "Unable to initialize your profile" };
 	return { user, profile, error: null };
 }
 
