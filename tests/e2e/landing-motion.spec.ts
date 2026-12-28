@@ -66,24 +66,31 @@ async function brightness(page:Page,png:Buffer){
   const n=rgba.length/4;return {brightFraction:bright/n,visibleFraction:visible/n,mean:mean/n};
  },png.toString("base64"));
 }
-test("WebGL scene renders and avoids excessive brightness after startup",async({page},testInfo)=>{
+test("owner-selected first sculpture persists after hydration and four seconds",async({page},testInfo)=>{
  await page.setViewportSize({width:1200,height:800});
- const errors:string[]=[];
- page.on("console",message=>{if(message.type()==="error"&&/WebGL|shader|THREE/i.test(message.text()))errors.push(message.text())});
+ const graphicsRequests:string[]=[];
+ page.on("request",request=>{if(/hero-circuit|three[.-]/i.test(request.url()))graphicsRequests.push(request.url())});
  await ready(page);
- await expect(page.locator(".neon-scene")).toHaveAttribute("data-renderer","webgl",{timeout:30000});
- const canvas=page.locator("canvas.neon-webgl");await expect(canvas).toBeVisible();
- await page.waitForTimeout(700); // let fallback-to-WebGL crossfade finish
- const a=await canvas.screenshot({path:testInfo.outputPath("webgl-start.png")});
- await page.waitForTimeout(4000); // owner observed the change after 3–4 seconds
- const b=await canvas.screenshot({path:testInfo.outputPath("webgl-after-4s.png")});
- const first=await brightness(page,a),later=await brightness(page,b);
- console.log("WebGL luminance samples",JSON.stringify({first,later}));
- expect(first.visibleFraction).toBeGreaterThan(.035);
- expect(later.visibleFraction).toBeGreaterThan(.035);
- expect(later.brightFraction).toBeLessThan(.08);
- expect(later.brightFraction-first.brightFraction).toBeLessThan(.025);
- expect(errors).toEqual([]);
- const hero=await page.screenshot({path:testInfo.outputPath("webgl-hero.png")});
- await logPreview(page,hero,"WEBGL_AFTER_4S");
+ const scene=page.locator(".neon-scene");
+ await expect(scene).toHaveAttribute("data-renderer","css");
+ await expect(scene.locator(".neon-fallback-layer")).toHaveCount(4);
+ await expect(scene.locator("canvas,img")).toHaveCount(0);
+ const first=await scene.screenshot({path:testInfo.outputPath("sculpture-start.png")});
+ await page.waitForTimeout(4000); // user saw an unwanted change after this interval
+ await expect(scene).toHaveAttribute("data-renderer","css");
+ await expect(scene.locator(".neon-fallback-layer")).toHaveCount(4);
+ await expect(scene.locator("canvas,img")).toHaveCount(0);
+ const later=await scene.screenshot({path:testInfo.outputPath("sculpture-after-4s.png")});
+ const a=await brightness(page,first),b=await brightness(page,later);
+ console.log("CSS sculpture luminance samples",JSON.stringify({first:a,later:b}));
+ expect(a.visibleFraction).toBeGreaterThan(.035);
+ expect(b.visibleFraction).toBeGreaterThan(.035);
+ expect(b.brightFraction).toBeLessThan(.08);
+ expect(b.brightFraction-a.brightFraction).toBeLessThan(.025);
+ expect(graphicsRequests).toEqual([]);
+ const bounds=await scene.boundingBox();if(!bounds)throw new Error("Missing sculpture bounds");
+ await page.mouse.move(bounds.x+bounds.width*.7,bounds.y+bounds.height*.5);
+ await expect.poll(()=>scene.evaluate(el=>(el as HTMLElement).style.getPropertyValue("--scene-pointer-x"))).not.toBe("");
+ const hero=await page.screenshot({path:testInfo.outputPath("owner-selected-hero.png")});
+ await logPreview(page,hero,"CSS_AFTER_4S");
 });
