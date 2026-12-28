@@ -16,9 +16,8 @@ export type ModeAccount={name:string;roles:string[];identityKind:IdentityKind|nu
 export function mayUseMode(account:ModeAccount,mode:WorkspaceMode){
  if(mode==="participant")return isStudent(account.identityKind);
  if(mode==="organizer")return isStudent(account.identityKind)&&account.roles.includes("organizer");
- // Active grants remain authoritative for existing manually-approved accounts;
- // identity mismatches require operator review, never self-service elevation.
- return account.roles.includes(mode);
+ // Professional identity kinds are distinct; legacy mismatches are held for operator review.
+ return account.identityKind===mode&&account.roles.includes(mode);
 }
 export function mayRequestMode(account:ModeAccount,mode:WorkspaceMode){return mode==="organizer"?isStudent(account.identityKind):mode==="recruiter"||mode==="sponsor"?account.identityKind===mode:false;}
 export function modeForLocation(path:string,search=""):WorkspaceMode {

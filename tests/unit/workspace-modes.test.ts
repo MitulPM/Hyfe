@@ -5,7 +5,7 @@ describe("four workspace modes, three identity types",()=>{
  const student:ModeAccount={name:"Student",identityKind:"student",roles:[],adultAttested:true};
  it("shares student identity and refuses self-elevation",()=>{
   expect(initialKind("organizer")).toBe("student");expect(initialKind("participant")).toBe("student");
-  expect(mayUseMode(student,"participant")).toBe(true);expect(mayUseMode(student,"organizer")).toBe(false);expect(mayRequestMode(student,"organizer")).toBe(true);expect(mayRequestMode(student,"recruiter")).toBe(false);
+  expect(mayUseMode(student,"participant")).toBe(true);expect(mayUseMode(student,"organizer")).toBe(false);expect(mayRequestMode(student,"organizer")).toBe(true);expect(mayRequestMode(student,"recruiter")).toBe(false);expect(mayUseMode({...student,roles:["recruiter"]},"recruiter")).toBe(false);
   expect(mayUseMode({...student,roles:["organizer"]},"organizer")).toBe(true);
  });
  it("requires active grants from the verified projection",()=>{

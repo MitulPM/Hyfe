@@ -30,7 +30,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' SET row_security=off AS 
 $$;
 CREATE OR REPLACE FUNCTION hyfe_private.active_role(p_role text) RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' SET row_security=off AS $$
- SELECT hyfe_private.adult_attested() AND EXISTS(SELECT 1 FROM public.role_grants r WHERE r.user_id=(SELECT auth.uid()) AND r.role=p_role AND r.revoked_at IS NULL);
+ SELECT hyfe_private.adult_attested() AND EXISTS(SELECT 1 FROM public.role_grants r WHERE r.user_id=(SELECT auth.uid()) AND r.role=p_role AND r.revoked_at IS NULL) AND EXISTS(SELECT 1 FROM public.profiles p WHERE p.id=(SELECT auth.uid()) AND ((p_role='organizer' AND p.identity_kind IN ('student','organizer')) OR p.identity_kind=p_role OR p_role='operator'));
 $$;
 REVOKE ALL ON FUNCTION hyfe_private.adult_attested(),hyfe_private.adult_student(),hyfe_private.active_role(text) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION hyfe_private.adult_attested(),hyfe_private.adult_student(),hyfe_private.active_role(text) TO authenticated;
