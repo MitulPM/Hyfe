@@ -1,3 +1,4 @@
+import { RouteForm } from "../components/route-form";
 import {
 	type ActionFunctionArgs,
 	redirect,
@@ -17,7 +18,7 @@ import { Label } from "../components/ui/input";
 import { EmptyState } from "../components/shared";
 
 export const loader = async ({ request }: ActionFunctionArgs) => {
-	const d = await getWorkspaceData(request);
+	const d = await getWorkspaceData(request,["events","teams"]);
 	return { events: d.registered.flatMap(r=>r.events&&r.events.published_at&&!r.events.cancelled_at&&!d.teams.some(t=>t.event_id===r.event_id)?[r.events]:[]), selected:new URL(request.url).searchParams.get("event")??"" };
 };
 
@@ -59,7 +60,7 @@ export default function CreateTeam() {
 					</div>
 				)}
 
-				<form method="post">
+				<RouteForm method="post">
 					<Card className="p-6">
 						<CardHeader>
 							<CardTitle>Team details</CardTitle>
@@ -84,7 +85,7 @@ export default function CreateTeam() {
 							</Button>
 						</CardFooter>
 					</Card>
-				</form>
+				</RouteForm>
 			</div>
 		</div>
 	);

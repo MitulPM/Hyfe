@@ -1,3 +1,4 @@
+import { RouteForm } from "../components/route-form";
 import { scopedId } from "../server/event-scope";
 import {
 	type ActionFunctionArgs,
@@ -154,11 +155,11 @@ export default function SponsorTiers() {
 									</div>
 								</CardContent>
 								<CardFooter className="flex justify-end gap-2">
-									<form method="post">
+									<RouteForm method="post">
 										<input type="hidden" name="action" value="update" />
 										<input type="hidden" name="tier_id" value={tier.id} />
 										<Button type="submit" variant="outline" size="sm">Edit</Button>
-									</form>
+									</RouteForm>
 								</CardFooter>
 							</Card>
 						))}

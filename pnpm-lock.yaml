@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@fontsource-variable/inter':
+        specifier: 6.0.1
+        version: 6.0.1
       '@hookform/resolvers':
         specifier: ^7.0.25
         version: 7.0.25(react-hook-form@7.94.0(@types/react@19.2.7)(react@19.2.1))(valibot@1.6.0(typescript@5.9.3))(zod@4.6.7)
@@ -695,6 +698,9 @@ packages:
 
   '@floating-ui/utils@0.2.13':
     resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
+
+  '@fontsource-variable/inter@6.0.1':
+    resolution: {integrity: sha512-VFakf7imBMTVCdtuReS2pq/Bg7oD+aN6iEl50LgA9Xtw8+IiI94JDRfTNhzbtSrOB5a30GddSB0xLOxqvaa8Hw==}
 
   '@hookform/resolvers@7.0.25':
     resolution: {integrity: sha512-sC3RennrJRsos764wuWyEV59mgXaiGJHuBJmjqtjT8wEFsdBucNA9LGDzzjM5v61hSD5MfOGrPhuucZ5U53lnA==}
@@ -3088,6 +3094,8 @@ snapshots:
       react-dom: 19.2.1(react@19.2.1)
 
   '@floating-ui/utils@0.2.13': {}
+
+  '@fontsource-variable/inter@6.0.1': {}
 
   '@hookform/resolvers@7.0.25(react-hook-form@7.94.0(@types/react@19.2.7)(react@19.2.1))(valibot@1.6.0(typescript@5.9.3))(zod@4.6.7)':
     dependencies:

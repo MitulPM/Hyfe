@@ -2,7 +2,7 @@
 // Server-side reads for teams, members, invites, and tasks.
 // All reads go through the authenticated Supabase client so RLS applies.
 
-import { createClient } from "../db/supabase/server";
+import { createClient, getVerifiedUser } from "../db/supabase/server";
 
 export type TeamRole = "member";
 
@@ -61,7 +61,7 @@ export interface TeamTask {
 // ---------------------------------------------------------------------------
 export async function listMyTeams(request: Request) {
  const supabase=createClient(request);
- const {data:{user}}=await supabase.auth.getUser();if(!user)return {teams:[],error:"not_authenticated"};
+ const {data:{user}}=await getVerifiedUser(request,supabase);if(!user)return {teams:[],error:"not_authenticated"};
  const {data,error}=await supabase.from("team_members").select("teams!team_members_team_id_fkey(id,event_id,name,created_by,created_at,archived_at,events!teams_event_id_fkey(slug,title,published_at,cancelled_at),team_members(user_id,left_at))").eq("user_id",user.id).is("left_at",null);
  return {teams:(data??[]).flatMap(m=>m.teams?[m.teams]:[]) as unknown as Team[],error:error?.message??null};
 }

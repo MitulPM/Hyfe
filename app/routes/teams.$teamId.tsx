@@ -1,3 +1,4 @@
+import { RouteForm } from "../components/route-form";
 import {
 	type ActionFunctionArgs,
 	redirect,
@@ -138,7 +139,7 @@ export default function TeamDetail() {
 										{actionData.error}
 									</div>
 								)}
-								<form method="post">
+								<RouteForm method="post">
 									<input type="hidden" name="action" value="invite" />
 									<input type="hidden" name="event_id" value={team.event_id} />
 									<input type="hidden" name="team_id" value={team.id} />
@@ -150,7 +151,7 @@ export default function TeamDetail() {
 											<Button type="submit" disabled={!candidates?.length}>Invite</Button>
 										</div>
 									</div>
-								</form>
+								</RouteForm>
 							</section>}
 						</div>
 
@@ -160,7 +161,7 @@ export default function TeamDetail() {
 								<div className="space-y-3">
 									{tasks.map((t: any) => (
 										<div key={t.id} className="flex items-start gap-3 p-3 rounded-lg border border-border bg-muted-surface/50">
-{t.completed_at?<span aria-label="Completed">✓</span>:isMember&&(!t.assignee_id||t.assignee_id===userId)?<form method="post"><input type="hidden" name="action" value="complete_task"/><input type="hidden" name="task_id" value={t.id}/><button type="submit" className="rounded border border-border p-1" aria-label={`Complete ${t.title}`}>✓</button></form>:<span aria-label="Open task">○</span>}
+{t.completed_at?<span aria-label="Completed">✓</span>:isMember&&(!t.assignee_id||t.assignee_id===userId)?<RouteForm method="post"><input type="hidden" name="action" value="complete_task"/><input type="hidden" name="task_id" value={t.id}/><button type="submit" className="rounded border border-border p-1" aria-label={`Complete ${t.title}`}>✓</button></RouteForm>:<span aria-label="Open task">○</span>}
 											<div className="flex-1">
 												<p className={`text-sm text-primary-text ${t.completed_at?"line-through":""}`}>
 													{t.title}
@@ -178,7 +179,7 @@ export default function TeamDetail() {
 									)}
 								</div>
 
-								{isMember&&<form method="post" className="mt-6">
+								{isMember&&<RouteForm method="post" className="mt-6">
 									<input type="hidden" name="action" value="create_task" />
 									<input type="hidden" name="team_id" value={team.id} />
 									<div className="flex gap-2">
@@ -187,7 +188,7 @@ export default function TeamDetail() {
 											Add
 										</Button>
 									</div>
-								</form>}
+								</RouteForm>}
 							</section>
 						</div>
 					</CardContent>

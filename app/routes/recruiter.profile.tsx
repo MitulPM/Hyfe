@@ -1,3 +1,4 @@
+import { RouteForm } from "../components/route-form";
 import {
 	Link,
 	redirect,
@@ -114,7 +115,7 @@ export default function RecruiterProfile() {
 					</div>
 				)}
 
-				<form method="post">
+				<RouteForm method="post">
 					<Card className="p-6">
 						<CardHeader>
 							<CardTitle>Company Details</CardTitle>
@@ -190,7 +191,7 @@ export default function RecruiterProfile() {
 							Save changes
 						</Button>
 					</CardFooter>
-				</form>
+				</RouteForm>
 			</div>
 		</div>
 	);

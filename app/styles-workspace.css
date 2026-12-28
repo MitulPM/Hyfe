@@ -275,3 +275,9 @@
 .feature-network svg{filter:drop-shadow(0 0 18px #c9ff4b40);}
 @media(max-width:850px){.hyfe-mobile-drawer .workspace-link{min-height:44px;padding-block:10px;}}
 @media(max-width:570px){.feature-network{width:56%;right:-13%;opacity:.23;}.hyfe-product-theme .overview-summary>a{min-height:90px;}}
+/* Immediate local feedback; avoid expensive full-width backdrop blur while scrolling. */
+.hyfe-product-theme .workspace-top{background:#0d100f;backdrop-filter:none;}
+.hyfe-product-theme .workspace-link.pending{background:#242d21;border-color:#46513d;color:var(--work-accent);}
+.hyfe-product-theme .workspace-link.pending svg{color:var(--work-accent);}
+.hyfe-product-theme form[aria-busy=true] button[type=submit]{opacity:.65;cursor:progress;pointer-events:none;}
+.hyfe-product-theme .discovery-loading{min-height:250px;}

@@ -1,3 +1,4 @@
+import { RouteForm } from "../components/route-form";
 import {
 	type ActionFunctionArgs,
 	redirect,
@@ -16,11 +17,11 @@ import { Label } from "../components/ui/input";
 import { EmptyState } from "../components/shared";
 
 export const loader = async ({ request }: ActionFunctionArgs) => {
-	const d=await getWorkspaceData(request);const params=new URL(request.url).searchParams;const event=params.get("event");const teams=event?d.teams.filter(t=>t.event_id===event):d.teams;return {teams,selected:params.get("team")??(teams.length===1?teams[0].id:"")};
+	const d=await getWorkspaceData(request,["teams"]);const params=new URL(request.url).searchParams;const event=params.get("event");const teams=event?d.teams.filter(t=>t.event_id===event):d.teams;return {teams,selected:params.get("team")??(teams.length===1?teams[0].id:"")};
 };
 
 export const action = async ({ request }: ActionFunctionArgs) => {
-	const form=await request.formData();const d=await getWorkspaceData(request);const team=d.teams.find(t=>t.id===form.get("team_id"));if(!team)return Response.json({error:"Select a team you belong to"},{status:403});form.set("event_id",team.event_id);const result = await createSubmission(request, form);
+	const form=await request.formData();const d=await getWorkspaceData(request,["teams"]);const team=d.teams.find(t=>t.id===form.get("team_id"));if(!team)return Response.json({error:"Select a team you belong to"},{status:403});form.set("event_id",team.event_id);const result = await createSubmission(request, form);
 	if (result.error) {
 		return Response.json({ error: result.error, issues: result.issues }, { status: 400 });
 	}
@@ -57,7 +58,7 @@ export default function CreateSubmission() {
 					</div>
 				)}
 
-				<form method="post">
+				<RouteForm method="post">
 					<Card className="p-6">
 						<CardHeader>
 							<CardTitle>Submission details</CardTitle>
@@ -90,7 +91,7 @@ export default function CreateSubmission() {
 							</Button>
 						</CardFooter>
 					</Card>
-				</form>
+				</RouteForm>
 			</div>
 		</div>
 	);

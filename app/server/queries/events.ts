@@ -2,7 +2,7 @@
 // Server-side reads for events and registrations.
 // All reads are executed through the authenticated Supabase client so RLS applies.
 
-import { createClient } from "../db/supabase/server";
+import { createClient, getVerifiedUser } from "../db/supabase/server";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -67,8 +67,7 @@ export async function listPublishedEvents(
 			id, slug, title, summary, mode, city, venue, timezone,
 			starts_at, ends_at, capacity, team_min, team_max,
 			judging_enabled, published_at, cancelled_at, version,
-			created_at, updated_at,
-			registrations(count)
+			created_at, updated_at
 		`
 		)
 		.is("cancelled_at", null)
@@ -92,11 +91,7 @@ export async function listPublishedEvents(
 		return { events: [], error: error.message };
 	}
 
-	const events = (data ?? []).map((row: any) => ({
-		...row,
-		_registration_count: row.registrations?.[0]?.count ?? 0,
-		registrations: undefined,
-	}));
+	const events = data ?? [];
 
 	return { events, error: null };
 }
@@ -127,7 +122,7 @@ export async function getPublishedEvent(request: Request, slug: string) {
 // ---------------------------------------------------------------------------
 export async function listOwnEvents(request: Request) {
  const supabase = createClient(request);
- const { data: { user } } = await supabase.auth.getUser();
+ const { data: { user } } = await getVerifiedUser(request,supabase);
  if(!user) return { events: [], error: "not_authenticated" };
  const { data, error } = await supabase.from("events").select("*").eq("owner_id", user.id).order("created_at", { ascending: false });
  return { events: (data ?? []) as Event[], error: error?.message ?? null };
@@ -178,7 +173,7 @@ export async function listEventRegistrations(request: Request, eventId: string) 
 export async function getMyRegistration(request: Request, eventId: string) {
 	const supabase = createClient(request);
 
-	const { data: { user } } = await supabase.auth.getUser();
+	const { data: { user } } = await getVerifiedUser(request,supabase);
 	if (!user) return { registration: null, error: null };
 	const { data, error } = await supabase
 		.from("registrations")

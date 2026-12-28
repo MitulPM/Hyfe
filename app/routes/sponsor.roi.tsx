@@ -1,3 +1,4 @@
+import { RouteForm } from "../components/route-form";
 import { scopedId } from "../server/event-scope";
 import {
 	type ActionFunctionArgs,
@@ -96,10 +97,10 @@ export default function EventROI() {
 						title="No ROI data yet"
 						description="Calculate ROI for sponsors after the event."
 						action={
-							<form method="post" className="inline">
+							<RouteForm method="post" className="inline">
 								<input type="hidden" name="event_id" value={eventId} />
 								<Button type="submit">Calculate ROI</Button>
-							</form>
+							</RouteForm>
 						}
 					/>
 				)}
@@ -151,7 +152,7 @@ export default function EventROI() {
 				)}
 
 				<div className="mt-8">
-					<form method="post" className="mb-6">
+					<RouteForm method="post" className="mb-6">
 						<Card className="p-6">
 							<CardHeader>
 								<CardTitle>Calculate/Update ROI</CardTitle>
@@ -226,7 +227,7 @@ export default function EventROI() {
 								</Button>
 							</CardFooter>
 						</Card>
-					</form>
+					</RouteForm>
 				</div>
 			</div>
 		</div>

@@ -1,3 +1,4 @@
+import { RouteForm } from "../components/route-form";
 import {
 	type ActionFunctionArgs,
 	redirect,
@@ -137,7 +138,7 @@ export default function RegisterForTier() {
 				)}
 
 				{availableTiers && availableTiers.length > 0 && (
-					<form method="post">
+					<RouteForm method="post">
 						<Card className="p-6">
 							<CardHeader>
 								<CardTitle>Select Sponsorship Tier</CardTitle>
@@ -165,18 +166,18 @@ export default function RegisterForTier() {
 											</div>
 										</CardContent>
 										<CardFooter className="flex justify-end">
-											<form method="post">
+											<RouteForm method="post">
 												<input type="hidden" name="action" value="register" />
 												<input type="hidden" name="event_id" value={tier.event_id} />
 												<input type="hidden" name="tier_id" value={tier.id} />
 												<Button type="submit">Register</Button>
-											</form>
+											</RouteForm>
 										</CardFooter>
 									</Card>
 								))}
 							</CardContent>
 						</Card>
-					</form>
+					</RouteForm>
 				)}
 			</div>
 		</div>

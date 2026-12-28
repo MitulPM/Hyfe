@@ -1,3 +1,4 @@
+import { RouteForm } from "../components/route-form";
 import {
 	Link,
 	useLoaderData,
@@ -107,12 +108,12 @@ export default function RecruiterInterviews() {
 											</a>
 										)}
 										{interview.status === "scheduled" && (
-											<form method="post" action="/recruiter/interviews/cancel">
+											<RouteForm method="post" action="/recruiter/interviews/cancel">
 												<input type="hidden" name="interview_id" value={interview.id} />
 												<Button type="submit" variant="outline" size="sm">
 													Cancel
 												</Button>
-											</form>
+											</RouteForm>
 										)}
 									</CardFooter>
 								</Card>

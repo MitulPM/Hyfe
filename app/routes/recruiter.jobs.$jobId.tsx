@@ -1,3 +1,4 @@
+import { RouteForm } from "../components/route-form";
 import {
 	type ActionFunctionArgs,
 	redirect,
@@ -65,7 +66,7 @@ export default function JobPostingDetail() {
 					</div>
 				)}
 
-				<form method="post">
+				<RouteForm method="post">
 					<input type="hidden" name="action" value="update" />
 					<Card className="p-6">
 						<CardHeader className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
@@ -171,15 +172,15 @@ export default function JobPostingDetail() {
 							<Button type="submit" className="w-auto sm:w-auto">
 								Save Changes
 							</Button>
-							<form method="post">
+							<RouteForm method="post">
 								<input type="hidden" name="action" value="publish" />
 								<Button type="submit" variant="outline" className="w-auto sm:w-auto">
 									Publish
 								</Button>
-							</form>
+							</RouteForm>
 						</CardFooter>
 					</Card>
-				</form>
+				</RouteForm>
 			</div>
 		</div>
 	);

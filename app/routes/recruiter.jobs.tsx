@@ -1,3 +1,4 @@
+import { RouteForm } from "../components/route-form";
 import {
 	Link,
 	useLoaderData,
@@ -97,10 +98,10 @@ export default function MyJobPostings() {
 										{posting.status === "draft" ? "Edit" : "View"}
 									</Link>
 									{posting.status === "draft" && (
-										<form method="post" action="/recruiter/jobs/publish">
+										<RouteForm method="post" action="/recruiter/jobs/publish">
 											<input type="hidden" name="posting_id" value={posting.id} />
 											<Button type="submit" size="sm">Publish</Button>
-										</form>
+										</RouteForm>
 									)}
 								</CardFooter>
 							</Card>

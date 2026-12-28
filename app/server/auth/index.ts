@@ -3,7 +3,8 @@
 // Per docs/07_SECURITY_PRIVACY.md: server-side authorization is authoritative;
 // auth.users ID linked to public.profiles; role approval is manual and audited.
 
-import { createClient } from "../db/supabase/server";
+import { createClient, getVerifiedUser } from "../db/supabase/server";
+import { requestRead } from "../db/supabase/cookies";
 import type { AppLoadContext } from "react-router";
 
 // ---------------------------------------------------------------------------
@@ -69,13 +70,15 @@ export async function authCallback(request: Request) {
 // ---------------------------------------------------------------------------
 // Get current authenticated user with profile
 // ---------------------------------------------------------------------------
-export async function getCurrentUser(request: Request) {
+const currentUserKey=Symbol("current-user-profile");
+export function getCurrentUser(request:Request){return requestRead(request,currentUserKey,()=>readCurrentUser(request));}
+async function readCurrentUser(request: Request) {
 	const supabase = createClient(request);
 
 	const {
 		data: { user },
 		error,
-	} = await supabase.auth.getUser();
+	} = await getVerifiedUser(request,supabase);
 
 	if (error || !user) {
 		return { user: null, profile: null, error: error?.message ?? "not_authenticated" };
