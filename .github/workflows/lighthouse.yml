@@ -1,0 +1,51 @@
+name: Lighthouse production audit
+on:
+  push:
+    branches: [perf/frontend-responsiveness]
+    paths:
+      - '.github/workflows/lighthouse.yml'
+      - 'tests/performance/**'
+      - 'app/**'
+      - 'public/**'
+      - 'workers/**'
+      - 'wrangler.jsonc'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        page: [landing, login, events]
+        form: [mobile, desktop]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "24"}
+      - name: Install pinned Lighthouse
+        run: npm install --no-save --prefix /tmp/hyfe-lighthouse lighthouse@13.9.1
+      - name: Run Chrome Lighthouse (live)
+        env:
+          AUDIT_PAGE: ${{ matrix.page }}
+          AUDIT_FORM: ${{ matrix.form }}
+        run: |
+          set -euo pipefail
+          google-chrome --version
+          mkdir -p lighthouse-results
+          target="https://hyfe.mitul-kumar.workers.dev/"
+          if [ "$AUDIT_PAGE" != landing ]; then target="$target$AUDIT_PAGE"; fi
+          preset=()
+          if [ "$AUDIT_FORM" = desktop ]; then preset=(--preset=desktop); fi
+          for run in 1 2; do
+            /tmp/hyfe-lighthouse/node_modules/.bin/lighthouse "$target" "${preset[@]}" --chrome-path="$(command -v google-chrome)" --chrome-flags="--headless --disable-dev-shm-usage" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="lighthouse-results/$AUDIT_PAGE-$AUDIT_FORM-$run.json" --quiet
+          done
+          node tests/performance/report-lighthouse.mjs lighthouse-results/*.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-${{ matrix.page }}-${{ matrix.form }}
+          path: lighthouse-results/
+          retention-days: 14
