@@ -52,7 +52,7 @@ export default function Reports() {
 				<div className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 					<EmptyState
 						title="No reports yet"
-						description="Generate a report after judging is complete."
+						description="Reports will appear when event results are available."
 					/>
 				</div>
 			</div>
@@ -95,7 +95,7 @@ export default function Reports() {
 										<div key={idx} className="flex items-center justify-between text-sm p-2 rounded bg-muted-surface/50">
 											<div>
 												<p className="font-medium text-primary-text">
-													{e.submissions?.title || e.submission_id.slice(0, 8)}
+													{e.submissions?.title || "Submission"}
 												</p>
 												<p className="text-xs text-muted-text">
 													Rank #{e.rank}

@@ -74,8 +74,8 @@ export default function CreateTeam() {
 {events.length===0&&<p className="text-muted-text text-sm mt-3">Register for an open hackathon before starting a team. You can belong to one active team per event.</p>}
 </div>
 							<div>
-								<Label>Team name</Label>
-								<Input name="name" placeholder="e.g. Team Nebula" required />
+								<Label htmlFor="field-name">Team name</Label>
+								<Input id="field-name" name="name" placeholder="e.g. Team Nebula" required />
 							</div>
 						</CardContent>
 						<CardFooter className="flex justify-end">

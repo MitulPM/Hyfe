@@ -60,10 +60,10 @@ export default function RecruiterInterviews() {
 				{!interviews || interviews.length === 0 && (
 					<EmptyState
 						title="No interviews scheduled"
-						description="Schedule your first interview with a participant."
+						description="Interview proposals require eligible participants who have consented to contact."
 						action={
-							<Link to="/recruiter/interviews/schedule" className="ButtonTrigger">
-								Schedule Interview
+							<Link to="/recruiter/profile" className="ButtonTrigger">
+								Recruiter profile
 							</Link>
 						}
 					/>
@@ -72,7 +72,7 @@ export default function RecruiterInterviews() {
 				{interviews && interviews.length > 0 && (
 					<div className="space-y-4">
 						{interviews.map((interview) => {
-							const currentStage = interview.pipeline?.[interview.pipeline.length - 1]?.stage || "screening";
+							const currentStage = interview.pipeline?.[interview.pipeline.length - 1]?.stage || "Stage unavailable";
 							return (
 								<Card key={interview.id}>
 									<CardHeader className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
@@ -96,13 +96,11 @@ export default function RecruiterInterviews() {
 											)}
 										</div>
 										<div className="flex items-center gap-4">
-											<StatusBadge status={interview.pipeline?.[interview.pipeline.length - 1]?.stage || "screening"} />
+											<StatusBadge status={interview.pipeline?.[interview.pipeline.length - 1]?.stage || "Stage unavailable"} />
 										</div>
 									</CardContent>
 									<CardFooter className="flex items-center justify-between gap-2">
-										<Link to={`/recruiter/pipeline/${interview.id}`} className="text-sm text-primary-text hover:underline">
-											View Pipeline
-										</Link>
+										
 										{interview.meeting_link && (
 											<a href={interview.meeting_link} className="text-sm text-primary-text hover:underline" target="_blank" rel="noopener noreferrer">
 												Join Meeting

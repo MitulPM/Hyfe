@@ -84,7 +84,7 @@ export default function SponsorTiers() {
 						<h1 className="text-2xl font-bold text-primary-text">Sponsorship Tiers</h1>
 						<p className="text-muted-text mt-2">Manage sponsorship packages for this event.</p>
 					</div>
-					<Link to="/sponsor/tier/create" className="ButtonTrigger">
+					<Link to={`/sponsor/tier/create?event=${eventId}`} className="ButtonTrigger">
 						Create Tier
 					</Link>
 				</div>
@@ -109,7 +109,7 @@ export default function SponsorTiers() {
 						title="No sponsorship tiers yet"
 						description="Create your first sponsorship tier to start accepting sponsors."
 						action={
-							<Link to="/sponsor/tier/create" className="ButtonTrigger">
+							<Link to={`/sponsor/tier/create?event=${eventId}`} className="ButtonTrigger">
 								Create Tier
 							</Link>
 						}

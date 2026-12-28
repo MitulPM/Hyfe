@@ -65,12 +65,12 @@ export default function CreateJobPosting() {
 						</CardHeader>
 						<CardContent className="space-y-6">
 							<div>
-								<Label>Job Title</Label>
-								<Input name="title" placeholder="e.g. Senior Frontend Engineer" required />
+								<Label htmlFor="field-title">Job Title</Label>
+								<Input id="field-title" name="title" placeholder="e.g. Senior Frontend Engineer" required />
 							</div>
 							<div>
-								<Label>Description</Label>
-								<textarea
+								<Label htmlFor="field-description">Description</Label>
+								<textarea id="field-description"
 									name="description"
 									className="w-full min-h-[150px] rounded-lg border border-input bg-background px-3 py-2 text-sm text-primary-text placeholder:text-muted-text focus:outline-none focus:ring-2 focus:ring-accent"
 									placeholder="Describe the role, responsibilities, requirements, and benefits..."
@@ -79,12 +79,12 @@ export default function CreateJobPosting() {
 							</div>
 							<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 								<div>
-									<Label>Location</Label>
-									<Input name="location" placeholder="e.g. San Francisco, CA" />
+									<Label htmlFor="field-location">Location</Label>
+									<Input id="field-location" name="location" placeholder="e.g. San Francisco, CA" />
 								</div>
 								<div>
-									<Label>Employment Type</Label>
-									<Input
+									<Label htmlFor="field-employment_type">Employment Type</Label>
+									<Input id="field-employment_type"
 										name="employment_type"
 										type="text"
 										list="employment-type-list"
@@ -100,16 +100,16 @@ export default function CreateJobPosting() {
 							</div>
 							<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
 								<div>
-									<Label>Min Salary</Label>
-									<Input name="salary_min" type="number" placeholder="e.g. 120000" min="0" />
+									<Label htmlFor="field-salary_min">Min Salary</Label>
+									<Input id="field-salary_min" name="salary_min" type="number" placeholder="e.g. 120000" min="0" />
 								</div>
 								<div>
-									<Label>Max Salary</Label>
-									<Input name="salary_max" type="number" placeholder="e.g. 180000" min="0" />
+									<Label htmlFor="field-salary_max">Max Salary</Label>
+									<Input id="field-salary_max" name="salary_max" type="number" placeholder="e.g. 180000" min="0" />
 								</div>
 								<div>
-									<Label>Currency</Label>
-									<Input name="currency" defaultValue="USD" />
+									<Label htmlFor="field-currency">Currency</Label>
+									<Input id="field-currency" name="currency" defaultValue="USD" />
 								</div>
 							</div>
 							<div className="grid grid-cols-1 md:grid-cols-2 gap-6">

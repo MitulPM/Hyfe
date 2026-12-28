@@ -177,46 +177,46 @@ export default function EventROI() {
 
 								<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 									<div>
-										<Label>Sponsor</Label>
-										<Input name="sponsor_id" type="text" placeholder="Sponsor ID" required />
+										<Label htmlFor="field-sponsor_id">Sponsor</Label>
+										<Input id="field-sponsor_id" name="sponsor_id" type="text" placeholder="Sponsor ID" required />
 									</div>
 									<div>
-										<Label>Tier (optional)</Label>
-										<Input name="tier_id" type="text" placeholder="Tier ID" />
+										<Label htmlFor="field-tier_id">Tier (optional)</Label>
+										<Input id="field-tier_id" name="tier_id" type="text" placeholder="Tier ID" />
 									</div>
 								</div>
 								<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
 									<div>
-										<Label>Investment (cents)</Label>
-										<Input name="investment_cents" type="number" defaultValue="0" min="0" required />
+										<Label htmlFor="field-investment_cents">Investment (cents)</Label>
+										<Input id="field-investment_cents" name="investment_cents" type="number" defaultValue="0" min="0" required />
 									</div>
 									<div>
-										<Label>Currency</Label>
-										<Input name="currency" defaultValue="USD" />
+										<Label htmlFor="field-currency">Currency</Label>
+										<Input id="field-currency" name="currency" defaultValue="USD" />
 									</div>
 								</div>
 								<div className="grid grid-cols-1 md:grid-cols-4 gap-6">
 									<div>
-										<Label>Leads Captured</Label>
-										<Input name="leads_captured" type="number" defaultValue="0" min="0" />
+										<Label htmlFor="field-leads_captured">Leads Captured</Label>
+										<Input id="field-leads_captured" name="leads_captured" type="number" defaultValue="0" min="0" />
 									</div>
 									<div>
-										<Label>Leads Qualified</Label>
-										<Input name="leads_qualified" type="number" defaultValue="0" min="0" />
+										<Label htmlFor="field-leads_qualified">Leads Qualified</Label>
+										<Input id="field-leads_qualified" name="leads_qualified" type="number" defaultValue="0" min="0" />
 									</div>
 									<div>
-										<Label>Leads Converted</Label>
-										<Input name="leads_converted" type="number" defaultValue="0" min="0" />
+										<Label htmlFor="field-leads_converted">Leads Converted</Label>
+										<Input id="field-leads_converted" name="leads_converted" type="number" defaultValue="0" min="0" />
 									</div>
 									<div>
-										<Label>Est. Revenue (cents)</Label>
-										<Input name="estimated_revenue_cents" type="number" defaultValue="0" min="0" />
+										<Label htmlFor="field-estimated_revenue_cents">Est. Revenue (cents)</Label>
+										<Input id="field-estimated_revenue_cents" name="estimated_revenue_cents" type="number" defaultValue="0" min="0" />
 									</div>
 								</div>
 								<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 									<div>
-										<Label>Actual Revenue (cents)</Label>
-										<Input name="actual_revenue_cents" type="number" defaultValue="0" min="0" />
+										<Label htmlFor="field-actual_revenue_cents">Actual Revenue (cents)</Label>
+										<Input id="field-actual_revenue_cents" name="actual_revenue_cents" type="number" defaultValue="0" min="0" />
 									</div>
 								</div>
 							</CardContent>

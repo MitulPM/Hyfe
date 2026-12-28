@@ -144,7 +144,7 @@ export default function TeamDetail() {
 									<input type="hidden" name="team_id" value={team.id} />
 									<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 										<div>
-											<Label htmlFor="invitee_id">Registered participant</Label><select id="invitee_id" name="invitee_id" required className="w-full mt-2" defaultValue=""><option value="" disabled>Select a participant</option>{(candidates??[]).map(c=><option key={c.user_id} value={c.user_id}>{c.display_name}</option>)}</select>{candidateError&&<p className="text-sm text-muted-text mt-2">Participant list unavailable. Check the database update.</p>}
+											<Label htmlFor="invitee_id">Registered participant</Label><select id="invitee_id" name="invitee_id" required className="w-full mt-2" defaultValue=""><option value="" disabled>Select a participant</option>{(candidates??[]).map(c=><option key={c.user_id} value={c.user_id}>{c.display_name}</option>)}</select>{candidateError&&<p className="text-sm text-muted-text mt-2">Participant list unavailable. Refresh to try again.</p>}
 										</div>
 										<div className="flex items-end">
 											<Button type="submit" disabled={!candidates?.length}>Invite</Button>
@@ -182,7 +182,7 @@ export default function TeamDetail() {
 									<input type="hidden" name="action" value="create_task" />
 									<input type="hidden" name="team_id" value={team.id} />
 									<div className="flex gap-2">
-										<Input name="title" placeholder="New task..." required />
+										<Input name="title" aria-label="New task" placeholder="New task..." required />
 										<Button type="submit" className="px-4">
 											Add
 										</Button>

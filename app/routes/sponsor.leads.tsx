@@ -65,7 +65,7 @@ export default function MyLeads() {
 			<div className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 				<div className="mb-8">
 					<h1 className="text-2xl font-bold text-primary-text">Captured Leads</h1>
-					<p className="text-muted-text mt=2">Manage and track leads captured at your booths.</p>
+					<p className="text-muted-text mt-2">Manage and track leads captured at your booths.</p>
 				</div>
 
 				{actionData?.error && (
@@ -77,7 +77,7 @@ export default function MyLeads() {
 				{!leads || leads.length === 0 && (
 					<EmptyState
 						title="No leads captured yet"
-						description="Start capturing leads at your booth during events."
+						description="Consented leads associated with your sponsorship will appear here."
 						action={
 							<Link to="/sponsor/booths" className="text-sm text-primary-text hover:underline">
 								View Booths

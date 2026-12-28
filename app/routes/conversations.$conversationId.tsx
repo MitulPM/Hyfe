@@ -3,7 +3,7 @@ import {
 	redirect,
 	Link,
 	useActionData,
-	useLoaderData,
+	useLoaderData, Form, useNavigation,
 } from "react-router";
 import { getConversationMessages } from "../server/queries";
 import { sendMessage } from "../server/commands";
@@ -40,6 +40,7 @@ export default function ConversationDetail() {
 		error: string | null;
 		conversationId: string;
 	};
+	const pending=useNavigation().state!=="idle";
 	const actionData = useActionData() as { error?: string } | undefined;
 
 	if (error) {
@@ -64,7 +65,7 @@ export default function ConversationDetail() {
 				)}
 
 				<div className="mb-6">
-					<h1 className="text-2xl font-bold text-primary-text">Conversation</h1>
+					<Link to="/conversations" className="workspace-back">← Messages</Link><h1 className="text-2xl font-bold text-primary-text">Conversation</h1>
 					<p className="text-muted-text mt-2">
 						Send messages to other participants in this conversation.
 					</p>
@@ -73,7 +74,7 @@ export default function ConversationDetail() {
 				<div className="bg-raised-surface border border-border rounded-lg p-4 min-h-[300px] max-h-[600px] overflow-y-auto space-y-3">
 					{messages && messages.length > 0 ? (
 						messages.map((m) => (
-							<div key={m.id} className="flex items-start gap-3">
+							<div key={m.id} className="conversation-message"><span className="conversation-avatar" aria-hidden="true">{(m.profiles?.display_name||"?").slice(0,1).toUpperCase()}</span>
 								<div className="flex-1">
 									<p className="text-xs text-muted-text">
 										{m.profiles?.display_name || "Unknown"} ·{" "}
@@ -88,21 +89,21 @@ export default function ConversationDetail() {
 					)}
 				</div>
 
-				<form method="post" className="mt-4">
+				<Form method="post" className="mt-4">
 					<Card className="p-0 border-0 shadow-none">
 						<CardContent className="p-3">
 							<div className="flex gap-2">
 								<Input
-									name="body"
+									name="body" aria-label="Message"
 									placeholder="Type a message…"
 									required
 									className="flex-1"
 								/>
-								<Button type="submit">Send</Button>
+								<Button type="submit" disabled={pending}>{pending?"Sending…":"Send"}</Button>
 							</div>
 						</CardContent>
 					</Card>
-				</form>
+				</Form>
 			</div>
 		</div>
 	);

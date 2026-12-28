@@ -45,20 +45,20 @@ export default function MyBooths() {
 				<div className="flex items-center justify-between mb-8">
 					<div>
 						<h1 className="text-2xl font-bold text-primary-text">My Booths</h1>
-						<p className="text-muted-text mt=2">Manage your booth registrations across events.</p>
+						<p className="text-muted-text mt-2">Manage your booth registrations across events.</p>
 					</div>
-					<Link to="/sponsor/register" className="ButtonTrigger">
-						Register for Event
+					<Link to="/events" className="ButtonTrigger">
+						Explore events
 					</Link>
 				</div>
 
 				{!booths || booths.length === 0 && (
 					<EmptyState
 						title="No booth registrations"
-						description="Register for sponsorship tiers at events to get a booth."
+						description="Explore published events and sponsorship opportunities."
 						action={
-							<Link to="/sponsor/register" className="ButtonTrigger">
-								Register for Event
+							<Link to="/events" className="ButtonTrigger">
+								Explore events
 							</Link>
 						}
 					/>
@@ -72,7 +72,7 @@ export default function MyBooths() {
 									<div>
 										<CardTitle>{booth.events?.title || "Event"}</CardTitle>
 										<CardDescription>
-											{booth.events?.slug} · {booth.sponsor_tiers?.name || "Tier"}
+											{booth.sponsor_tiers?.name || "Tier unavailable"}
 										</CardDescription>
 									</div>
 									<StatusBadge status={booth.status} />
@@ -81,16 +81,14 @@ export default function MyBooths() {
 									<div className="flex flex-wrap items-center gap-4 text-sm text-muted-text">
 										<span>Booth: {booth.booth_number || "Not assigned"}</span>
 										<span>·</span>
-										<span>{booth.sponsor_tiers?.price_cents ? `${(booth.sponsor_tiers.price_cents / 100).toLocaleString()} ${booth.sponsor_tiers.currency}` : "Free"}</span>
+										<span>{booth.sponsor_tiers ? `${(booth.sponsor_tiers.price_cents / 100).toLocaleString()} ${booth.sponsor_tiers.currency}` : "Price unavailable"}</span>
 									</div>
 								</CardContent>
 								<CardFooter className="flex items-center justify-between gap-2">
-									<Link to={`/sponsor/booths/${booth.id}`} className="text-sm text-primary-text hover:underline">
-										View Booth
-									</Link>
+									{booth.events?.slug&&<Link to={`/events/${booth.events.slug}`} className="workspace-secondary">View event</Link>}
 									{booth.status === "confirmed" && (
-										<Link to={`/sponsor/leads?booth=${booth.id}`} className="text-sm text-primary-text hover:underline">
-											Capture Leads
+										<Link to="/sponsor/leads" className="text-sm text-primary-text hover:underline">
+											View leads
 										</Link>
 									)}
 								</CardFooter>

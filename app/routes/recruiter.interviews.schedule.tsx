@@ -80,8 +80,8 @@ export default function ScheduleInterview() {
 							<CardContent className="space-y-6">
 								<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 									<div className="col-span-2 md:col-span-1">
-										<Label>Event</Label>
-										<Input
+										<Label htmlFor="field-event_id">Event</Label>
+										<Input id="field-event_id"
 											name="event_id"
 											type="text"
 											list="event-list"
@@ -97,8 +97,8 @@ export default function ScheduleInterview() {
 										</datalist>
 									</div>
 									<div className="col-span-2 md:col-span-1">
-										<Label>Participant</Label>
-										<Input
+										<Label htmlFor="field-participant_id">Participant</Label>
+										<Input id="field-participant_id"
 											name="participant_id"
 											type="text"
 											list="participant-list"
@@ -112,8 +112,8 @@ export default function ScheduleInterview() {
 										</datalist>
 									</div>
 									<div className="col-span-2 md:col-span-1">
-										<Label>Submission (optional)</Label>
-										<Input
+										<Label htmlFor="field-submission_id">Submission (optional)</Label>
+										<Input id="field-submission_id"
 											name="submission_id"
 											type="text"
 											list="submission-list"
@@ -126,16 +126,16 @@ export default function ScheduleInterview() {
 										</datalist>
 									</div>
 									<div className="col-span-2 md:col-span-1">
-										<Label>Date & Time</Label>
-										<Input name="scheduled_at" type="datetime-local" required />
+										<Label htmlFor="field-scheduled_at">Date & Time</Label>
+										<Input id="field-scheduled_at" name="scheduled_at" type="datetime-local" required />
 									</div>
 									<div className="col-span-2 md:col-span-1">
-										<Label>Duration (minutes)</Label>
-										<Input name="duration_minutes" type="number" defaultValue="30" min="15" max="120" required />
+										<Label htmlFor="field-duration_minutes">Duration (minutes)</Label>
+										<Input id="field-duration_minutes" name="duration_minutes" type="number" defaultValue="30" min="15" max="120" required />
 									</div>
 									<div className="col-span-2 md:col-span-1">
-										<Label>Meeting Link (optional)</Label>
-										<Input name="meeting_link" type="url" placeholder="https://meet.example.com/..." />
+										<Label htmlFor="field-meeting_link">Meeting Link (optional)</Label>
+										<Input id="field-meeting_link" name="meeting_link" type="url" placeholder="https://meet.example.com/..." />
 									</div>
 								</div>
 							</CardContent>

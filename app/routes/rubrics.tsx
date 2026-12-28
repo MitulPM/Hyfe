@@ -50,7 +50,7 @@ export default function Rubrics() {
 							Scoring criteria for this event's submissions.
 						</p>
 					</div>
-					<Link to="/rubrics/create" className="ButtonTrigger">
+					<Link to={`/rubrics/create?event=${eventId}`} className="ButtonTrigger">
 						Create rubric
 					</Link>
 				</div>
@@ -60,7 +60,7 @@ export default function Rubrics() {
 						title="No rubrics yet"
 						description="Create a rubric with weighted criteria to enable judging."
 						action={
-							<Link to="/rubrics/create" className="text-sm text-primary-text hover:underline">
+							<Link to={`/rubrics/create?event=${eventId}`} className="text-sm text-primary-text hover:underline">
 								Create rubric
 							</Link>
 						}
