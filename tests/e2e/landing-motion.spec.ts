@@ -82,6 +82,23 @@ test("reduced-motion preference keeps a legible, usable scene",async({page})=>{
   expect(await page.locator(selector).first().evaluate((el,pseudo)=>getComputedStyle(el,pseudo).animationName,pseudo)).toBe("none");
  }
  await expect(page.getByRole("link",{name:"Explore hackathons"}).first()).toBeVisible();
+ // Users must be able to play the light explicitly even if their OS/browser
+ // reports reduced motion. Only the light moves; the sculpture stays fixed.
+ const play=page.getByRole("button",{name:"Play light"});
+ await expect(play).toBeVisible();
+ await play.press("Enter");
+ await expect(page.getByRole("button",{name:"Pause light"})).toBeVisible();
+ const reflection=page.locator(".neon-fallback-layer>span").last();
+ expect(await reflection.evaluate(el=>getComputedStyle(el).animationName)).toBe("neon-glass-light");
+ expect(await page.locator(".neon-fallback-core").evaluate(el=>getComputedStyle(el).animationName)).toBe("neon-core-light");
+ expect(await page.locator(".neon-fallback-ribbon").first().evaluate(el=>getComputedStyle(el,"::after").animationName)).toBe("neon-ray-light");
+ expect(await page.locator(".neon-fallback-space").evaluate(el=>getComputedStyle(el).animationName)).toBe("none");
+ expect(await page.locator(".neon-track-wire").first().evaluate(el=>getComputedStyle(el,"::after").animationName)).toBe("none");
+ const first=await reflection.evaluate(el=>getComputedStyle(el).transform);
+ await expect.poll(()=>reflection.evaluate(el=>getComputedStyle(el).transform)).not.toBe(first);
+ await page.getByRole("button",{name:"Pause light"}).press("Enter");
+ await expect(play).toBeVisible();
+ expect(await reflection.evaluate(el=>getComputedStyle(el).animationName)).toBe("none");
 });
 
 // Decode the actual composited screenshot and measure the bright pixel area.

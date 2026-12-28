@@ -120,3 +120,15 @@
 }
 
 @media(max-width:680px){.neon-scene{height:378px;width:113%;right:-6.5%;bottom:61px}}
+
+
+/* Respect system reduced motion by default, but allow a deliberate opt-in to
+   the localized glass light with the visible Play light control. No floating,
+   parallax, scrolling or other movement is re-enabled. */
+@media(prefers-reduced-motion:reduce){
+ .neon-landing[data-light-override=yes] .neon-fallback-layer>span{animation:neon-glass-light 4.8s ease-in-out infinite alternate!important;animation-delay:calc((3 - var(--layer))*-.13s)!important}
+ .neon-landing[data-light-override=yes] .neon-fallback-ribbon:after{animation:neon-ray-light 4.8s ease-in-out infinite alternate!important}
+ .neon-landing[data-light-override=yes] .neon-fallback-ribbon.r-three:after,.neon-landing[data-light-override=yes] .neon-fallback-ribbon.r-four:after{animation-direction:alternate-reverse!important}
+ .neon-landing[data-light-override=yes] .neon-fallback-core{animation:neon-core-light 4.8s ease-in-out infinite alternate!important}
+ .neon-landing[data-light-override=yes] .neon-scene[data-visible=no] :is(.neon-fallback-core,.neon-fallback-layer>span),.neon-landing[data-light-override=yes] .neon-scene[data-visible=no] .neon-fallback-ribbon:after{animation-play-state:paused!important}
+}
