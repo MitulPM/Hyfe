@@ -20,6 +20,9 @@ export const createEventSchema = z.object({
 	timezone: z.string().default("UTC"),
 	starts_at: z.string().datetime().optional().nullable(),
 	ends_at: z.string().datetime().optional().nullable(),
+ registration_opens_at:z.string().datetime().optional().nullable(),
+ registration_closes_at:z.string().datetime().optional().nullable(),
+ submission_deadline:z.string().datetime().optional().nullable(),
 	capacity: z.coerce.number().int().nonnegative().default(0),
 	team_min: z.coerce.number().int().positive().default(1),
 	team_max: z.coerce.number().int().positive().default(1),
@@ -62,7 +65,7 @@ export async function createEvent(request: Request, formData: FormData) {
 	const { data: grants, error: roleError } = await supabase.from("role_grants").select("role").eq("user_id", user.id).eq("role", "organizer").is("revoked_at", null);
 	if (roleError || !grants?.length) return { error: "organizer_approval_required" };
 	const raw: Record<string, unknown> = Object.fromEntries(formData.entries());
-	for (const key of ["starts_at", "ends_at"]) {
+	for (const key of ["starts_at", "ends_at","registration_opens_at","registration_closes_at","submission_deadline"]) {
 		if (!raw[key]) raw[key] = null;
 		else if (typeof raw[key] === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(raw[key])) raw[key] += ":00Z";
 	}
@@ -106,6 +109,7 @@ export async function createEvent(request: Request, formData: FormData) {
 			timezone: data.timezone,
 			starts_at: data.starts_at ?? null,
 			ends_at: data.ends_at ?? null,
+ registration_opens_at:data.registration_opens_at??null,registration_closes_at:data.registration_closes_at??null,submission_deadline:data.submission_deadline??null,
 			capacity: data.capacity,
 			team_min: data.team_min,
 			team_max: data.team_max,
@@ -144,7 +148,7 @@ export async function publishEvent(request: Request, eventId: string) {
 	// Fetch the event to verify ownership and draft status
 	const { data: event, error: fetchError } = await supabase
 		.from("events")
-		.select("id, owner_id, published_at, cancelled_at, title, slug")
+		.select("id, owner_id, published_at, cancelled_at, title, slug, version")
 		.eq("id", eventId)
 		.single();
 
@@ -177,6 +181,7 @@ export async function publishEvent(request: Request, eventId: string) {
 		})
 		.eq("id", eventId)
 		.eq("owner_id", user.id)
+        .eq("version",event.version)
 		.select()
 		.single();
 
@@ -203,7 +208,7 @@ export async function updateEvent(request: Request, eventId: string, formData: F
 	// Verify ownership and draft status
 	const { data: event, error: fetchError } = await supabase
 		.from("events")
-		.select("id, owner_id, published_at, cancelled_at")
+		.select("id, owner_id, published_at, cancelled_at, version")
 		.eq("id", eventId)
 		.single();
 
@@ -224,8 +229,10 @@ export async function updateEvent(request: Request, eventId: string, formData: F
 	}
 
 	// Parse and validate input
-	const raw = Object.fromEntries(formData.entries());
-	const parsed = updateEventSchema.safeParse(raw);
+	const raw:Record<string,unknown> = Object.fromEntries(formData.entries());
+ for(const key of ["starts_at","ends_at","registration_opens_at","registration_closes_at","submission_deadline"]){if(!raw[key])raw[key]=null;else if(typeof raw[key]==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(raw[key]))raw[key]+=":00Z";}
+ raw.judging_enabled=raw.judging_enabled==="on"||raw.judging_enabled==="true";
+ const parsed = createEventSchema.safeParse(raw);
 	if (!parsed.success) {
 		return { error: "validation_failed", issues: parsed.error.flatten() };
 	}
@@ -251,6 +258,7 @@ export async function updateEvent(request: Request, eventId: string, formData: F
 	if (data.timezone !== undefined) update.timezone = data.timezone;
 	if (data.starts_at !== undefined) update.starts_at = data.starts_at ?? null;
 	if (data.ends_at !== undefined) update.ends_at = data.ends_at ?? null;
+ update.registration_opens_at=data.registration_opens_at??null;update.registration_closes_at=data.registration_closes_at??null;update.submission_deadline=data.submission_deadline??null;
 	if (data.capacity !== undefined) update.capacity = data.capacity;
 	if (data.team_min !== undefined) update.team_min = data.team_min;
 	if (data.team_max !== undefined) update.team_max = data.team_max;
@@ -262,6 +270,7 @@ export async function updateEvent(request: Request, eventId: string, formData: F
 		.update(update)
 		.eq("id", eventId)
 		.eq("owner_id", user.id)
+        .eq("version",event.version)
 		.select()
 		.single();
 
@@ -287,7 +296,7 @@ export async function cancelEvent(request: Request, eventId: string) {
 
 	const { data: event, error: fetchError } = await supabase
 		.from("events")
-		.select("id, owner_id, cancelled_at")
+		.select("id, owner_id, cancelled_at, version")
 		.eq("id", eventId)
 		.single();
 
@@ -311,6 +320,7 @@ export async function cancelEvent(request: Request, eventId: string) {
 		})
 		.eq("id", eventId)
 		.eq("owner_id", user.id)
+        .eq("version",event.version)
 		.select()
 		.single();
 
@@ -324,131 +334,14 @@ export async function cancelEvent(request: Request, eventId: string) {
 // ---------------------------------------------------------------------------
 // Register for an event
 // ---------------------------------------------------------------------------
-export async function registerForEvent(request: Request, formData: FormData) {
-	const supabase = createClient(request);
-
-	const {
-		data: { user },
-	} = await supabase.auth.getUser();
-	if (!user) {
-		return { error: "not_authenticated" };
-	}
-
-	const parsed = registerEventSchema.safeParse(Object.fromEntries(formData.entries()));
-	if (!parsed.success) {
-		return { error: "validation_failed" };
-	}
-
-	const { event_id } = parsed.data;
-
-	// Verify event is published and not cancelled
-	const { data: event, error: fetchError } = await supabase
-		.from("events")
-		.select("id, published_at, cancelled_at, capacity")
-		.eq("id", event_id)
-		.single();
-
-	if (fetchError || !event) {
-		return { error: "event_not_found" };
-	}
-
-	if (!event.published_at) {
-		return { error: "event_not_published" };
-	}
-
-	if (event.cancelled_at) {
-		return { error: "event_cancelled" };
-	}
-
-	// Check for existing registration
-	const { data: existing } = await supabase
-		.from("registrations")
-		.select("id, status")
-		.eq("event_id", event_id)
-		.eq("user_id", user.id)
-		.maybeSingle();
-
-	if (existing) {
-		if (existing.status === "registered") {
-			return { error: "already_registered" };
-		}
-		// Re-register after cancellation
-		const { data: reinserted, error } = await supabase
-			.from("registrations")
-			.update({ status: "registered", cancelled_at: null })
-			.eq("id", existing.id)
-			.select()
-			.single();
-		if (error) {
-			return { error: error.message };
-		}
-		return { registration: reinserted, error: null };
-	}
-
-	// Insert new registration (capacity guard enforced by DB trigger)
-	const { data: inserted, error } = await supabase
-		.from("registrations")
-		.insert({
-			event_id,
-			user_id: user.id,
-			status: "registered",
-		})
-		.select()
-		.single();
-
-	if (error) {
-		// Capacity violation from DB trigger
-		if (error.code === "23514") {
-			return { error: "event_at_capacity" };
-		}
-		if (error.code === "23505") {
-			return { error: "already_registered" };
-		}
-		return { error: error.message };
-	}
-
-	return { registration: inserted, error: null };
+export async function registerForEvent(request:Request,formData:FormData){
+ const parsed=registerEventSchema.safeParse(Object.fromEntries(formData.entries()));
+ if(!parsed.success)return {error:"Invalid event."};
+ const db=createClient(request);const {data,error}=await db.rpc("register_my_event",{p_event_id:parsed.data.event_id});
+ return error?{error:error.message}:{registration:{id:data},error:null};
 }
-
-// ---------------------------------------------------------------------------
-// Cancel own registration
-// ---------------------------------------------------------------------------
-export async function cancelRegistration(request: Request, eventId: string) {
-	const supabase = createClient(request);
-
-	const {
-		data: { user },
-	} = await supabase.auth.getUser();
-	if (!user) {
-		return { error: "not_authenticated" };
-	}
-
-	const { data: reg, error: fetchError } = await supabase
-		.from("registrations")
-		.select("id, status")
-		.eq("event_id", eventId)
-		.eq("user_id", user.id)
-		.single();
-
-	if (fetchError || !reg) {
-		return { error: "registration_not_found" };
-	}
-
-	if (reg.status === "cancelled") {
-		return { error: "already_cancelled" };
-	}
-
-	const { data: updated, error } = await supabase
-		.from("registrations")
-		.update({ status: "cancelled", cancelled_at: new Date().toISOString() })
-		.eq("id", reg.id)
-		.eq("user_id", user.id)
-		.select()
-		.single();
-
-	if (error) {
-		return { error: error.message };
-	}
-
-	return { registration: updated, error: null };
+export async function cancelRegistration(request:Request,eventId:string){
+ if(!registerEventSchema.safeParse({event_id:eventId}).success)return {error:"Invalid event."};
+ const {data,error}=await createClient(request).rpc("cancel_my_event_registration",{p_event_id:eventId});
+ return error?{error:error.message}:{registration:{id:data},error:null};
 }

@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 const db=new PGlite({extensions:{uuid_ossp}});
 const dir=new URL("../../supabase/migrations/",import.meta.url);
 await db.exec(`CREATE ROLE authenticated; CREATE ROLE anon; CREATE SCHEMA auth; CREATE TABLE auth.users(id uuid PRIMARY KEY); CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$; GRANT USAGE ON SCHEMA auth TO authenticated,anon;`);
-for(const file of fs.readdirSync(dir).filter(x=>x.endsWith(".sql")).sort()){
+for(const file of fs.readdirSync(dir).filter(x=>x.endsWith(".sql")&&x<"019").sort()){
  if(file.startsWith("016"))await db.exec("GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA public TO authenticated,anon");
  try{await db.exec(fs.readFileSync(new URL(file,dir),"utf8"));console.log("Exact migration:",file)}catch(e){console.error(e.message);throw Error("Replay failed: "+file,{cause:e});}
 }
@@ -46,4 +46,36 @@ await assert.rejects(()=>db.exec("UPDATE public.sponsors SET verified=true"),/pe
 await assert.rejects(()=>db.exec("SELECT * FROM public.sponsor_roi"),/permission denied/);
 await admin();await db.exec(`UPDATE public.role_grants SET revoked_at=now() WHERE user_id='${uid(1)}' AND role='organizer'`);
 await actor(1);await assert.rejects(()=>db.exec(`INSERT INTO public.events(owner_id,slug,title) VALUES('${uid(1)}','revoked','Revoked')`),/row-level security/);
-await db.close();console.log("PASS: exact replay; identity immutable; adult consent, approval, tenant separation, revocation, retired permissions.");
+await admin();await db.exec(fs.readFileSync(new URL("019_event_registration_transactions.sql",dir),"utf8"));console.log("Exact migration: 019_event_registration_transactions.sql");
+await db.exec(`UPDATE public.role_grants SET revoked_at=NULL WHERE user_id='${uid(1)}' AND role='organizer'`);
+await actor(1);
+await assert.rejects(()=>db.exec(`INSERT INTO public.events(owner_id,slug,title,published_at) VALUES('${uid(1)}','bad-publish','Bad',now())`),/Set valid event dates/);
+await db.exec(`INSERT INTO public.events(id,owner_id,slug,title,starts_at,ends_at,registration_opens_at,registration_closes_at,submission_deadline,capacity,published_at) VALUES('${uid(11)}','${uid(1)}','capacity','Capacity',now()+interval '2 days',now()+interval '3 days',now()-interval '1 day',now()+interval '1 day',now()+interval '3 days',1,now())`);
+await actor(2);const first=(await q(`SELECT public.register_my_event('${uid(11)}') id`))[0].id;
+assert.equal((await q(`SELECT public.register_my_event('${uid(11)}') id`))[0].id,first);
+await actor(5);await db.exec("SELECT public.attest_my_adult_status(true)");
+await assert.rejects(()=>db.exec(`SELECT public.register_my_event('${uid(11)}')`),/at capacity/);
+await assert.rejects(()=>db.exec(`INSERT INTO public.registrations(event_id,user_id) VALUES('${uid(11)}','${uid(5)}')`),/permission denied/);
+await actor(2);await db.exec(`SELECT public.cancel_my_event_registration('${uid(11)}')`);
+await actor(5);assert.ok((await q(`SELECT public.register_my_event('${uid(11)}') id`))[0].id);
+await actor(3);await assert.rejects(()=>db.exec(`SELECT public.register_my_event('${uid(11)}')`),/Adult participant account required/);
+await admin();await db.exec(fs.readFileSync(new URL("020_scoped_submission_transitions.sql",dir),"utf8"));console.log("Exact migration: 020_scoped_submission_transitions.sql");
+await actor(5);const team=(await q(`SELECT public.create_event_team('${uid(11)}','Proof team') id`))[0].id;
+const sub=(await q(`INSERT INTO public.submissions(event_id,team_id,title,description,repo_url) VALUES('${uid(11)}','${team}','Draft','Early work','https://example.test/project') RETURNING id`))[0].id;
+await assert.rejects(()=>db.exec(`UPDATE public.submissions SET status='submitted' WHERE id='${sub}'`),/permission denied/);
+await db.exec(`SELECT public.change_my_submission('${sub}',1,'save','Revised','Evidence','https://example.test/project',NULL)`);
+await assert.rejects(()=>db.exec(`SELECT public.change_my_submission('${sub}',1,'submit')`),/Submission changed/);
+await db.exec(`SELECT public.change_my_submission('${sub}',2,'submit')`);
+await actor(2);assert.equal((await q(`SELECT * FROM public.submissions WHERE id='${sub}'`)).length,0);
+await assert.rejects(()=>db.exec(`SELECT public.change_my_submission('${sub}',3,'withdraw')`),/Submission unavailable/);
+await actor(1);assert.equal((await q(`SELECT * FROM public.submissions WHERE id='${sub}'`)).length,1);
+await actor(5);await db.exec(`SELECT public.change_my_submission('${sub}',3,'withdraw')`);
+assert.equal((await q(`SELECT * FROM public.submission_revisions WHERE submission_id='${sub}'`)).length,3);
+await admin();await db.exec(fs.readFileSync(new URL("021_event_update_delivery.sql",dir),"utf8"));console.log("Exact migration: 021_event_update_delivery.sql");
+await actor(1);const update=(await q(`SELECT public.publish_my_event_update('${uid(11)}','${uid(50)}','Welcome','Event update') id`))[0].id;
+assert.equal((await q(`SELECT public.publish_my_event_update('${uid(11)}','${uid(50)}','Welcome','Event update') id`))[0].id,update);
+await actor(5);assert.equal((await q(`SELECT * FROM public.event_announcements WHERE id='${update}'`)).length,1);
+assert.equal((await q(`SELECT * FROM public.notifications WHERE resource_id='${update}'`)).length,1);
+await actor(2);assert.equal((await q(`SELECT * FROM public.event_announcements WHERE id='${update}'`)).length,0);
+await assert.rejects(()=>db.exec(`SELECT public.publish_my_event_update('${uid(11)}','${uid(51)}','Fake','Fake')`),/Organizer approval required/);
+await db.close();console.log("PASS: authorized update, replay-safe delivery and outsider denial.");console.log("PASS: actual submission revision, stale-version denial, outsider isolation, owner visibility, withdrawal.");console.log("PASS: registration window, publication validation, locked occupancy, replay, cancellation and role denies.");console.log("PASS: exact replay; identity immutable; adult consent, approval, tenant separation, revocation, retired permissions.");
