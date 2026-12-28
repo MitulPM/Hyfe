@@ -26,8 +26,6 @@ The initial focus is independent hackathon organizers and participants. Recruite
 
 ## The event lifecycle
 
-![The Hyfe event lifecycle: discover, register, form a team, submit, optionally judge, and report](docs/assets/event-lifecycle.svg)
-
 ### Five roles, five journeys
 
 Each role has a different objective, handoff, and permission boundary within the same event.
