@@ -35,7 +35,16 @@ CREATE TABLE public.judged_result_publications(
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),event_id uuid NOT NULL REFERENCES public.events(id),
  publication_version integer NOT NULL CHECK(publication_version>0),published_by uuid NOT NULL REFERENCES public.profiles(id),
  published_at timestamptz NOT NULL DEFAULT now(), rubric_snapshot jsonb NOT NULL,source_hash text NOT NULL,
- payload jsonb NOT NULL, correction_reason text, UNIQUE(event_id,publication_version));
+ payload jsonb NOT NULL, correction_reason text, UNIQUE(event_id,publication_version), UNIQUE(id,event_id));
+CREATE TABLE public.judged_result_placements(
+ publication_id uuid NOT NULL,event_id uuid NOT NULL,submission_id uuid NOT NULL REFERENCES public.submissions(id),
+ project_title text NOT NULL,rank integer NOT NULL CHECK(rank>0),score numeric(5,2) NOT NULL CHECK(score BETWEEN 0 AND 100),
+ judge_count integer NOT NULL CHECK(judge_count>0),PRIMARY KEY(publication_id,submission_id),
+ FOREIGN KEY(publication_id,event_id) REFERENCES public.judged_result_publications(id,event_id));
+CREATE TABLE public.judged_result_sources(
+ publication_id uuid NOT NULL,event_id uuid NOT NULL,assessment_id uuid NOT NULL,rubric_version integer NOT NULL,
+ PRIMARY KEY(publication_id,assessment_id),FOREIGN KEY(publication_id,event_id) REFERENCES public.judged_result_publications(id,event_id),
+ FOREIGN KEY(assessment_id,event_id,rubric_version) REFERENCES public.judge_assessments(id,event_id,rubric_version));
 CREATE INDEX judge_assignments_actor ON public.event_judge_assignments(judge_id,event_id);
 CREATE INDEX judge_assessment_event ON public.judge_assessments(event_id,submission_id,judge_id,revision DESC);
 ALTER TABLE public.event_judging_rubrics ENABLE ROW LEVEL SECURITY;
@@ -45,8 +54,10 @@ ALTER TABLE public.event_judge_assignments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.event_judge_assignment_history ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.judge_assessments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.judged_result_publications ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON public.event_rubric_criteria,public.judge_criterion_scores,public.event_judging_rubrics,public.event_judge_assignments,public.event_judge_assignment_history,public.judge_assessments,public.judged_result_publications FROM PUBLIC,anon,authenticated;
-GRANT SELECT ON public.event_rubric_criteria,public.judge_criterion_scores,public.event_judge_assignments,public.event_judge_assignment_history,public.event_judging_rubrics,public.judge_assessments TO authenticated;
+ALTER TABLE public.judged_result_placements ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.judged_result_sources ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.judged_result_placements,public.judged_result_sources,public.event_rubric_criteria,public.judge_criterion_scores,public.event_judging_rubrics,public.event_judge_assignments,public.event_judge_assignment_history,public.judge_assessments,public.judged_result_publications FROM PUBLIC,anon,authenticated;
+GRANT SELECT ON public.judged_result_placements,public.judged_result_sources,public.event_rubric_criteria,public.judge_criterion_scores,public.event_judge_assignments,public.event_judge_assignment_history,public.event_judging_rubrics,public.judge_assessments TO authenticated;
 GRANT SELECT(id,event_id,publication_version,published_at,rubric_snapshot,source_hash,payload,correction_reason) ON public.judged_result_publications TO anon,authenticated;
 
 CREATE FUNCTION hyfe_private.can_own_judging(p_event uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' SET row_security=off AS $$
@@ -70,6 +81,8 @@ CREATE POLICY judgment_rubric_read ON public.event_judging_rubrics FOR SELECT TO
 CREATE POLICY judgment_criterion_read ON public.event_rubric_criteria FOR SELECT TO authenticated USING(hyfe_private.can_own_judging(event_id) OR hyfe_private.can_judge_event(event_id));
 CREATE POLICY judgment_score_read ON public.judge_criterion_scores FOR SELECT TO authenticated USING(EXISTS(SELECT 1 FROM public.judge_assessments a WHERE a.id=assessment_id));
 CREATE POLICY judgment_assessment_read ON public.judge_assessments FOR SELECT TO authenticated USING(hyfe_private.can_own_judging(event_id) OR (judge_id=auth.uid() AND hyfe_private.can_judge_event(event_id)));
+CREATE POLICY judgment_placement_owner ON public.judged_result_placements FOR SELECT TO authenticated USING(hyfe_private.can_own_judging(event_id));
+CREATE POLICY judgment_source_owner ON public.judged_result_sources FOR SELECT TO authenticated USING(hyfe_private.can_own_judging(event_id));
 CREATE POLICY judgment_public_read ON public.judged_result_publications FOR SELECT TO anon,authenticated USING(EXISTS(SELECT 1 FROM public.events e WHERE e.id=event_id AND e.published_at IS NOT NULL AND e.cancelled_at IS NULL));
 DROP POLICY assigned_judges_submitted_read ON public.submissions;
 CREATE POLICY assigned_judges_submitted_read ON public.submissions FOR SELECT TO authenticated USING(status='submitted' AND hyfe_private.can_judge_event(event_id));
@@ -189,7 +202,7 @@ BEGIN
 END; $$;
 CREATE FUNCTION public.publish_my_judged_results(p_event uuid,p_expected_publication integer,p_reason text DEFAULT NULL) RETURNS uuid
 LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
-DECLARE e public.events%ROWTYPE; r public.event_judging_rubrics%ROWTYPE; judges integer; projects integer; latest integer; result jsonb; provenance jsonb; digest text; prior public.judged_result_publications%ROWTYPE; pub uuid;
+DECLARE e public.events%ROWTYPE; r public.event_judging_rubrics%ROWTYPE; judges integer; projects integer; latest integer; result jsonb; placement_data jsonb; provenance jsonb; digest text; prior public.judged_result_publications%ROWTYPE; pub uuid;
 BEGIN
  SELECT * INTO e FROM public.events WHERE id=p_event FOR UPDATE;
  IF NOT FOUND OR NOT hyfe_private.can_own_judging(p_event) OR e.published_at IS NULL OR e.cancelled_at IS NOT NULL OR e.ends_at IS NULL OR now()<e.ends_at THEN RAISE EXCEPTION 'Publish results after the event ends as approved owner' USING ERRCODE='42501'; END IF;
@@ -205,13 +218,17 @@ BEGIN
  WITH eligible AS (SELECT DISTINCT ON(j.submission_id,j.judge_id) j.id,j.submission_id,j.judge_id,j.weighted_total,j.revision,j.scores FROM public.judge_assessments j JOIN public.submissions s ON s.id=j.submission_id AND s.event_id=p_event AND s.status='submitted' AND s.version=j.submission_version JOIN public.event_judge_assignments a ON a.event_id=p_event AND a.judge_id=j.judge_id AND a.status='accepted' WHERE j.event_id=p_event AND j.rubric_version=r.version ORDER BY j.submission_id,j.judge_id,j.revision DESC),
  totals AS (SELECT s.id,s.title,avg(j.weighted_total) score,count(*) judge_count FROM eligible j JOIN public.submissions s ON s.id=j.submission_id GROUP BY s.id,s.title),
  ranked AS (SELECT *,rank() OVER(ORDER BY score DESC) placement FROM totals)
- SELECT (SELECT jsonb_agg(jsonb_build_object('project',title,'rank',placement,'score',round(score,2),'judge_count',judge_count) ORDER BY placement,title,id) FROM ranked),
- (SELECT jsonb_agg(to_jsonb(eligible) ORDER BY submission_id,judge_id) FROM eligible) INTO result,provenance;
- result:=jsonb_build_object('methodology','weighted-complete-assessment-mean-v1','placements',result,'registrations',(SELECT count(*) FROM public.registrations WHERE event_id=p_event AND status='registered'),'teams',(SELECT count(*) FROM public.teams WHERE event_id=p_event AND archived_at IS NULL),'submitted_projects',projects,'judge_assessment_count',judges*projects);
+ SELECT (SELECT jsonb_agg(jsonb_build_object('submission_id',id,'project',title,'rank',placement,'score',round(score,2),'judge_count',judge_count) ORDER BY placement,title,id) FROM ranked),
+ (SELECT jsonb_agg(to_jsonb(eligible) ORDER BY submission_id,judge_id) FROM eligible) INTO placement_data,provenance;
+ result:=jsonb_build_object('methodology','weighted-complete-assessment-mean-v1','placements',(SELECT jsonb_agg(p-'submission_id' ORDER BY ord) FROM jsonb_array_elements(placement_data) WITH ORDINALITY a(p,ord)),'registrations',(SELECT count(*) FROM public.registrations WHERE event_id=p_event AND status='registered'),'teams',(SELECT count(*) FROM public.teams WHERE event_id=p_event AND archived_at IS NULL),'submitted_projects',projects,'judge_assessment_count',judges*projects);
  digest:=encode(sha256(convert_to(jsonb_build_object('rubric',r.criteria,'source',provenance,'report',result)::text,'UTF8')),'hex');
  IF latest>0 AND prior.source_hash=digest THEN RETURN prior.id; END IF;
  IF latest>0 AND length(btrim(coalesce(p_reason,''))) NOT BETWEEN 1 AND 500 THEN RAISE EXCEPTION 'Describe the reason for the corrected publication' USING ERRCODE='23514'; END IF;
  INSERT INTO public.judged_result_publications(event_id,publication_version,published_by,rubric_snapshot,source_hash,payload,correction_reason) VALUES(p_event,latest+1,auth.uid(),r.criteria,digest,result,CASE WHEN latest>0 THEN btrim(p_reason) ELSE NULL END) RETURNING id INTO pub;
+ INSERT INTO public.judged_result_placements(publication_id,event_id,submission_id,project_title,rank,score,judge_count)
+ SELECT pub,p_event,(p->>'submission_id')::uuid,p->>'project',(p->>'rank')::integer,(p->>'score')::numeric,(p->>'judge_count')::integer FROM jsonb_array_elements(placement_data) p;
+ INSERT INTO public.judged_result_sources(publication_id,event_id,assessment_id,rubric_version)
+ SELECT pub,p_event,(p->>'id')::uuid,r.version FROM jsonb_array_elements(provenance) p;
  RETURN pub;
 END; $$;
 REVOKE ALL ON FUNCTION public.save_my_event_rubric(uuid,integer,jsonb),public.invite_my_event_judge(uuid,text),public.decide_event_judge_assignment(uuid,integer,text),public.submit_my_judge_assessment(uuid,uuid,integer,integer,uuid,jsonb),public.my_judging_workspace(uuid),public.publish_my_judged_results(uuid,integer,text) FROM PUBLIC,anon,authenticated;

@@ -16,16 +16,22 @@ import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/input";
 
 export const loader = async ({ request, params }: { request: Request; params: Record<string, string> }) => {
-	await requireAuth(request);
+	const auth=await requireAuth(request);
 	const {data:thread,error:threadError}=await createClient(request).from("conversations").select("id").eq("id",params.conversationId!).maybeSingle();
  if(threadError||!thread)throw new Response("Conversation unavailable",{status:404});
  const { messages, error } = await getConversationMessages(request, params.conversationId!);
-	return { messages, error, conversationId: params.conversationId,requestKey:crypto.randomUUID() };
+	const blocks=await createClient(request).rpc("list_my_blocked_users");
+ return { messages, error, conversationId: params.conversationId,requestKey:crypto.randomUUID(),userId:auth.user!.id,blocked:(blocks.data??[]).map((b:{user_id:string})=>b.user_id) };
 };
 
 export const action = async ({ request, params }: ActionFunctionArgs) => {
 	await requireAuth(request);
  const form=await request.formData();
+ if(form.get("action")==="block"){
+ const {error}=await createClient(request).rpc("block_my_thread_member",{p_thread:params.conversationId!,p_target:String(form.get("target")??"")});
+ if(error)return Response.json({error:error.message},{status:400});
+ return redirect(`/conversations/${params.conversationId}`);
+ }
  if(form.get("action")==="mark_read"){
  const {error}=await createClient(request).rpc("mark_my_thread_read",{p_thread:params.conversationId!,p_message:String(form.get("message_id")??"")});
  if(error)return Response.json({error:error.message},{status:400});
@@ -40,7 +46,7 @@ export const action = async ({ request, params }: ActionFunctionArgs) => {
 };
 
 export default function ConversationDetail() {
-	const { messages, error, conversationId,requestKey } = useLoaderData() as {
+	const { messages, error, conversationId,requestKey,userId,blocked } = useLoaderData() as {
 		messages: Array<{
 			id: string;
 			body: string;
@@ -49,7 +55,7 @@ export default function ConversationDetail() {
 			profiles?: { display_name: string };
 		}>;
 		error: string | null;
-		conversationId: string;requestKey:string;
+		conversationId: string;requestKey:string;userId:string;blocked:string[];
 	};
 	const pending=useNavigation().state!=="idle";
 	const actionData = useActionData() as { error?: string } | undefined;
@@ -92,6 +98,7 @@ export default function ConversationDetail() {
 										{new Date(m.created_at).toLocaleString()}
 									</p>
 									<p className="text-sm text-primary-text break-words">{m.body}</p>
+ {m.sender_id!==userId&&(blocked.includes(m.sender_id)?<span className="settings-caption">Blocked · <Link to="/support">Manage blocks</Link></span>:<details className="mt-1 text-xs"><summary>Safety options</summary><p className="settings-caption">Blocking stops new interactions with this member, including this shared conversation. Existing messages remain.</p><Form method="post"><input type="hidden" name="target" value={m.sender_id}/><button className="workspace-secondary" name="action" value="block" disabled={pending}>Block {m.profiles?.display_name??"member"}</button></Form><Link to="/support" className="workspace-back">Report a safety issue</Link></details>)}
 								</div>
 							</div>
 						))

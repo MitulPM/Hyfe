@@ -66,6 +66,14 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
       - name: Authenticated cross-account product journey
         run: pnpm exec playwright test --config playwright.stage-a.config.ts
+      - name: Preserve synthetic UI evidence
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage-a-synthetic-ui
+          path: test-results/**/*.png
+          retention-days: 7
+          if-no-files-found: error
       - name: Tear down isolated local containers
         if: always()
         run: |

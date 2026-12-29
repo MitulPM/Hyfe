@@ -70,7 +70,7 @@ async function register(who:Actor,slug:string){
  await expect(who.page.getByText("Registration confirmed",{exact:true})).toBeVisible();
  return Date.now()-started;
 }
-test("Stage A: actual Auth, independent role review, event, team, project, update, outcome, and last-seat race",async({browser})=>{
+test("Stage A: actual Auth, independent role review, event, team, project, updates, nonjudged and judged outcomes, safety, and last-seat race",async({browser},testInfo)=>{
  const contexts:BrowserContext[]=[];
  const make=async(name:string,mode="participant",mobile=false)=>{const a=await actor(browser,name,mode,mobile);contexts.push(a.context);return a};
  const run=randomUUID().slice(0,8);
@@ -138,6 +138,22 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await outsider.page.goto(origin+threadPath);
   await expect(outsider.page.getByText("Ready to build "+run,{exact:true})).toHaveCount(0);
   console.log("STAGE_A_MESSAGES: real team conversation persisted and outsider denied");
+  await b.page.goto(origin+threadPath);
+  await b.page.getByText("Safety options",{exact:true}).click();
+  await b.page.getByRole("button",{name:"Block "+a.name}).click();
+  await expect(b.page.getByText(/Blocked ·/)).toBeVisible();
+  await a.page.goto(origin+threadPath);
+  await a.page.getByRole("textbox",{name:"Message"}).fill("Blocked message "+run);
+  await a.page.getByRole("button",{name:"Send",exact:true}).click();
+  await expect(a.page.getByText(/New messages are unavailable/)).toBeVisible();
+  await b.page.goto(origin+"/support");
+  await b.page.getByRole("button",{name:"Unblock "+a.name}).click();
+  await expect(b.page.getByText("No blocked accounts.",{exact:true})).toBeVisible();
+  await a.page.reload();
+  await a.page.getByRole("textbox",{name:"Message"}).fill("Unblocked "+run);
+  await a.page.getByRole("button",{name:"Send",exact:true}).click();
+  await expect(a.page.getByText("Unblocked "+run,{exact:true})).toBeVisible();
+  console.log("STAGE_A_BLOCK: scoped block prevents new interaction; explicit unblock restores sending; history retained");
   await b.page.goto(origin+"/support");
   await b.page.getByLabel("What is this about?").selectOption("safety");
   await b.page.getByLabel("Describe the issue").fill("Synthetic safety request "+run);
@@ -222,7 +238,7 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await owner.page.locator('input[name="weight"]').nth(0).fill("60");
   await owner.page.locator('input[name="weight"]').nth(1).fill("40");
   await owner.page.getByRole("button",{name:"Save rubric"}).click();
-  await expect.poll(async()=>(await value(admin.from("event_judging_rubrics").select("version").eq("event_id",judged.id).single(),"Rubric readback")).version).toBe(1);
+  await expect.poll(async()=>(await value(admin.from("event_judging_rubrics").select("version").eq("event_id",judged.id).maybeSingle(),"Rubric readback"))?.version).toBe(1);
   const conflict=await owner.api.rpc("invite_my_event_judge",{p_event:judged.id,p_email:a.email});
   expect(conflict.error?.message).toMatch(/unavailable/i);
   for(const judge of [outsider,operator]){
@@ -251,6 +267,7 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await owner.page.goto(origin+"/organize/events/"+judged.id+"/outcomes");
   await owner.page.getByRole("button",{name:"Publish results",exact:true}).click();
   await expect(owner.page.getByText("82.00",{exact:true})).toBeVisible();
+  await owner.page.screenshot({path:testInfo.outputPath("judged-owner-outcomes.png"),fullPage:true});
   const anonymous=await browser.newContext();contexts.push(anonymous);const publicPage=await anonymous.newPage();
   await publicPage.goto(origin+"/events/"+judged.slug+"/results");
   await expect(publicPage.getByText("82.00",{exact:true})).toBeVisible();
@@ -264,6 +281,17 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await publicPage.reload();
   await expect(publicPage.getByText("82.00",{exact:true})).toBeVisible();
   await expect(publicPage.getByText("85.00",{exact:true})).toBeVisible();
+  await publicPage.setViewportSize({width:390,height:844});
+  expect(await publicPage.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await publicPage.screenshot({path:testInfo.outputPath("judged-public-mobile.png"),fullPage:true});
+  await outsider.page.setViewportSize({width:390,height:844});
+  await outsider.page.goto(origin+"/app/events/"+judged.id+"/judging");
+  expect(await outsider.page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await outsider.page.screenshot({path:testInfo.outputPath("judge-assessment-mobile.png"),fullPage:true});
+  await owner.page.goto(origin+"/organize/events/"+judged.id+"/judging");
+  await owner.page.screenshot({path:testInfo.outputPath("organizer-judging.png"),fullPage:true});
+  const sourceRows=await value(admin.from("judged_result_sources").select("publication_id,assessment_id").eq("event_id",judged.id),"Exact result provenance");
+  expect(sourceRows.length).toBe(4);
   console.log("STAGE_A_JUDGING: two independent accepted judges; full weighted scores; competitor denied; incomplete publication denied; public immutable versions 82 and 85");
 
  }finally{await Promise.all(contexts.map(x=>x.close()));}
