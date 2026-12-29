@@ -23,6 +23,12 @@ async function actor(browser:Browser,name:string,mode="participant",mobile=false
  const api=createServerClient(target,anon,{cookies:{getAll:()=>Array.from(jar,([name,value])=>({name,value})),setAll(cookies){for(const {name,value} of cookies){if(value)jar.set(name,value);else jar.delete(name)}}}});
  const login=await api.auth.signInWithPassword({email,password});
  if(login.error||!login.data.user||jar.size===0)throw Error("Local Auth did not establish an SSR session");
+ // Mirror the production callback's first-identity insert using the actual
+ // authenticated RLS policy. Password-seeded test sessions do not exercise OAuth.
+ if(mode==="recruiter"||mode==="sponsor"){
+  const setup=await api.from("profiles").insert({id:data.user.id,display_name:name,identity_kind:mode});
+  if(setup.error)throw Error("Local professional identity initialization failed: "+setup.error.message);
+ }
  await context.addCookies(Array.from(jar,([name,value])=>({name,value,url:origin,httpOnly:true,sameSite:"Lax" as const,secure:false})));
  const page=await context.newPage();
  await page.goto(`${origin}/onboarding?mode=${mode}`);
@@ -138,6 +144,26 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await expect(b.page).toHaveURL(new RegExp("/teams/"+teamId+"$"));
   await expect.poll(async()=>(await value(admin.from("team_members").select("user_id").eq("team_id",teamId).is("left_at",null),"Membership readback")).length).toBe(2);
   console.log("STAGE_A_TEAM: accepted real invite, two active members; mobile click-to-route ms",Date.now()-inviteStart);
+  await a.page.goto(origin+"/teams/"+teamId);
+  await a.page.getByRole("textbox",{name:"New task"}).fill("Review prototype "+run);
+  await a.page.getByRole("button",{name:"Add",exact:true}).click();
+  await expect(a.page.getByText("Review prototype "+run,{exact:true})).toBeVisible();
+  const taskRow=await value(admin.from("team_tasks").select("id,completed_at").eq("team_id",teamId).eq("title","Review prototype "+run).single(),"Task persisted");
+  const outsiderTasks=await outsider.api.from("team_tasks").select("id").eq("team_id",teamId);
+  expect(outsiderTasks.error||outsiderTasks.data?.length===0).toBeTruthy();
+  expect((await outsider.api.rpc("complete_my_team_task",{p_team:teamId,p_task:taskRow.id})).error).toBeTruthy();
+  const taskKey=randomUUID(),assigned=await value(a.api.rpc("create_my_team_task",{p_team:teamId,p_key:taskKey,p_title:"Assigned task "+run,p_assignee:b.id}),"Assigned task");
+  expect(await value(a.api.rpc("create_my_team_task",{p_team:teamId,p_key:taskKey,p_title:"Assigned task "+run,p_assignee:b.id}),"Task replay")).toBe(assigned);
+  expect((await a.api.rpc("create_my_team_task",{p_team:teamId,p_key:taskKey,p_title:"Changed task",p_assignee:b.id})).error?.code).toBe("40001");
+  expect((await a.api.rpc("complete_my_team_task",{p_team:teamId,p_task:assigned})).error).toBeTruthy();
+  await b.page.goto(origin+"/teams/"+teamId);
+  await b.page.getByRole("button",{name:"Complete Assigned task "+run}).click();
+  await expect.poll(async()=>(await value(admin.from("team_tasks").select("completed_at").eq("id",assigned).single(),"Exact completion timestamp")).completed_at).not.toBeNull();
+  const savedTime=(await value(admin.from("team_tasks").select("completed_at").eq("id",assigned).single(),"Completed time")).completed_at;
+  await value(b.api.rpc("complete_my_team_task",{p_team:teamId,p_task:assigned}),"Complete replay");
+  expect((await value(admin.from("team_tasks").select("completed_at").eq("id",assigned).single(),"Completion unchanged")).completed_at).toBe(savedTime);
+  expect((await b.api.from("team_tasks").update({completed_at:null}).eq("id",assigned)).error).toBeTruthy();
+  console.log("STAGE_A_TASKS: ordinary task creation/completion; assignee authority, outsider denial and immutable completion timestamp");
   await a.page.goto(origin+"/teams/"+teamId);
   await a.page.getByRole("button",{name:"Team conversation"}).click();
   await expect(a.page).toHaveURL(/\/conversations\/[0-9a-f-]{36}$/);
@@ -352,6 +378,58 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await value(owner.api.rpc("change_my_event",{p_event:teamRace.id,p_version:cancelledVersion,p_action:"cancel",p_draft:null}),"Event cancellation");
   expect((await publicApi.from("events").select("id").eq("id",teamRace.id)).data).toEqual([]);
   console.log("STAGE_A_TEAM_EDGES: one competing accept, explicit supersession history, minimum team enforcement, voluntary leave and cancellation; anonymous draft/roster/cancel denial");
+  const [recruiter,sponsor,otherOwner]=await Promise.all([make("QA Recruiter "+run,"recruiter"),make("QA Sponsor "+run,"sponsor",true),make("QA Other organizer "+run,"organizer")]);
+  for(const [who,mode,home] of [[recruiter,"recruiter","/recruit"],[sponsor,"sponsor","/sponsor"],[otherOwner,"organizer","/organize"]] as const){
+   await who.page.goto(origin+home);
+   await expect(who.page.getByText("Access requires approval",{exact:true})).toBeVisible();
+   await who.page.getByRole("button",{name:"Request access"}).click();
+   await expect(who.page.getByText("Approval pending",{exact:true})).toBeVisible();
+   await operator.page.goto(origin+"/app/settings/approvals");
+   const req=operator.page.locator("section.dash-panel").filter({hasText:who.name});
+   await req.getByLabel("Decision reason").fill("Synthetic isolated role qualification");
+   await req.getByRole("button",{name:"Approve access"}).click();
+   await expect(req.getByText(new RegExp("approved · "+mode))).toBeVisible();
+   await who.page.goto(origin+home);
+   await expect(who.page.getByText("Approval pending",{exact:true})).toHaveCount(0);
+  }
+  for(const [who,mode,path,table] of [[recruiter,"recruiter","/recruiter/profile","recruiter_profiles"],[sponsor,"sponsor","/sponsor/profile","sponsors"]] as const){
+   await who.page.goto(origin+path);
+   await who.page.getByLabel("Company name").fill("Synthetic "+mode+" "+run);
+   await who.page.getByLabel("Website").fill("https://example.test");
+   await who.page.getByLabel("Company size").fill("1–10");
+   await who.page.getByLabel("Industry").fill("Technology");
+   await who.page.getByRole("button",{name:"Create profile"}).click();
+   await expect(who.page.getByRole("button",{name:"Save changes"})).toBeVisible();
+   const profile=await value(admin.from(table).select("company_name,verified").eq("user_id",who.id).single(),"Professional profile persisted");
+   expect(profile.company_name).toBe("Synthetic "+mode+" "+run);expect(profile.verified).toBe(false);
+   expect((await who.api.from(table).update({verified:true}).eq("user_id",who.id)).error).toBeTruthy();
+   expect((await who.api.rpc("register_my_event",{p_event_id:event.id})).error).toBeTruthy();
+   const roster=await who.api.from("registrations").select("id").eq("event_id",event.id);
+   expect(roster.error||roster.data?.length===0).toBeTruthy();
+   const privateProject=await who.api.from("submissions").select("id").eq("id",subId);
+   expect(privateProject.error||privateProject.data?.length===0).toBeTruthy();
+   const retired=await who.api.from(mode==="recruiter"?"interviews":"sponsor_booths").select("id");
+   expect(retired.error||retired.data?.length===0).toBeTruthy();
+  }
+  const forbidden=await otherOwner.api.rpc("change_my_event",{p_event:event.id,p_version:(await value(admin.from("events").select("version").eq("id",event.id).single(),"Original owner revision")).version,p_action:"cancel",p_draft:null});
+  expect(forbidden.error).toBeTruthy();
+  const unseen=await otherOwner.api.from("registrations").select("id").eq("event_id",event.id);
+  expect(unseen.error||unseen.data?.length===0).toBeTruthy();
+  await a.page.goto(origin+"/app/settings");
+  await a.page.getByRole("checkbox",{name:/Visible to recruiters/}).check();
+  await a.page.getByRole("checkbox",{name:/Recruiter contact consent/}).check();
+  await a.page.getByRole("button",{name:"Save privacy choices"}).click();
+  await expect.poll(async()=>(await value(admin.from("privacy_settings").select("talent_visible,recruiter_contact_consent").eq("user_id",a.id).single(),"Consent grant")).recruiter_contact_consent).toBe(true);
+  await a.page.reload();
+  await a.page.getByRole("checkbox",{name:/Visible to recruiters/}).uncheck();
+  await expect(a.page.getByRole("checkbox",{name:/Recruiter contact consent/})).toBeDisabled();
+  await a.page.getByRole("button",{name:"Save privacy choices"}).click();
+  await expect.poll(async()=>(await value(admin.from("privacy_settings").select("talent_visible,recruiter_contact_consent").eq("user_id",a.id).single(),"Consent withdrawal")).talent_visible).toBe(false);
+  const consent=await value(admin.from("consent_events").select("purpose,granted").eq("user_id",a.id).in("purpose",["talent_visibility","recruiter_contact"]),"Consent history");
+  expect(consent.length).toBe(4);
+  expect((await recruiter.api.from("privacy_settings").select("user_id").eq("user_id",a.id)).data??[]).toEqual([]);
+  console.log("STAGE_A_ACCESS: independent professional approvals and self-reported profiles; no self-verification, participant/roster/project access, retired relationship access or unrelated organizer mutation; separate consent grant and withdrawal history");
+
 
 
  }finally{await Promise.all(contexts.map(x=>x.close()));}

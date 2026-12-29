@@ -4,6 +4,7 @@ import {getCurrentUser,hasRole} from "../server/auth";
 import {createClient} from "../server/db/supabase/server";
 import {Heading,Notice} from "../components/workspace-ui";
 import {z} from "zod";
+import {modeHref} from "../domain/workspace-mode";
 
 export const meta=()=>[{title:"Support | Hyfe"},{name:"robots",content:"noindex,nofollow"}];
 export const headers=()=>({"Cache-Control":"private, no-store"});
@@ -13,13 +14,13 @@ type Block={user_id:string;display_name:string;created_at:string};
 const categories={event:"Event or team issue",safety:"Safety or abuse",access:"Account or access",privacy:"Privacy or data request",other:"Something else"};
 export async function loader({request}:ActionFunctionArgs){
  const auth=await getCurrentUser(request);
- if(!auth.user||!auth.profile)return {signedIn:false,operator:false,tickets:[] as Ticket[],queue:[] as Ticket[],blocks:[] as Block[],blockError:false,error:false,requestKey:crypto.randomUUID()};
+ if(!auth.user||!auth.profile)return {signedIn:false,settingsHref:"/",operator:false,tickets:[] as Ticket[],queue:[] as Ticket[],blocks:[] as Block[],blockError:false,error:false,requestKey:crypto.randomUUID()};
  const db=createClient(request),operator=hasRole(auth.profile,"operator");
  const base=()=>db.from("support_requests").select("id,category,body,state,created_at,reporter_id,support_resolutions(response)");
  const [mine,blocks]=await Promise.all([base().eq("reporter_id",auth.user.id).order("created_at",{ascending:false}).limit(50),db.rpc("list_my_blocked_users")]);
  const queue=operator?await base().neq("reporter_id",auth.user.id).eq("state","open").order("created_at").limit(50):{data:[],error:null};
  const tickets=z.array(ticketSchema).safeParse(mine.data??[]),pending=z.array(ticketSchema).safeParse(queue.data??[]);
- return {signedIn:true,operator,blocks:(blocks.data??[]) as Block[],blockError:!!blocks.error,tickets:tickets.success?tickets.data:[],queue:pending.success?pending.data:[],error:!!(mine.error||queue.error||!tickets.success||!pending.success),requestKey:crypto.randomUUID()};
+ return {signedIn:true,settingsHref:modeHref("/app/settings",auth.profile.identity_kind==="recruiter"?"recruiter":auth.profile.identity_kind==="sponsor"?"sponsor":"participant"),operator,blocks:(blocks.data??[]) as Block[],blockError:!!blocks.error,tickets:tickets.success?tickets.data:[],queue:pending.success?pending.data:[],error:!!(mine.error||queue.error||!tickets.success||!pending.success),requestKey:crypto.randomUUID()};
 }
 export async function action({request}:ActionFunctionArgs){
  const auth=await getCurrentUser(request);if(!auth.user||!auth.profile)throw redirect("/login");
@@ -44,7 +45,7 @@ export async function action({request}:ActionFunctionArgs){
 export default function Support(){
  const d=useLoaderData<typeof loader>(),a=useActionData() as {error?:string}|undefined,busy=useNavigation().state!=="idle";
  return <div className="hyfe-product-theme min-h-screen px-4 pb-12"><section className="dashboard" style={{maxWidth:768}}>
- <Link to={d.signedIn?"/app/settings":"/"} className="workspace-back">← {d.signedIn?"Settings":"Hyfe"}</Link>
+ <Link to={d.settingsHref} className="workspace-back">← {d.signedIn?"Settings":"Hyfe"}</Link>
  <Heading title="Support" description="Tell us what went wrong. Requests are private to you and authorized support operators."/>
  {a?.error&&<p role="alert" className="settings-error">{a.error}</p>}
  {!d.signedIn?<Notice title="Sign in to send a request" description="You can check your request and any response here." href="/login" label="Sign in"/>:<>

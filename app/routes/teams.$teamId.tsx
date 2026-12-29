@@ -24,12 +24,13 @@ export const loader = async ({ request, params }: { request: Request; params: Re
 		return { team: null, error: error || "Team not found" };
 	}
 	const {data,error:candidateError}=await createClient(request).rpc("list_team_invite_candidates",{p_team_id:params.teamId!});
-	return {team,error:null,userId:auth.user!.id,candidates:data??[],candidateError:candidateError?.message??null};
+	return {team,error:null,userId:auth.user!.id,candidates:data??[],candidateError:candidateError?.message??null,taskKey:crypto.randomUUID()};
 };
 
 export const action = async ({ request, params }: ActionFunctionArgs) => {
 	const formData = await request.formData();
 	const actionType = formData.get("action");
+ formData.set("team_id",params.teamId??"");
 
 	if(actionType==="leave"){
  await requireAuth(request);
@@ -66,9 +67,9 @@ export const action = async ({ request, params }: ActionFunctionArgs) => {
 };
 
 export default function TeamDetail() {
-	const { team, error, candidates, candidateError, userId } = useLoaderData() as {
+	const { team, error, candidates, candidateError, userId,taskKey } = useLoaderData() as {
 		team: any;
-		error: string | null; candidates?:{user_id:string;display_name:string}[]; candidateError?:string|null;userId?:string;
+		error: string | null; candidates?:{user_id:string;display_name:string}[]; candidateError?:string|null;userId?:string;taskKey?:string;
 	};
 	const actionData = useActionData() as { error?: string } | undefined;
 
@@ -193,9 +194,10 @@ export default function TeamDetail() {
 									)}
 								</div>
 
-								{isMember&&<RouteForm method="post" className="mt-6">
+								{isMember&&<RouteForm method="post" key={taskKey} className="mt-6">
 									<input type="hidden" name="action" value="create_task" />
 									<input type="hidden" name="team_id" value={team.id} />
+ <input type="hidden" name="request_key" value={taskKey}/>
 									<div className="flex gap-2">
 										<Input name="title" aria-label="New task" placeholder="New task..." required />
 										<Button type="submit" className="px-4">

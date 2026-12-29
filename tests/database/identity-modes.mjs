@@ -208,4 +208,16 @@ await actor(5);const membership=(await q(`SELECT id FROM public.team_members WHE
 await assert.rejects(()=>db.exec(`SELECT public.leave_my_event_team('${team}','${membership}')`),/Withdraw the submitted project/);
 await actor(1);await assert.rejects(()=>db.exec(`SELECT public.leave_my_event_team('${team}','${membership}')`),/Membership unavailable/);
 console.log("PASS: submitted evidence protects team membership; outsiders cannot leave on another's behalf.");
+await admin();await db.exec(fs.readFileSync(new URL("033_team_task_authority.sql",dir),"utf8"));console.log("Exact migration: 033_team_task_authority.sql");
+await actor(5);const task=(await q(`SELECT public.create_my_team_task('${team}','${uid(70)}','Synthetic authority task',NULL) id`))[0].id;
+assert.equal((await q(`SELECT public.create_my_team_task('${team}','${uid(70)}','Synthetic authority task',NULL) id`))[0].id,task);
+await assert.rejects(()=>db.exec(`SELECT public.create_my_team_task('${team}','${uid(70)}','Tampered task',NULL)`),/already used/);
+await assert.rejects(()=>db.exec(`INSERT INTO public.team_tasks(team_id,title) VALUES('${team}','raw write')`),/permission denied/);
+await actor(1);await assert.rejects(()=>db.exec(`SELECT public.complete_my_team_task('${team}','${task}')`),/Task unavailable/);
+await actor(5);await db.exec(`SELECT public.complete_my_team_task('${team}','${task}')`);
+const taskTime=(await q(`SELECT completed_at::text t FROM public.team_tasks WHERE id='${task}'`))[0].t;
+await db.exec(`SELECT public.complete_my_team_task('${team}','${task}')`);
+assert.equal((await q(`SELECT completed_at::text t FROM public.team_tasks WHERE id='${task}'`))[0].t,taskTime);
+await assert.rejects(()=>db.exec(`UPDATE public.team_tasks SET completed_at=NULL WHERE id='${task}'`),/permission denied/);
+console.log("PASS: exact task scope, create replay, raw mutation denial, immutable completion clock.");
 await db.close();console.log("PASS: legacy direct functions hidden; participant privacy and team eligibility enforced.");console.log("PASS: scoped owner/operator name projections without widening profile visibility.");console.log("PASS: independent operator grant, revoke and audit with no self approval.");console.log("PASS: immutable non-judged outcome snapshot, exact counts, repeat publication and role denial.");console.log("PASS: authorized update, replay-safe delivery and outsider denial.");console.log("PASS: actual submission revision, stale-version denial, outsider isolation, owner visibility, withdrawal.");console.log("PASS: registration window, publication validation, locked occupancy, replay, cancellation and role denies.");console.log("PASS: exact replay; identity immutable; adult consent, approval, tenant separation, revocation, retired permissions.");
