@@ -120,3 +120,7 @@ The last command needs full Git history, not a shallow checkout.
 Branch protection, release behavior, hosted database authorization and live
 deployment configuration are unchanged. Investigate registry/tool failures
 separately from actual security or product defects.
+
+### Live deployment convergence
+
+The PR #19 Worker build succeeded but the first production check observed intermittent missing hashed assets during version propagation. A subsequent exact-commit check and independent probe both passed. Cloudflare documents this as [version skew](https://developers.cloudflare.com/workers/versions-and-deployments/version-skew/); even 100% rollouts can briefly serve related requests from different versions. The release readiness probe now allows up to 150 seconds for convergence while requiring **three consecutive identical complete manifests**, resets on every missing or incorrectly typed asset, and never runs Lighthouse on a failing manifest. The healthy path still finishes early. This is verification of sampled live requests, not a guarantee of every global edge or an older open tab. Recovery offers a deliberate reload, never an automatic retry of a form submission. Keeping previous content-hashed assets across versions is a future deployment architecture option for long-lived sessions, not falsely claimed here.

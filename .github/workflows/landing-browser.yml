@@ -4,6 +4,12 @@ on:
     branches: [main]
     paths:
       - "app/routes/index.tsx"
+      - "app/routes/login.tsx"
+      - "app/routes/onboarding.tsx"
+      - "app/styles-product-theme.css"
+      - "app/styles-sign-in.css"
+      - "app/root.tsx"
+      - "app/domain/page-recovery.ts"
       - "app/components/hero-*.ts*"
       - "app/components/landing-*.ts*"
       - "app/styles-neon-landing.css"

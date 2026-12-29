@@ -1,5 +1,4 @@
-import "../styles-workspace-base.css";
-import "../styles-workspace.css";
+import "../styles-sign-in.css";
 import { Link, useSearchParams,useParams } from "react-router";
 import { ArrowRight, ArrowUpRight, ShieldCheck, UsersRound, Building2, BriefcaseBusiness, Handshake } from "lucide-react";
 import {workspaceModes,modeInfo,parseMode} from "../domain/workspace-mode";

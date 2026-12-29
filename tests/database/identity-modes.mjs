@@ -6,6 +6,8 @@ import fs from "node:fs";
 import assert from "node:assert/strict";
 import {qualifyRecruitment} from "./stage-b-recruitment.mjs";
 import {qualifySponsorship} from "./stage-b-sponsorship.mjs";
+import {qualifyReviewedEvidence} from "./stage-b-reviewed-evidence.mjs";
+import {qualifyOperatorQueue} from "./operator-review-queue.mjs";
 const db=new PGlite({extensions:{uuid_ossp}});
 const dir=new URL("../../supabase/migrations/",import.meta.url);
 await db.exec(`CREATE ROLE authenticated; CREATE ROLE anon; CREATE SCHEMA auth; CREATE TABLE auth.users(id uuid PRIMARY KEY,email text); CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$; GRANT USAGE ON SCHEMA auth TO authenticated,anon;`);
@@ -392,7 +394,8 @@ await admin();await db.exec("SET request.jwt.claim.sub=''");assert.equal((await 
 console.log("PASS: Stage B controls default false; client cannot enable or invoke private gate helper.");
 await db.exec(fs.readFileSync(new URL("043_stage_b_recruitment.sql",dir),"utf8"));console.log("Exact migration: 043_stage_b_recruitment.sql");
 await db.exec(fs.readFileSync(new URL("044_stage_b_sponsorship.sql",dir),"utf8"));console.log("Exact migration: 044_stage_b_sponsorship.sql");
-await qualifyRecruitment(db);await qualifySponsorship(db);
+for(const migration of ["045_stage_b_reviewed_talent_evidence.sql","046_stage_b_sponsor_deliverables.sql","048_operator_review_queue.sql"]){await db.exec(fs.readFileSync(new URL(migration,dir),"utf8"));console.log("Exact migration: "+migration);}
+await qualifyRecruitment(db);await qualifyReviewedEvidence(db);await qualifySponsorship(db);await qualifyOperatorQueue(db);
 await admin();await db.exec("SET request.jwt.claim.sub=''");
 assert.deepEqual((await q("SELECT recruiting_enabled,sponsorship_enabled FROM public.hyfe_relationship_controls"))[0],{recruiting_enabled:false,sponsorship_enabled:false});
 

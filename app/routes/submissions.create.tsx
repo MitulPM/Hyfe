@@ -1,25 +1,32 @@
 import {RouteForm} from "../components/route-form";
 import {Form,Link,redirect,useActionData,useLoaderData,useNavigation,type ActionFunctionArgs} from "react-router";
 import {createSubmission} from "../server/commands";
-import {requireAuth} from "../server/auth";
+import {requireWorkspaceMode} from "../server/auth/workspace";
+import {submissionWindowAvailable} from "../domain/event-journey";
 import {createClient} from "../server/db/supabase/server";
 import {Heading,Notice} from "../components/workspace-ui";
 import {Code2,ArrowLeft,ArrowRight,Link2} from "lucide-react";
 import {z} from "zod";
 const uuid=z.string().uuid();
 export async function loader({request}:ActionFunctionArgs){
- const auth=await requireAuth(request),db=createClient(request),params=new URL(request.url).searchParams,requested=uuid.safeParse(params.get("event")),selectedTeam=uuid.safeParse(params.get("team"));
- let query=db.from("team_members").select("team_id,event_id,teams!team_members_team_id_fkey(id,name,events(title,cancelled_at,submission_deadline))").eq("user_id",auth.user!.id).is("left_at",null);
+ const auth=await requireWorkspaceMode(request,"participant"),db=createClient(request),params=new URL(request.url).searchParams,requested=uuid.safeParse(params.get("event")),selectedTeam=uuid.safeParse(params.get("team"));
+ let query=db.from("team_members").select("team_id,event_id,teams!team_members_team_id_fkey(id,name,archived_at,events(title,published_at,cancelled_at,submission_deadline))").eq("user_id",auth.user!.id).is("left_at",null);
  if(requested.success)query=query.eq("event_id",requested.data);
  if(selectedTeam.success)query=query.eq("team_id",selectedTeam.data);
  const result=await query.limit(100);
- type Team={id:string;name:string;events?:{title:string;cancelled_at:string|null;submission_deadline:string|null}|null};
+ type Team={id:string;name:string;archived_at:string|null;events?:{title:string;published_at:string|null;cancelled_at:string|null;submission_deadline:string|null}|null};
  const teams=(result.data??[]).flatMap(m=>{const t=m.teams as unknown as Team|Team[]|null;return (Array.isArray(t)?t:t?[t]:[]).map(team=>({...team,eventId:m.event_id}));});
- const eligible=teams.filter(t=>!t.events?.cancelled_at&&!!t.events?.submission_deadline&&Date.parse(t.events.submission_deadline)>=Date.now());
- return {teams:eligible,selected:selectedTeam.success&&eligible.some(t=>t.id===selectedTeam.data)?selectedTeam.data:eligible.length===1?eligible[0].id:"",error:!!result.error,event:requested.success?requested.data:null};
+ const now=Date.now(),eligible=teams.filter(t=>!t.archived_at&&!!t.events&&submissionWindowAvailable(t.events,now));
+ if(result.error||!eligible.length)return {teams:[],selected:"",error:!!result.error,event:requested.success?requested.data:null};
+ const existing=await db.from("submissions").select("id,team_id,event_id").in("team_id",eligible.map(t=>t.id)).in("status",["draft","submitted"]).limit(100);
+ if(existing.error)return {teams:[],selected:"",error:true,event:requested.success?requested.data:null};
+ const already=selectedTeam.success?existing.data?.find(p=>p.team_id===selectedTeam.data&&eligible.some(t=>t.id===p.team_id&&t.eventId===p.event_id)):null;
+ if(already)throw redirect("/submissions/"+already.id);
+ const remaining=eligible.filter(t=>!existing.data?.some(p=>p.team_id===t.id&&p.event_id===t.eventId));
+ return {teams:remaining,selected:selectedTeam.success&&remaining.some(t=>t.id===selectedTeam.data)?selectedTeam.data:remaining.length===1?remaining[0].id:"",error:false,event:requested.success?requested.data:null};
 }
 export async function action({request}:ActionFunctionArgs){
- const auth=await requireAuth(request),form=await request.formData(),team=uuid.safeParse(form.get("team_id"));
+ const auth=await requireWorkspaceMode(request,"participant"),form=await request.formData(),team=uuid.safeParse(form.get("team_id"));
  if(!team.success)return Response.json({error:"Choose a team you belong to."},{status:400});
  const {data:membership,error}=await createClient(request).from("team_members").select("event_id").eq("team_id",team.data).eq("user_id",auth.user!.id).is("left_at",null).maybeSingle();
  if(error||!membership)return Response.json({error:"This team is not available to you."},{status:403});

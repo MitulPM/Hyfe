@@ -5,13 +5,13 @@ import SponsorInterests from "../routes/stage-b-sponsor-interests";
 import SponsorRoom from "../routes/stage-b-sponsor-room";
 import SponsorOwner from "../routes/stage-b-sponsor-owner";
 import SponsorReport from "../routes/stage-b-sponsor-report";
-import {amount,currency,version,uuid,note,roomLink,type Entry,type Package,type Interest,type Room,type Status,type Total,type Report} from "../domain/stage-b-sponsor";
+import {amount,currency,version,uuid,note,roomLink,type Entry,type Package,type Interest,type Room,type Status,type Total,type Report,type Deliverable,type Deliverables} from "../domain/stage-b-sponsor";
 import type {WorkspaceMode} from "../domain/workspace-mode";
 import {labId,labNow,notice,personas,type LabEvent,type LabState} from "./state";
 
 // Browser-only disposable state. Rebuilding the router on persona switch does
 // not erase work; replacing LabState resets all sponsorship data as well.
-type RecordInterest={interest:Interest;history:Room["history"];messages:Room["messages"]};
+type RecordInterest={interest:Interest;history:Room["history"];messages:Room["messages"];deliverables:Deliverable[]};
 type LedgerEntry=Entry&{event_id:string};
 type SponsorshipLab={packages:Package[];rooms:RecordInterest[];entries:LedgerEntry[];blocked:boolean;receipts:Map<string,{input:string;destination:string}>};
 const labs=new WeakMap<LabState,SponsorshipLab>();
@@ -21,6 +21,8 @@ const err=(message:string)=>Response.json({error:message},{status:400});
 const missing=()=>new Response("Sponsorship unavailable in this preview.",{status:404});
 const activeEvent=(e:LabEvent|undefined):e is LabEvent=>!!e?.published_at&&!e.cancelled_at&&Date.parse(e.ends_at)>Date.now();
 const open=(s:Status)=>s==="pending"||s==="in_discussion";
+export function sponsorshipLabPublicPackages(state:LabState,eventId:string){const e=state.events.find(e=>e.id===eventId);return activeEvent(e)?(labs.get(state)?.packages??[]).filter(p=>p.event_id===eventId&&p.active):[];}
+
 const time=()=>labNow();
 function sums(entries:LedgerEntry[]):Total[]{
  const currencies=new Map<string,Total>();
@@ -54,7 +56,8 @@ export function sponsorshipLabRoutes(state:LabState,mode:WorkspaceMode):RouteObj
   const search=new URL(request.url).searchParams,before=search.get("before"),beforeId=search.get("before_id");
   const messages=r.messages.filter(m=>!before||m.created_at<before||m.created_at===before&&m.id<(beforeId??"")).sort((a,b)=>b.created_at.localeCompare(a.created_at)||b.id.localeCompare(a.id));
   const room:Room={interest:i,direction:owner?"organizer":"sponsor",can_contact,can_decide:can_contact&&activeEvent(e)&&packages(i.event_id).some(p=>p.id===i.package_id&&p.active),history:[...r.history],messages:messages.slice(0,41)};
-  return {room,key:labId(),messageKey:labId()};
+  const deliverables:Deliverables={can_manage:owner&&i.status==="accepted"&&can_contact,items:[...r.deliverables]};
+  return {room,key:labId(),messageKey:labId(),deliverables,deliveryKey:labId(),deliveryKeys:Object.fromEntries(r.deliverables.map(d=>[d.id,labId()]))};
  };
  const roomAction=async({request,params}:ActionFunctionArgs)=>{
   const locationOwner=new URL(request.url).pathname.startsWith("/organize/");if(locationOwner!==owner)throw missing();
@@ -62,7 +65,17 @@ export function sponsorshipLabRoutes(state:LabState,mode:WorkspaceMode):RouteObj
   if(intent==="block"){lab.blocked=true;return redirect(destination);}
   const old=replay(f,i.id);if(old)return old;
   const canContact=!lab.blocked&&!e?.cancelled_at&&!!e?.published_at&&(open(i.status)||i.status==="accepted");
-  if(intent==="message"){
+  if(intent==="deliverable_create"){
+   const title=str(f,"delivery_title"),description=str(f,"delivery_description"),due=str(f,"delivery_due"),now=time();
+   if(!owner||i.status!=="accepted"||!canContact||!title||title.length>120||!description||description.length>500||(due&&!/^\d{4}-\d{2}-\d{2}$/.test(due))||r.deliverables.length>=100)return err("Invalid or unavailable deliverable.");
+   r.deliverables.push({id:labId(),title,description,due_on:due||null,status:"planned",version:1,created_at:now,updated_at:now,history:[{version:1,status:"planned",note:"Organizer recorded a planned deliverable",recorded_at:now}]});
+   return remember(f,i.id,destination);
+  }else if(intent==="deliverable_transition"){
+   const d=r.deliverables.find(d=>d.id===str(f,"deliverable_id")),status=str(f,"delivery_status"),note=str(f,"delivery_note");
+   if(!owner||i.status!=="accepted"||!canContact||!d||d.status!=="planned"||d.version!==Number(str(f,"version"))||!note||note.length>500||!(status==="reported_delivered"||status==="cancelled"))return err("Deliverable changed or unavailable.");
+   d.status=status;d.version++;d.updated_at=time();d.history.push({version:d.version,status,note,recorded_at:d.updated_at});
+   return remember(f,i.id,destination);
+  }else if(intent==="message"){
    const body=str(f,"body");if(!canContact||!body||body.length>2000)return err("New messages unavailable.");
    r.messages.push({id:labId(),body,created_at:time(),sender:owner?"organizer":"sponsor"});
   }else if(intent==="decide"){
@@ -90,7 +103,7 @@ export function sponsorshipLabRoutes(state:LabState,mode:WorkspaceMode):RouteObj
    if(lab.blocked||!p?.active||!v.success||v.data!==p.version||!n.success)return err("Package or interest unavailable.");
    if(lab.rooms.some(r=>r.interest.package_id===p.id&&(open(r.interest.status)||r.interest.status==="accepted")))return err("Active interest already exists.");
    const id=labId(),now=time(),interest:Interest={id,event_id:e.id,event_title:e.title,event_slug:e.slug,event_cancelled:false,package_id:p.id,package_snapshot:{...p},counterpart_name:state.profiles.organizer.display_name,status:"pending",version:1,created_at:now,updated_at:now};
-   lab.rooms.push({interest,history:[{version:1,from_status:null,to_status:"pending",reason:"Interest expressed",recorded_at:now,actor:"sponsor"}],messages:[{id:labId(),body:n.data,created_at:now,sender:"sponsor"}]});
+   lab.rooms.push({interest,deliverables:[],history:[{version:1,from_status:null,to_status:"pending",reason:"Interest expressed",recorded_at:now,actor:"sponsor"}],messages:[{id:labId(),body:n.data,created_at:now,sender:"sponsor"}]});
    notice(state,"organizer","sponsor_interest","sponsorship_interest",id);return remember(f,e.id,roomLink(id));
   }},
   {path:"sponsor/interests",Component:SponsorInterests,loader:({request})=>{if(!sponsor)throw missing();return {items:interestList(request)}}},
@@ -123,7 +136,7 @@ export function sponsorshipLabRoutes(state:LabState,mode:WorkspaceMode):RouteObj
    if(!sponsor)throw missing();const r=selectRoom(params.interestId),i=project(r),e=event(i.event_id),entries=lab.entries.filter(x=>x.event_id===i.event_id&&x.interest_id===i.id);
    let o:Report["published_outcome"]=null;
    if(e?.published_at&&!e.cancelled_at){const j=state.judging[e.id]?.publications[0],s=state.snapshots[e.id];if(e.judging_enabled&&j)o={kind:"judged",version:j.publication_version,published_at:j.published_at,registrations:j.payload.registrations,teams:j.payload.teams,submitted_projects:j.payload.submitted_projects};else if(!e.judging_enabled&&s)o={kind:"unjudged",version:s.event_version,published_at:s.published_at,registrations:s.registrations,teams:s.teams,submitted_projects:s.submitted_projects};}
-   const report:Report={interest:i,published_outcome:o,totals:sums(entries),entries:[...entries].reverse().slice(0,100)};return report;
+   const report:Report={interest:i,published_outcome:o,totals:sums(entries),entries:[...entries].reverse().slice(0,100)};return {...report,deliverables:{can_manage:false,items:[...r.deliverables]}};
   }},
  ];
 }
