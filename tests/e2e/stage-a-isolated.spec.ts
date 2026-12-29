@@ -805,6 +805,40 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   expect((await value(otherOwner.api.from("notifications").select("id").eq("resource_id",collaboration.id).eq("type","event_cancelled"),"Outside cancellation receipts")).length).toBe(0);
   await b.page.screenshot({path:testInfo.outputPath("cancelled-event-history.png"),fullPage:false});
   console.log("STAGE_A_CONTEXT: exact invitation, project and cancellation navigation; scoped delivery, retained revision and no raw snapshot exposure.");
+  const pagingThread=threadPath.split("/").at(-1)!;
+  const nowForHistory=Date.now();
+  await value(admin.from("messages").insert(Array.from({length:35},(_,i)=>({conversation_id:pagingThread,sender_id:a.id,body:"Disposable historical message "+i,created_at:new Date(nowForHistory-7200000+i*1000).toISOString()}))),"Synthetic message backlog");
+  await b.page.goto(origin+threadPath);
+  await expect(b.page.getByRole("link",{name:"Older messages"})).toBeVisible();
+  const newestThread=await value(b.api.rpc("my_thread_message_page",{p_thread:pagingThread,p_before:null}),"Latest scoped message page");
+  expect(newestThread.messages).toHaveLength(30);
+  await b.page.getByRole("button",{name:"Mark read",exact:true}).click();
+  await expect.poll(async()=>(await value(admin.from("read_markers").select("last_read_message_id").eq("conversation_id",pagingThread).eq("user_id",b.id).single(),"Read marker")).last_read_message_id).toBe(newestThread.messages.at(-1).id);
+  await b.page.getByRole("link",{name:"Older messages"}).click();
+  await expect(b.page.getByText("Disposable historical message 0",{exact:true})).toBeVisible();
+  await expect(b.page.getByRole("button",{name:"Mark read",exact:true})).toHaveCount(0);
+  const olderThread=await value(b.api.rpc("my_thread_message_page",{p_thread:pagingThread,p_before:newestThread.older}),"Older scoped page");
+  await value(b.api.rpc("mark_my_thread_read",{p_thread:pagingThread,p_message:olderThread.messages[0].id}),"Repeated historical read");
+  const markerAfter=await value(admin.from("read_markers").select("last_read_message_id").eq("conversation_id",pagingThread).eq("user_id",b.id).single(),"Monotonic read");
+  expect(markerAfter.last_read_message_id).toBe(newestThread.messages.at(-1).id);
+  await b.page.getByRole("link",{name:"Latest messages"}).click();
+  await expect(b.page.getByRole("textbox",{name:"Message"})).toBeVisible();
+  await b.page.getByRole("textbox",{name:"Message"}).fill("Unsaved message retained "+run);
+  await b.page.evaluate(()=>window.dispatchEvent(new Event("focus")));
+  await expect(b.page.getByRole("textbox",{name:"Message"})).toHaveValue("Unsaved message retained "+run);
+  expect((await collabGuest.api.rpc("my_thread_message_page",{p_thread:pagingThread,p_before:null})).error?.message).toMatch(/Conversation unavailable/);
+  await b.page.goto(origin+"/conversations");
+  await expect(b.page.getByRole("link",{name:"Proof team "+run,exact:true})).toBeVisible();
+  await b.page.screenshot({path:testInfo.outputPath("conversation-summary-mobile.png"),fullPage:false});
+  console.log("STAGE_A_MESSAGE_HISTORY: exact older-page cursor, explicit monotonic read state, ordinary UI, draft preserved across focus, outsider denial.");
+  await b.page.goto(origin+"/notifications");
+  const focusTitle="Focus refresh update "+run;
+  await expect(b.page.getByRole("link",{name:focusTitle,exact:true})).toHaveCount(0);
+  await value(owner.api.rpc("publish_my_event_update",{p_event:event.id,p_request:randomUUID(),p_title:focusTitle,p_body:"A new committed update without manual page navigation."}),"New focus-refresh notification");
+  await expect.poll(async()=>{await b.page.evaluate(()=>window.dispatchEvent(new Event("focus")));return await b.page.getByRole("link",{name:focusTitle,exact:true}).count();},{timeout:10000,intervals:[300,500,1000]}).toBe(1);
+  console.log("STAGE_A_ACTIVE_REFRESH: actual persisted notification arrives after focus event without a user-initiated page reload.");
+
+
 
 
 

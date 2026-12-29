@@ -5,7 +5,10 @@ import {
 	useActionData,
 	useLoaderData, Form, useNavigation,
 } from "react-router";
-import { getConversationMessages } from "../server/queries";
+import {threadPage,historyHref} from "../domain/conversation";
+import {useActiveRefresh} from "../components/use-active-refresh";
+import {Heading,Notice} from "../components/workspace-ui";
+import {ArrowLeft,MessageSquare,ArrowUp,Send} from "lucide-react";
 import { sendMessage } from "../server/commands";
 import { createClient } from "../server/db/supabase/server";
 import { requireAuth } from "../server/auth";
@@ -21,9 +24,11 @@ export const loader = async ({ request, params }: { request: Request; params: Re
 	const auth=await requireAuth(request);
 	const {data:thread,error:threadError}=await createClient(request).from("conversations").select("id").eq("id",params.conversationId!).maybeSingle();
  if(threadError||!thread)throw new Response("Conversation unavailable",{status:404});
- const { messages, error } = await getConversationMessages(request, params.conversationId!);
-	const blocks=await createClient(request).rpc("list_my_blocked_users");
- return { messages, error, reportKeys:Object.fromEntries((messages??[]).map((m:{id:string})=>[m.id,crypto.randomUUID()])), conversationId: params.conversationId,requestKey:crypto.randomUUID(),userId:auth.user!.id,blocked:(blocks.data??[]).map((b:{user_id:string})=>b.user_id) };
+ const before=z.string().uuid().safeParse(new URL(request.url).searchParams.get("before"));
+ const db=createClient(request),[page,blocks]=await Promise.all([db.rpc("my_thread_message_page",{p_thread:params.conversationId!,p_before:before.success?before.data:null}),db.rpc("list_my_blocked_users")]);
+ const parsed=threadPage.safeParse(page.data),data=parsed.success&&!page.error?parsed.data:null;
+ const messages=(data?.messages??[]).map(m=>({...m,profiles:{display_name:m.display_name}}));
+ return {messages,error:data?null:"Message history could not be loaded.",history:data,before:before.success?before.data:null,reportKeys:Object.fromEntries(messages.map(m=>[m.id,crypto.randomUUID()])), conversationId:params.conversationId,requestKey:crypto.randomUUID(),userId:auth.user!.id,blocked:(blocks.data??[]).map((b:{user_id:string})=>b.user_id) };
 };
 
 export const action = async ({ request, params }: ActionFunctionArgs) => {
@@ -55,7 +60,7 @@ export const action = async ({ request, params }: ActionFunctionArgs) => {
 };
 
 export default function ConversationDetail() {
-	const { messages, error, conversationId,requestKey,userId,blocked,reportKeys } = useLoaderData() as {
+	const { messages, error, conversationId,requestKey,userId,blocked,reportKeys,history,before } = useLoaderData<typeof loader>() as {
 		messages: Array<{
 			id: string;
 			body: string;
@@ -63,12 +68,13 @@ export default function ConversationDetail() {
 			sender_id: string;
 			profiles?: { display_name: string };
 		}>;
-		error: string | null;
+		error: string | null;history:import("zod").infer<typeof threadPage>|null;before:string|null;
 		conversationId: string;requestKey:string;userId:string;blocked:string[];reportKeys:Record<string,string>;
 	};
 	const pending=useNavigation().state!=="idle";
 	const actionData = useActionData() as { error?: string } | undefined;
  const composer=useReceiptForm(requestKey,actionData?.error);
+ useActiveRefresh(!before&&!history?.read_only);
 
 	if (error) {
 		return (
@@ -82,9 +88,9 @@ export default function ConversationDetail() {
 	}
 
 	return (
-		<div className="min-h-screen flex flex-col">
+		<section className="dashboard conversation-workspace">
 
-			<div className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+			<div className="conversation-content">
 				{actionData?.error && (
 					<div className="mb-6 p-4 rounded-lg border border-destructive-dark bg-destructive-dark/10 text-destructive-dark text-sm">
 						{actionData.error}
@@ -92,13 +98,12 @@ export default function ConversationDetail() {
 				)}
 
 				<div className="mb-6">
-					<Link to="/conversations" className="workspace-back">← Messages</Link><h1 className="text-2xl font-bold text-primary-text">Conversation</h1>
-					<p className="text-muted-text mt-2">
-						Only current members can access this conversation.
-					</p>
+					<Link to="/conversations" className="workspace-back"><ArrowLeft size={16}/> Messages</Link><Heading title={history?.team_name??"Conversation"} description={history?.event_title??"Your team messages"}/>
+					{history?.read_only&&<p role="status" className="settings-caption">This conversation is closed. Existing messages remain available.</p>}
 				</div>
 
-				<div className="bg-raised-surface border border-border rounded-lg p-4 min-h-[300px] max-h-[600px] overflow-y-auto space-y-3">
+				<nav className="thread-history-nav" aria-label="Message history">{history?.older&&<Link className="workspace-secondary" to={historyHref(conversationId,history.older)}><ArrowUp size={16}/> Older messages</Link>}{before&&<Link className="workspace-secondary" to={historyHref(conversationId,null)}>Latest messages</Link>}</nav>
+ <div className="thread-message-list" aria-label="Messages">
 					{messages && messages.length > 0 ? (
 						messages.map((m) => (
 							<div key={m.id} className="conversation-message"><span className="conversation-avatar" aria-hidden="true">{(m.profiles?.display_name||"?").slice(0,1).toUpperCase()}</span>
@@ -117,8 +122,8 @@ export default function ConversationDetail() {
 					)}
 				</div>
 
-				{messages.length>0&&<Form method="post" className="mt-3"><input type="hidden" name="message_id" value={messages.at(-1)!.id}/><Button type="submit" name="action" value="mark_read" variant="outline" disabled={pending}>Mark read</Button></Form>}
- <Form {...composer} method="post" className="mt-4">
+				{!before&&messages.length>0&&<Form method="post" className="mt-3"><input type="hidden" name="message_id" value={messages.at(-1)!.id}/><Button type="submit" name="action" value="mark_read" variant="outline" disabled={pending}>Mark read</Button></Form>}
+ {!history?.read_only&&!before&&<Form {...composer} method="post" className="thread-composer">
  <input type="hidden" name="request_key" value={requestKey}/>
 					<Card className="p-0 border-0 shadow-none">
 						<CardContent className="p-3">
@@ -133,8 +138,8 @@ export default function ConversationDetail() {
 							</div>
 						</CardContent>
 					</Card>
-				</Form>
+				</Form>}
 			</div>
-		</div>
+		</section>
 	);
 }

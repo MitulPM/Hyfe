@@ -64,3 +64,8 @@ Blueprint §02 team invitations specify recipient-only decisions, owner/inviter 
 
 ### Exact attention and retained history
 Combined participant increment links a notification to its scoped invitation, specific published update or submitted project, exposes exact immutable revision contents without raw JSON, and sends deduplicated cancellation notifications transactionally to active registrants and assigned judges. Previously registered participants can read their cancelled event without restoring it to public discovery. Invalid, unrelated or no-longer-accessible contexts expose no additional records. Browser and hosted qualification remain pending.
+
+### Conversation navigation and attention refresh
+040 candidate: current-member-only message history with stable cursor, scoped latest-message summaries, monotonic explicit read receipts, read-only cancellation state, paused refresh for dirty forms/offline/hidden documents. Native browser quantity, scope and retained draft qualification pending.
+
+PR #9, final head `d86908b`, all four checks passed ([actual native qualification](https://github.com/MitulPM/Hyfe/actions/runs/52489116249)): 45.2-second independent-account browser journey, exact restored 57 application/Auth tables, 134 unit tests, 39 migrations. Real disposable workflow proved invitation recipient/creator scope, ordinary assigned tasks, deadline expiry, exact notification targets, retained project versions and cancellation delivery. Hosted 038 and 039 applied using separately encrypted preflight snapshots and transactional data/identity/RLS guards. Still not a real event pilot or external OAuth qualification.
