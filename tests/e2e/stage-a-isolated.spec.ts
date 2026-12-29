@@ -862,8 +862,10 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   const opsNav=owner.page.getByRole("navigation",{name:"Event navigation"});
   const metrics=owner.page.locator(".event-summary-strip");
   await expect(metrics.getByRole("link",{name:/2 Active registrations/})).toBeVisible();
-  await expect(metrics.getByRole("progressbar",{name:"Active registered participants in a team"})).toHaveAttribute("max","2");
-  await expect(metrics.getByRole("heading",{name:"Project status"})).toBeVisible();
+  await expect(owner.page.getByRole("region",{name:"Event progress"}).getByRole("progressbar",{name:"Active registered participants in a team"})).toHaveAttribute("max","2");
+  await expect(owner.page.getByRole("region",{name:"Event progress"}).getByRole("heading",{name:"Project status"})).toBeVisible();
+  await expect(owner.page.getByRole("region",{name:"Event progress"}).getByRole("progressbar",{name:"Active registered participants in a team"})).toHaveAttribute("value","2");
+  await owner.page.screenshot({path:testInfo.outputPath("organizer-current-progress.png"),fullPage:false});
   await expect(metrics.getByRole("link",{name:/0 Without a team/})).toBeVisible();
   await expect(metrics.getByRole("link",{name:/1 Active teams/})).toBeVisible();
   await expect(metrics.getByRole("link",{name:/1 Submitted projects/})).toBeVisible();
