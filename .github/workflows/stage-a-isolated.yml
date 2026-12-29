@@ -66,6 +66,8 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
       - name: Authenticated cross-account product journey
         run: pnpm exec playwright test --config playwright.stage-a.config.ts
+      - name: Recover application and auth records into isolated sibling database
+        run: bash tests/database/qualify-local-restore.sh
       - name: Preserve synthetic UI evidence
         if: success()
         uses: actions/upload-artifact@v4
