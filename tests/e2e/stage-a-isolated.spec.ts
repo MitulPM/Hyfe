@@ -141,7 +141,11 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await lab.locator('[name="repo_url"]').fill("https://example.test/lab");
   await lab.getByRole("button",{name:"Create draft",exact:true}).click();
   await lab.getByRole("button",{name:"Submit saved project",exact:true}).click();
-  await expect(lab.getByText(/submitted · Version/)).toBeVisible();
+  await expect(lab.getByRole("heading",{name:"Lab-only project",exact:true})).toBeVisible();
+  const labProjectReceipt=lab.locator(".carbon-execution-meta");
+  await expect(labProjectReceipt.getByText("submitted",{exact:true})).toBeVisible();
+  await expect(labProjectReceipt.getByText("Version 2",{exact:true})).toBeVisible();
+  await expect(lab.getByRole("button",{name:"Submit saved project",exact:true})).toHaveCount(0);
   await operator.page.getByRole("button",{name:"Organizer",exact:true}).click();
   await expect(lab.getByRole("heading",{name:/Organizer/}).first()).toBeVisible();
   await lab.getByRole("link",{name:"My events",exact:true}).click();
@@ -786,14 +790,14 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await expect(b.page.getByRole("heading",{name:"Search results",exact:true})).toBeVisible();
   await expect(b.page.getByText("Showing 1–20 · more available",{exact:true})).toBeVisible();
   await expect(b.page.getByRole("button",{name:"Find events",exact:true})).toBeEnabled();
-  const firstPage=await b.page.locator(".event-discovery-card h3").allTextContents();
+  const firstPage=await b.page.getByRole("list",{name:"Published events",exact:true}).getByRole("link").allTextContents();
   expect(firstPage.length).toBe(20);expect(firstPage.every(t=>t.startsWith("QA Discovery "+run))).toBeTruthy();
   await b.page.getByRole("link",{name:"Next",exact:true}).click();
   await expect(b.page).toHaveURL(url=>url.searchParams.get("page")==="2"&&url.searchParams.get("q")==="QA Discovery "+run&&url.searchParams.get("city")==="Synthetic Discovery");
   await expect(b.page.getByRole("heading",{name:"Search results",exact:true})).toBeVisible();
   await expect(b.page.getByRole("button",{name:"Find events",exact:true})).toBeEnabled();
   await expect(b.page.getByText("Showing 21–22",{exact:true})).toBeVisible();
-  const secondPage=await b.page.locator(".event-discovery-card h3").allTextContents();
+  const secondPage=await b.page.getByRole("list",{name:"Published events",exact:true}).getByRole("link").allTextContents();
   expect(secondPage.length).toBe(2);expect(secondPage.every(t=>!firstPage.includes(t))).toBeTruthy();
   await expect(b.page.getByLabel("Search events")).toHaveValue("QA Discovery "+run);
   await b.page.getByRole("link",{name:"Previous",exact:true}).click();
@@ -801,7 +805,7 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await expect(b.page.getByText("Showing 1–20 · more available",{exact:true})).toBeVisible();
   await expect(b.page.locator("form.discovery-search-filters")).toHaveCount(1);
   await expect(b.page.getByRole("button",{name:"Find events",exact:true})).toBeEnabled();
-  await expect(b.page.locator(".event-discovery-card")).toHaveCount(20);
+  await expect(b.page.getByRole("list",{name:"Published events",exact:true}).getByRole("link")).toHaveCount(20);
   const maxForms=await b.page.evaluate(()=>{const w=window as Window & {hyfeMaxDiscoveryForms?:number;hyfeDiscoveryObserver?:MutationObserver};w.hyfeDiscoveryObserver?.disconnect();return w.hyfeMaxDiscoveryForms;});
   expect(maxForms).toBe(1);
   await b.page.unrouteAll({behavior:"wait"});
@@ -899,7 +903,7 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await expect(owner.page.getByRole("region",{name:"Event progress"}).getByRole("heading",{name:"Project status"})).toBeVisible();
   await expect(owner.page.getByRole("region",{name:"Event progress"}).getByRole("progressbar",{name:"Active registered participants in a team"})).toHaveAttribute("value","2");
   const progress=owner.page.getByRole("region",{name:"Event progress"});
-  await expect(progress.getByText("In a team with submitted project",{exact:true}).locator("..").getByText("2",{exact:true})).toBeVisible();
+  await expect(progress.getByText("In a team with submitted project",{exact:true}).locator("xpath=following-sibling::dd[1]")).toHaveText("2");
   await progress.getByText("Observed completion times",{exact:true}).click();await expect(progress.getByText(/· 2 samples/)).toBeVisible();await expect(progress.getByText(/· 1 sample$/)).toBeVisible();
   await owner.page.screenshot({path:testInfo.outputPath("organizer-current-progress.png"),fullPage:false});
   await expect(metrics.getByRole("link",{name:/0 Without a team/})).toBeVisible();
