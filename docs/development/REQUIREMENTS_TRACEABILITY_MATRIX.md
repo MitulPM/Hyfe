@@ -51,3 +51,5 @@ No historical/user data deletion, production migration, new live operator grant,
 ### Stage A follow-up evidence
 - PR #4 qualified report evidence, independent operator restriction/restore, privacy withdrawal and appeal, last-member archive and native recovery. Hosted migration 035 preserved existing data and no permissions were expanded.
 - Candidate 036 replaces client timestamps with atomic immutable recipient acknowledgments; discovery and notification pagination preserve actual filters and role context. Qualification pending.
+- PR #5 complete local discovery/inbox qualification and guarded hosted 036. Cross-recipient receipt denial and immutable server clocks now explicitly verified; 22-record paginated search/inbox exercised through actual browser.
+- Next cockpit candidate selects nearest eligible event deadline, scopes membership and active project to exact event/team, displays real milestone times, and extends independent judging to three submitted projects, exact ties and revocation history. Acceptance remains pending combined verification.

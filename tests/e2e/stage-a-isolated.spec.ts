@@ -552,6 +552,63 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await expect(b.page.getByText("Showing 1–20 · more available",{exact:true})).toBeVisible();
   await b.page.screenshot({path:testInfo.outputPath("discovery-populated-mobile.png"),fullPage:false});
   console.log("STAGE_A_ATTENTION: scoped immutable inbox receipts, mixed-owner denial, unread pagination, stable discovery paging and compound filters.");
+  const tied=await draft(owner,"QA Tied Project Outcomes "+run,10,true);await publish(owner,tied.id);
+  const projects:{id:string;version:number;title:string}[]=[];
+  for(const [i,who] of [a,b,outsider].entries()){
+   await register(who,tied.slug);
+   const team=await value(who.api.rpc("create_event_team",{p_event_id:tied.id,p_name:"Tie team "+i}),"Tie team");
+   await who.page.goto(origin+"/app/events/"+tied.id);
+   await expect(who.page.getByRole("heading",{name:"Event schedule"})).toBeVisible();
+   await expect(who.page.getByText("Projects due",{exact:true})).toBeVisible();
+   await who.page.goto(origin+"/submissions/create?event="+tied.id+"&team="+team);
+   await who.page.locator('[name="team_id"]').selectOption(team);
+   await who.page.locator('[name="title"]').fill("Tie project "+i);
+   await who.page.locator('textarea[name="description"]').fill("Synthetic multi-project outcome witness");
+   await who.page.locator('[name="repo_url"]').fill("https://example.test/tie-"+i);
+   await who.page.getByRole("button",{name:"Create draft"}).click();
+   await expect(who.page).toHaveURL(/\/submissions\/[0-9a-f-]{36}$/);
+   const id=new URL(who.page.url()).pathname.split("/").at(-1)!;
+   await who.page.getByRole("button",{name:"Submit saved project"}).click();
+   await expect.poll(async()=>(await value(admin.from("submissions").select("status").eq("id",id).single(),"Multi project submitted")).status).toBe("submitted");
+   const row=await value(admin.from("submissions").select("id,version,title").eq("id",id).single(),"Exact project revision");
+   projects.push(row);
+   await who.page.goto(origin+"/app/events/"+tied.id);
+   await expect(who.page.getByRole("link",{name:new RegExp("Tie project "+i)})).toBeVisible();
+   await expect(who.page.getByText("Submitted · view receipt",{exact:true})).toBeVisible();
+  }
+  const rubric=await value(owner.api.rpc("save_my_event_rubric",{p_event:tied.id,p_version:0,p_criteria:[{title:"Impact",weight_bps:10000}]}),"Tie rubric");
+  expect(rubric).toBe(1);
+  const judges=[operator,otherOwner];
+  const assignments:string[]=[];
+  for(const judge of judges){
+   const invite=await value(owner.api.rpc("invite_my_event_judge",{p_event:tied.id,p_email:judge.email}),"Tie judge invitation");
+   assignments.push(invite);
+   await value(judge.api.rpc("decide_event_judge_assignment",{p_assignment:invite,p_version:1,p_decision:"accepted"}),"Tie judge accepts");
+  }
+  const endedClock=Date.now();
+  await value(admin.from("events").update({registration_opens_at:new Date(endedClock-7200000).toISOString(),registration_closes_at:new Date(endedClock-5400000).toISOString(),starts_at:new Date(endedClock-3600000).toISOString(),submission_deadline:new Date(endedClock-120000).toISOString(),ends_at:new Date(endedClock-60000).toISOString()}).eq("id",tied.id),"Synthetic elapsed tie schedule");
+  for(const [i,p] of projects.entries()){
+   await value(operator.api.rpc("submit_my_judge_assessment",{p_event:tied.id,p_submission:p.id,p_rubric_version:1,p_submission_version:p.version,p_key:randomUUID(),p_scores:[i<2?90:70]}),"Tie judge score");
+   await value(otherOwner.api.rpc("submit_my_judge_assessment",{p_event:tied.id,p_submission:p.id,p_rubric_version:1,p_submission_version:p.version,p_key:randomUUID(),p_scores:[i===0?50:99]}),"Second judge score");
+  }
+  await owner.page.goto(origin+"/organize/events/"+tied.id+"/judging");
+  // Direct RPC tests the same reviewed revision command without a fragile locator.
+  await value(owner.api.rpc("decide_event_judge_assignment",{p_assignment:assignments[1],p_version:2,p_decision:"revoked"}),"Revoke judge before publication");
+  await expect.poll(async()=>(await value(admin.from("event_judge_assignments").select("status").eq("id",assignments[1]).single(),"Revoked state")).status).toBe("revoked");
+  expect((await otherOwner.api.rpc("submit_my_judge_assessment",{p_event:tied.id,p_submission:projects[0].id,p_rubric_version:1,p_submission_version:projects[0].version,p_key:randomUUID(),p_scores:[100]})).error?.message).toMatch(/Assessment unavailable/);
+  await owner.page.goto(origin+"/organize/events/"+tied.id+"/outcomes");
+  await owner.page.getByRole("button",{name:"Publish results",exact:true}).click();
+  await expect.poll(async()=>(await value(admin.from("judged_result_publications").select("id").eq("event_id",tied.id),"Tie publication")).length).toBe(1);
+  const placements=await value(admin.from("judged_result_placements").select("rank,score,judge_count").eq("event_id",tied.id).order("rank"),"Tie placements");
+  expect(placements.map(p=>[p.rank,Number(p.score),p.judge_count])).toEqual([[1,90,1],[1,90,1],[3,70,1]]);
+  expect((await value(admin.from("judged_result_sources").select("assessment_id").eq("event_id",tied.id),"Exact eligible tie sources")).length).toBe(3);
+  expect((await value(admin.from("judge_assessments").select("id").eq("event_id",tied.id).eq("judge_id",otherOwner.id),"Preserved revoked review history")).length).toBe(3);
+  await publicPage.goto(origin+"/events/"+tied.slug+"/results");
+  await expect(publicPage.getByText("90.00",{exact:true})).toHaveCount(2);
+  await expect(publicPage.getByText("70.00",{exact:true})).toBeVisible();
+  await publicPage.screenshot({path:testInfo.outputPath("real-multi-project-tie.png"),fullPage:true});
+  console.log("STAGE_A_COCKPIT: exact project receipt links and schedule, three real submitted projects, tied ranking, revoked judge denied, historical assessments retained, eligible provenance only.");
+
 
 
 

@@ -307,3 +307,16 @@
 @media(max-width:570px){.hyfe-product-theme .discovery-search-filters{grid-template-columns:1fr 1fr}.hyfe-product-theme .discovery-search-filters .discovery-title-search{grid-column:1/-1}.hyfe-product-theme .discovery-search-filters .ButtonTrigger{grid-column:1/-1;width:100%}}
 .inbox-tabs a{padding:10px 15px 12px;min-height:46px;display:flex;align-items:center;gap:8px;color:var(--work-quiet);border-bottom:2px solid transparent;font-size:13px}
 .inbox-tabs a[aria-current=page]{border-color:var(--work-accent);color:var(--work-text);font-weight:630}.inbox-tabs a:hover{background:var(--work-hover)}
+
+/* Event workspace timeline: simple actual dates, not a manufactured progress bar. */
+.event-milestones{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:0}
+.event-milestones li{position:relative;display:grid;grid-template-columns:16px minmax(0,1fr);gap:10px;padding:0 0 16px;align-items:start}
+.event-milestones li:not(:last-child):after{content:"";position:absolute;left:7px;top:14px;bottom:-1px;width:1px;background:var(--work-line)}
+.event-milestones .milestone-dot{position:relative;z-index:1;display:block;width:11px;height:11px;margin:5px 0 0 2px;border:1px solid var(--work-quiet);border-radius:50%;background:var(--work-bg,#111511)}
+.event-milestones li[data-state=active] .milestone-dot{border-color:var(--work-accent);background:var(--work-accent)}
+.event-milestones li[data-state=done] .milestone-dot{border-color:#73926c;background:#73926c}
+.event-milestones li[data-state=unknown] .milestone-dot{border-style:dashed}
+.event-milestones strong,.event-milestones small{display:block}
+.event-milestones strong{font-size:13px;color:var(--work-text);font-weight:600}
+.event-milestones small{font-size:12px;line-height:1.45;color:var(--work-quiet);margin-top:4px;overflow-wrap:anywhere}
+.event-milestones li[data-state=active] strong{color:var(--work-accent)}

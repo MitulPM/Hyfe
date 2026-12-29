@@ -1,10 +1,10 @@
 import { requireAuth } from "../auth";
 import { createClient } from "../db/supabase/server";
-export interface WorkspaceEvent {id:string;title:string;slug:string;summary:string;mode:string;city:string;starts_at:string|null;ends_at:string|null;published_at:string|null;cancelled_at:string|null;owner_id:string;}
+export interface WorkspaceEvent {id:string;title:string;slug:string;summary:string;mode:string;city:string;starts_at:string|null;ends_at:string|null;registration_opens_at?:string|null;registration_closes_at?:string|null;submission_deadline?:string|null;judging_enabled?:boolean;published_at:string|null;cancelled_at:string|null;owner_id:string;}
 export interface WorkspaceTeam {id:string;name:string;event_id:string;events:WorkspaceEvent|null;}
 export interface WorkspaceRegistration {id:string;event_id:string;status:string;events:WorkspaceEvent|null;}
 export interface WorkspaceJudge {id:string;event_id:string;status:string;events:WorkspaceEvent|null;}
-const eventFields="id,title,slug,summary,mode,city,starts_at,ends_at,published_at,cancelled_at,owner_id";
+const eventFields="id,title,slug,summary,mode,city,starts_at,ends_at,registration_opens_at,registration_closes_at,submission_deadline,judging_enabled,published_at,cancelled_at,owner_id";
 export type WorkspaceSlice="events"|"owned"|"teams"|"judges"|"notifications";
 const allSlices:WorkspaceSlice[]=["events","owned","teams","judges","notifications"];
 export async function getWorkspaceData(request:Request,slices:readonly WorkspaceSlice[]=allSlices){
@@ -20,5 +20,5 @@ export async function getWorkspaceData(request:Request,slices:readonly Workspace
  wants("notifications")?db.from("notifications").select("id",{count:"exact",head:true}).eq("user_id",user.id).is("read_at",null):skipped
  ]);
  const [registered,owned,members,judges,unread]=results;
- return {name:String(auth.profile?.display_name??"Participant"),roles,registered:(registered.data??[]) as unknown as WorkspaceRegistration[],owned:(owned.data??[]) as unknown as WorkspaceEvent[],teams:(members.data??[]).flatMap(m=>m.teams?[m.teams]:[]) as unknown as WorkspaceTeam[],judges:(judges.data??[]) as unknown as WorkspaceJudge[],unread:!wants("notifications")||unread.error?null:unread.count??0,errors:{events:!!registered.error,owned:!!owned.error,teams:!!members.error,judges:!!judges.error,notifications:!!unread.error}};
+ return {now:Date.now(),name:String(auth.profile?.display_name??"Participant"),roles,registered:(registered.data??[]) as unknown as WorkspaceRegistration[],owned:(owned.data??[]) as unknown as WorkspaceEvent[],teams:(members.data??[]).flatMap(m=>m.teams?[m.teams]:[]) as unknown as WorkspaceTeam[],judges:(judges.data??[]) as unknown as WorkspaceJudge[],unread:!wants("notifications")||unread.error?null:unread.count??0,errors:{events:!!registered.error,owned:!!owned.error,teams:!!members.error,judges:!!judges.error,notifications:!!unread.error}};
 }
