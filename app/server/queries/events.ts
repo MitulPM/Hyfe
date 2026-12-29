@@ -2,6 +2,7 @@
 // Server-side reads for events and registrations.
 // All reads are executed through the authenticated Supabase client so RLS applies.
 
+import {literalLike,type EventWindow} from "../../domain/discovery";
 import { createClient, getVerifiedUser } from "../db/supabase/server";
 
 // ---------------------------------------------------------------------------
@@ -46,6 +47,9 @@ export interface Registration {
 
 export interface EventListFilters {
 	city?: string;
+ q?: string;
+ window?: EventWindow;
+ page?: number;
 	mode?: "in_person" | "online" | "hybrid";
 	after?: string; // cursor: published_at ISO string
 	limit?: number;
@@ -59,14 +63,16 @@ export async function listPublishedEvents(
 	filters: EventListFilters = {}
 ) {
 	const supabase = createClient(request);
-	const limit = Math.min(filters.limit ?? 20, 100);
+	const limit = Math.min(Math.max(filters.limit ?? 20,1), 100);
+ const from=(Math.max(1,Math.min(500,filters.page??1))-1)*limit;
+ const now=new Date().toISOString();
 
 	let query = supabase
 		.from("events")
 		.select(
 			`
 			id, slug, title, summary, mode, city, venue, timezone,
-			starts_at, ends_at, capacity, team_min, team_max,
+			starts_at, ends_at, registration_opens_at, registration_closes_at, capacity, team_min, team_max,
 			judging_enabled, published_at, cancelled_at, version,
 			created_at, updated_at
 		`
@@ -74,12 +80,17 @@ export async function listPublishedEvents(
 		.is("cancelled_at", null)
 		.not("published_at", "is", null)
 		.order("published_at", { ascending: false })
-		.limit(limit);
+        .order("id",{ascending:false})
+        .range(from,from+limit);
 
 	if (filters.city) {
-		query = query.ilike("city", `%${filters.city}%`);
+		query = query.ilike("city", literalLike(filters.city));
 	}
-	if (filters.mode) {
+	if(filters.q)query=query.ilike("title",literalLike(filters.q));
+ if(filters.window==="open")query=query.lte("registration_opens_at",now).gt("registration_closes_at",now).gt("ends_at",now);
+ if(filters.window==="upcoming")query=query.gt("starts_at",now);
+ if(filters.window==="past")query=query.lte("ends_at",now);
+ if (filters.mode) {
 		query = query.eq("mode", filters.mode);
 	}
 	if (filters.after) {
@@ -89,12 +100,12 @@ export async function listPublishedEvents(
 	const { data, error } = await query;
 
 	if (error) {
-		return { events: [], error: error.message };
+		return { events: [], error: error.message,hasNext:false };
 	}
 
 	const events = data ?? [];
 
-	return { events, error: null };
+	return { events:events.slice(0,limit), error: null,hasNext:events.length>limit };
 }
 
 // ---------------------------------------------------------------------------

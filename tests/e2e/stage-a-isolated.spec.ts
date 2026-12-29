@@ -505,6 +505,54 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   const safetyHistory=await value(admin.from("account_suspension_history").select("suspended").eq("user_id",a.id).order("version"),"Restriction audit");
   expect(safetyHistory.map(r=>r.suspended)).toEqual([true,false]);
   console.log("STAGE_A_MODERATION: contextual private report, independent review, restriction and restore, preserved messages/support, last-member archive.");
+  // Verify the ordinary inbox, honest paging, link destinations and immutable
+  // receipts using existing real event notifications plus disposable backlog.
+  await b.page.goto(origin+"/notifications?filter=unread");
+  await expect(b.page.getByRole("heading",{name:"Notifications"})).toBeVisible();
+  await expect(b.page.getByRole("link",{name:"Team invitation",exact:true})).toBeVisible();
+  const before=await value(admin.from("notifications").select("id,read_at").eq("user_id",b.id).is("read_at",null),"Recipient unread");
+  expect(before.length).toBeGreaterThan(0);
+  const aNotice=(await value(admin.from("notifications").select("id,read_at").eq("user_id",a.id).limit(1),"Other recipient"))[0];
+  expect((await b.api.rpc("acknowledge_my_notifications",{p_ids:[before[0].id,aNotice.id]})).error?.message).toMatch(/Notification unavailable/);
+  expect((await value(admin.from("notifications").select("read_at").eq("id",before[0].id).single(),"Atomic rejection")).read_at).toBeNull();
+  await b.page.getByRole("button",{name:"Mark shown as read"}).click();
+  await expect(b.page.getByText("You’re all caught up",{exact:true})).toBeVisible();
+  const timestamps=await value(admin.from("notifications").select("id,read_at").in("id",before.map(n=>n.id)).order("id"),"Receipt persistence");
+  expect(timestamps.every(n=>n.read_at!==null)).toBeTruthy();
+  expect(await value(b.api.rpc("acknowledge_my_notifications",{p_ids:before.map(n=>n.id)}),"Read receipt replay")).toBe(0);
+  expect(await value(admin.from("notifications").select("id,read_at").in("id",before.map(n=>n.id)).order("id"),"Immutable receipt")).toEqual(timestamps);
+  expect((await b.api.from("notifications").update({read_at:null}).eq("id",before[0].id)).error).toBeTruthy();
+  const backlog=Array.from({length:22},(_,i)=>({user_id:b.id,type:"announcement",resource_type:"announcement",resource_id:randomUUID(),dedupe_key:"qa-inbox-"+run+"-"+i}));
+  await value(admin.from("notifications").insert(backlog),"Disposable inbox backlog");
+  await b.page.goto(origin+"/notifications?filter=unread");
+  await expect(b.page.getByRole("link",{name:"Next",exact:true})).toBeVisible();
+  await b.page.getByRole("link",{name:"Next",exact:true}).click();
+  await expect(b.page.getByText("Page 2",{exact:true})).toBeVisible();
+  expect(await b.page.locator(".inbox-list li").count()).toBe(2);
+  await b.page.getByRole("button",{name:"Mark shown as read"}).click();
+  await expect(b.page).not.toHaveURL(/page=2/);
+  expect(await b.page.locator(".inbox-list li").count()).toBe(20);
+  const reference=await value(admin.from("events").select("starts_at,ends_at,registration_opens_at,registration_closes_at,submission_deadline").eq("id",pausedEvent.id).single(),"Discovery schedule");
+  const listing=Array.from({length:22},(_,i)=>({...reference,owner_id:owner.id,slug:"qa-discover-"+run+"-"+i,title:"QA Discovery "+run+" "+i,summary:"Disposable catalogue",city:"Synthetic Discovery",mode:"online",capacity:8,published_at:new Date().toISOString()}));
+  await value(admin.from("events").insert(listing),"Disposable published catalogue");
+  await b.page.goto(origin+"/events");
+  await b.page.getByLabel("Search events").fill("QA Discovery "+run);
+  await b.page.getByLabel("Location").fill("Synthetic Discovery");
+  await b.page.getByLabel("Format").selectOption("online");
+  await b.page.getByLabel("When").selectOption("open");
+  await b.page.getByRole("button",{name:"Find events",exact:true}).click();
+  await expect(b.page.getByText("Showing 1–20 · more available",{exact:true})).toBeVisible();
+  const firstPage=await b.page.locator(".event-discovery-card h3").allTextContents();
+  await b.page.getByRole("link",{name:"Next",exact:true}).click();
+  await expect(b.page.getByText("Showing 21–22",{exact:true})).toBeVisible();
+  const secondPage=await b.page.locator(".event-discovery-card h3").allTextContents();
+  expect(secondPage.length).toBe(2);expect(secondPage.every(t=>!firstPage.includes(t))).toBeTruthy();
+  await expect(b.page.getByLabel("Search events")).toHaveValue("QA Discovery "+run);
+  await b.page.getByRole("link",{name:"Previous",exact:true}).click();
+  await expect(b.page.getByText("Showing 1–20 · more available",{exact:true})).toBeVisible();
+  await b.page.screenshot({path:testInfo.outputPath("discovery-populated-mobile.png"),fullPage:false});
+  console.log("STAGE_A_ATTENTION: scoped immutable inbox receipts, mixed-owner denial, unread pagination, stable discovery paging and compound filters.");
+
 
 
 

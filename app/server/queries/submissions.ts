@@ -122,17 +122,20 @@ export async function listEventAnnouncements(request: Request, eventId: string) 
 // ---------------------------------------------------------------------------
 // List unread notifications for the current user
 // ---------------------------------------------------------------------------
-export async function listMyNotifications(request:Request) {
+export async function listMyNotifications(request:Request,options:{unread?:boolean;page?:number}={}) {
  const db=createClient(request);
  const {data:{user},error:authError}=await getVerifiedUser(request,db);
- if(authError||!user)return {notifications:[],error:"Sign in required"};
- const {data,error}=await db.from("notifications").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).limit(50);
- if(error)return {notifications:[],error:error.message};
- const notices=(data??[]) as Notification[];
+ if(authError||!user)return {notifications:[],error:"Sign in required",hasNext:false};
+ const page=Math.max(1,Math.min(500,options.page??1)),limit=20,from=(page-1)*limit;
+ let query=db.from("notifications").select("id,type,resource_type,resource_id,created_at,read_at").eq("user_id",user.id);
+ if(options.unread)query=query.is("read_at",null);
+ const {data,error}=await query.order("created_at",{ascending:false}).order("id",{ascending:false}).range(from,from+limit);
+ if(error)return {notifications:[],error:error.message,hasNext:false};
+ const rows=data??[],notices=rows.slice(0,limit);
  const ids=notices.filter(n=>n.resource_type==="announcement").map(n=>n.resource_id);
  const {data:updates}=ids.length?await db.from("event_announcements").select("id,event_id,title").in("id",ids):{data:[]};
  const byId=new Map((updates??[]).map(u=>[u.id,u]));
- return {notifications:notices.map(n=>({...n,update:byId.get(n.resource_id)??null})),error:null};
+ return {notifications:notices.map(n=>({...n,update:byId.get(n.resource_id)??null})),error:null,hasNext:rows.length>limit};
 }
 // ---------------------------------------------------------------------------
 // List conversations for the current user

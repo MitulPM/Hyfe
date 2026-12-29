@@ -16,3 +16,8 @@
 - Recruitment/sponsorship substantive workflows remain gated on Stage A actual pilot. This release is a beta increment, not an announcement of production readiness.
 
 For subsequent promotions, follow [HOSTED_PROMOTION.md](HOSTED_PROMOTION.md), inventory current schema and compare migration history: the above bundled migration represents numbered 015–034, which must not be replayed on the hosted database.
+
+## Stage A safety and recovery promotion (same day)
+- PR #4 merged at `9e697b1` (exact tested tree of `60bcf15`). [Combined local-stack proof](https://github.com/MitulPM/Hyfe/actions/runs/52479220068): 25.4s eight-account browser journey, private report, independent explicit restriction/appeal/restore, last-member archive; native restore matched 57 application/Auth-user tables. All four checks green, no real test records.
+- Hosted migration 035 applied after encrypted application/catalog snapshot and exact 53-table restored forward replay. Locked pre/post fingerprints and Auth IDs unchanged; readback 56/56 RLS tables, zero restrictions, grants or reports, original consent and identities preserved. All 14 mutable-search-path project routines now have set paths. Platform-managed routines and legitimate authenticated-only RPC warnings are not claimed eliminated.
+- Owner explicitly deferred operator access. Do not grant it automatically. Cloudflare production-ready job verified deployment of the exact merge commit; public Support remained healthy; new signed-in moderation contract verified in real isolated browser, not an actual staffed hosted incident.
