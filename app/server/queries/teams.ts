@@ -77,7 +77,7 @@ export async function getTeamById(request: Request, teamId: string) {
 		.select(
 			`
 			id, event_id, name, created_by, created_at, archived_at,
-			events!teams_event_id_fkey (slug, title, mode, city, starts_at, ends_at),
+			events!teams_event_id_fkey (slug, title, mode, city, starts_at, ends_at,owner_id,judging_enabled),
 			team_tasks (id, title, assignee_id, completed_at, created_at)
 		`
 		)

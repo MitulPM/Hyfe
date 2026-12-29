@@ -2,6 +2,7 @@ import "../styles-workspace.css";
 import {Form,Link,redirect,useActionData,useLoaderData,useNavigation,type ActionFunctionArgs} from "react-router";
 import {getCurrentUser,hasRole} from "../server/auth";
 import {createClient} from "../server/db/supabase/server";
+import {useReceiptForm} from "../components/use-receipt-form";
 import {Heading,Notice} from "../components/workspace-ui";
 import {z} from "zod";
 import {modeHref} from "../domain/workspace-mode";
@@ -43,13 +44,13 @@ export async function action({request}:ActionFunctionArgs){
  return redirect("/support");
 }
 export default function Support(){
- const d=useLoaderData<typeof loader>(),a=useActionData() as {error?:string}|undefined,busy=useNavigation().state!=="idle";
+ const d=useLoaderData<typeof loader>(),a=useActionData() as {error?:string}|undefined,busy=useNavigation().state!=="idle";const supportForm=useReceiptForm(d.requestKey,a?.error);
  return <div className="hyfe-product-theme min-h-screen px-4 pb-12"><section className="dashboard" style={{maxWidth:768}}>
  <Link to={d.settingsHref} className="workspace-back">← {d.signedIn?"Settings":"Hyfe"}</Link>
  <Heading title="Support" description="Tell us what went wrong. Requests are private to you and authorized support operators."/>
  {a?.error&&<p role="alert" className="settings-error">{a.error}</p>}
  {!d.signedIn?<Notice title="Sign in to send a request" description="You can check your request and any response here." href="/login" label="Sign in"/>:<>
- <section className="dash-panel mb-6"><h2>New request</h2><Form method="post" key={d.requestKey} className="settings-form">
+ <section className="dash-panel mb-6"><h2>New request</h2><Form method="post" {...supportForm} className="settings-form">
  <input type="hidden" name="request_key" value={d.requestKey}/><label htmlFor="category">What is this about?</label><select name="category" id="category" required>{Object.entries(categories).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select>
  <label htmlFor="body">Describe the issue</label><textarea name="body" id="body" rows={4} required maxLength={2000} placeholder="Include relevant event details; avoid passwords or sensitive documents."/><button className="ButtonTrigger" disabled={busy}>Send request</button></Form></section>
  <section className="dash-panel mb-6"><h2>Blocked accounts</h2><p className="settings-caption">These accounts cannot start new interactions with you. Unblocking restores the ability to interact, not any previous permissions.</p>{d.blockError?<p role="alert">Unable to load blocks.</p>:!d.blocks.length?<p className="settings-caption">No blocked accounts.</p>:d.blocks.map(b=><div key={b.user_id} className="border-t border-border py-3 flex flex-wrap items-center justify-between gap-2"><b>{b.display_name}</b><Form method="post"><input type="hidden" name="intent" value="unblock"/><input type="hidden" name="target" value={b.user_id}/><button className="workspace-secondary" disabled={busy}>Unblock {b.display_name}</button></Form></div>)}</section>
