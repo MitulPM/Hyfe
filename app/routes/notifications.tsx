@@ -21,7 +21,7 @@ export async function action({request}:ActionFunctionArgs){
  // If acknowledging the visible unread page empties it, reload page one.
  return redirect(inboxHref(opts.filter,opts.filter==="unread"?1:opts.page,opts.workspace));
 }
-type InboxRow={id:string;type:string;resource_type:string;resource_id:string;created_at:string;read_at:string|null;update?:{id:string;event_id:string;title:string}|null};
+type InboxRow={id:string;type:string;resource_type:string;resource_id:string;created_at:string;read_at:string|null;update?:{id:string;event_id:string;title:string}|null;project?:{id:string;title:string}|null;event?:{id:string;title:string}|null};
 export default function Notifications(){
  const d=useLoaderData<typeof loader>();const {filter="all",page=1,workspace=null,notifications=[],error,hasNext=false}=d;
  const actionData=useActionData() as {error?:string}|undefined,pending=useNavigation().state!=="idle",visible=notifications as InboxRow[],unseen=visible.filter(n=>!n.read_at);

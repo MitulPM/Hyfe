@@ -34,3 +34,5 @@ For subsequent promotions, follow [HOSTED_PROMOTION.md](HOSTED_PROMOTION.md), in
 ## Organizer operations promotion
 - PR #8 deployed at `55a2eba` after [all final checks](https://github.com/MitulPM/Hyfe/actions/runs/52486502957): 130 unit tests and 39.2s actual eight-account workflow. Owner-only summary and roster paging, exact team/project navigation, unrelated approved organizer and participant denial, single discovery form regression, and 57-table native restore all passed.
 - Hosted migration 037 exact guarded replay matched all 56 existing application tables and Auth identity IDs. Production readback: 56 RLS-enabled tables, no events or grants created, original owner consent unchanged. Anonymous projection execution denied; authenticated RPCs retain actual owner checks. No hosted operator permission was granted.
+
+039 adds scoped invitation focus, cancellation receipts and restricted cancelled-event history. This is a schema-only forward migration, with no retrospective fabricated notifications. Preserve both the previous 038 and 039 exact migration inputs and perform guarded pre/post snapshot comparisons before promotion.

@@ -61,3 +61,6 @@ No historical/user data deletion, production migration, new live operator grant,
 
 ### Participant collaboration candidate
 Blueprint §02 team invitations specify recipient-only decisions, owner/inviter withdrawal, deadline/eligibility expiry, exact retry and supersession. This candidate preserves the legacy revoked status as withdrawal, adds exact revision-bound commands and effective status history, renders expired records without pretending they are actionable, and exposes ordinary task assignment. Cancellation retains historical project, message and team records; withdrawal remains available where authorized. Real verification and hosted promotion pending.
+
+### Exact attention and retained history
+Combined participant increment links a notification to its scoped invitation, specific published update or submitted project, exposes exact immutable revision contents without raw JSON, and sends deduplicated cancellation notifications transactionally to active registrants and assigned judges. Previously registered participants can read their cancelled event without restoring it to public discovery. Invalid, unrelated or no-longer-accessible contexts expose no additional records. Browser and hosted qualification remain pending.

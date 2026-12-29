@@ -231,8 +231,10 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await owner.page.getByLabel("Update").fill("This is an isolated notification test.");
   await owner.page.getByRole("button",{name:"Publish update"}).click();
   await expect.poll(async()=>(await value(admin.from("event_announcements").select("id").eq("event_id",event.id).eq("title","QA update "+run),"Announcement readback")).length).toBe(1);
-  await b.page.goto(origin+"/app/events/"+event.id+"/updates");
-  await expect(b.page.getByText("QA update "+run,{exact:true})).toBeVisible();
+  const deliveredUpdate=await value(admin.from("event_announcements").select("id").eq("event_id",event.id).eq("title","QA update "+run).single(),"Exact update receipt");
+  await b.page.goto(origin+"/notifications");
+  await b.page.locator('a[href="/app/events/'+event.id+'/updates?update='+deliveredUpdate.id+'"]').click();
+  await expect(b.page.getByRole("article",{name:"Selected update"}).getByText("QA update "+run,{exact:true})).toBeVisible();
   await outsider.page.goto(origin+"/app/events/"+event.id+"/updates");
   await expect(outsider.page.getByText("QA update "+run,{exact:true})).toHaveCount(0);
   console.log("STAGE_A_PROJECT_UPDATE: committed project, scoped owner update seen by registered participant, denied outsider");
@@ -714,14 +716,22 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   console.log("STAGE_A_ORGANIZER: exact owner event progress; scoped people/team/project navigation; roster literal filters and paging; independent organizer and participant API denial.");
   // Collaborate through the ordinary UI: one team, explicit task assignee,
   // creator withdrawal of another member's invite, server expiry at event end.
+  const collabGuest=await make("QA Collaboration guest "+run,"participant",true);
   const collaboration=await draft(owner,"QA Collaboration "+run,8);await publish(owner,collaboration.id);
-  for(const who of [a,b,outsider])await register(who,collaboration.slug);
+  for(const who of [a,b,collabGuest])await register(who,collaboration.slug);
   const collabTeam=await value(a.api.rpc("create_event_team",{p_event_id:collaboration.id,p_name:"Collaboration team "+run}),"Collaboration team");
   await a.page.goto(origin+"/teams/"+collabTeam);
   await a.page.getByLabel("Registered participant").selectOption({label:b.name});
   await a.page.getByRole("button",{name:"Invite",exact:true}).click();
   await expect.poll(async()=>(await value(admin.from("team_invites").select("id").eq("team_id",collabTeam).eq("invitee_id",b.id).eq("status","pending"),"Collaboration invite committed")).length).toBe(1);
-  await b.page.goto(origin+"/invites");
+  const notificationInvite=await value(admin.from("team_invites").select("id").eq("team_id",collabTeam).eq("invitee_id",b.id).eq("status","pending").single(),"Exact invitation notification");
+  await b.page.goto(origin+"/notifications");
+  const exactInviteLink=b.page.locator('a[href="/invites?invite='+notificationInvite.id+'"]');
+  await expect(exactInviteLink).toBeVisible();await exactInviteLink.click();
+  await expect(b.page.getByRole("heading",{name:"Team invitation",exact:true})).toBeVisible();
+  await expect(b.page.locator(".inbox-list li")).toHaveCount(1);
+  await owner.page.goto(origin+"/invites?invite="+notificationInvite.id);
+  await expect(owner.page.getByText("Invitation unavailable",{exact:true})).toBeVisible();
   const incoming=b.page.locator(".inbox-list li").filter({hasText:"Collaboration team "+run});
   await expect(incoming.getByText("Awaiting your response",{exact:true})).toBeVisible();
   await incoming.getByRole("button",{name:"Accept",exact:true}).click();
@@ -737,13 +747,13 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await b.page.goto(origin+"/teams/"+collabTeam);
   await b.page.getByRole("button",{name:"Complete Assigned through UI "+run}).click();
   await expect.poll(async()=>(await value(admin.from("team_tasks").select("completed_at").eq("id",assignedUi.id).single(),"Assigned completion")).completed_at).not.toBeNull();
-  await b.page.getByLabel("Registered participant").selectOption({label:outsider.name});
+  await b.page.getByLabel("Registered participant").selectOption({label:collabGuest.name});
   await b.page.getByRole("button",{name:"Invite",exact:true}).click();
-  await expect.poll(async()=>(await value(admin.from("team_invites").select("id").eq("team_id",collabTeam).eq("invitee_id",outsider.id).eq("status","pending"),"Delegated invite committed")).length).toBe(1);
-  const delegated=await value(admin.from("team_invites").select("id,version").eq("team_id",collabTeam).eq("invitee_id",outsider.id).eq("status","pending").single(),"Other member invitation");
+  await expect.poll(async()=>(await value(admin.from("team_invites").select("id").eq("team_id",collabTeam).eq("invitee_id",collabGuest.id).eq("status","pending"),"Delegated invite committed")).length).toBe(1);
+  const delegated=await value(admin.from("team_invites").select("id,version").eq("team_id",collabTeam).eq("invitee_id",collabGuest.id).eq("status","pending").single(),"Other member invitation");
   await a.page.goto(origin+"/teams/"+collabTeam);
   await a.page.getByRole("link",{name:"Sent invitations",exact:true}).click();
-  const sent=a.page.locator(".inbox-list li").filter({hasText:outsider.name});
+  const sent=a.page.locator(".inbox-list li").filter({hasText:collabGuest.name});
   await expect(sent.getByRole("button",{name:"Withdraw invitation"})).toBeVisible();
   expect((await owner.api.rpc("decide_my_team_invite",{p_invite:delegated.id,p_version:1,p_action:"withdraw"})).error?.message).toMatch(/Invitation unavailable/);
   await sent.getByRole("button",{name:"Withdraw invitation"}).click();
@@ -751,10 +761,10 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await expect(a.page.getByText("Withdrawn",{exact:true})).toBeVisible();
   expect((await value(admin.from("team_invites").select("status,decided_by").eq("id",delegated.id).single(),"Creator withdrawal")).decided_by).toBe(a.id);
   await b.page.goto(origin+"/teams/"+collabTeam);
-  await b.page.getByLabel("Registered participant").selectOption({label:outsider.name});
+  await b.page.getByLabel("Registered participant").selectOption({label:collabGuest.name});
   await b.page.getByRole("button",{name:"Invite",exact:true}).click();
-  await expect.poll(async()=>(await value(admin.from("team_invites").select("id").eq("team_id",collabTeam).eq("invitee_id",outsider.id).eq("status","pending"),"Expiry invite committed")).length).toBe(1);
-  const delayed=await value(admin.from("team_invites").select("id,version").eq("team_id",collabTeam).eq("invitee_id",outsider.id).eq("status","pending").single(),"Expiry invitation");
+  await expect.poll(async()=>(await value(admin.from("team_invites").select("id").eq("team_id",collabTeam).eq("invitee_id",collabGuest.id).eq("status","pending"),"Expiry invite committed")).length).toBe(1);
+  const delayed=await value(admin.from("team_invites").select("id,version").eq("team_id",collabTeam).eq("invitee_id",collabGuest.id).eq("status","pending").single(),"Expiry invitation");
   await a.page.goto(origin+"/submissions/create?event="+collaboration.id+"&team="+collabTeam);
   await a.page.locator('[name="team_id"]').selectOption(collabTeam);
   await a.page.locator('[name="title"]').fill("Protected team project "+run);
@@ -763,21 +773,39 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await a.page.getByRole("button",{name:"Create draft"}).click();
   await expect(a.page).toHaveURL(/\/submissions\/[0-9a-f-]{36}$/);
   const protectedId=new URL(a.page.url()).pathname.split("/").at(-1)!;
+  await a.page.getByLabel("Title",{exact:true}).fill("Revised protected project "+run);
+  await a.page.getByRole("button",{name:"Save draft",exact:true}).click();
+  await expect(a.page.getByRole("heading",{name:"Revised protected project "+run,exact:true})).toBeVisible();
   await a.page.getByRole("button",{name:"Submit saved project"}).click();
   await expect.poll(async()=>(await value(admin.from("submissions").select("status").eq("id",protectedId).single(),"Protected submitted project")).status).toBe("submitted");
-  expect((await outsider.api.rpc("decide_my_team_invite",{p_invite:delayed.id,p_version:1,p_action:"accept"})).error?.message).toMatch(/Withdraw the submitted project/);
+  expect((await collabGuest.api.rpc("decide_my_team_invite",{p_invite:delayed.id,p_version:1,p_action:"accept"})).error?.message).toMatch(/Withdraw the submitted project/);
   expect((await value(admin.from("team_members").select("id").eq("team_id",collabTeam).is("left_at",null),"Protected submitted roster")).length).toBe(2);
 
   const cutoff=Date.now();
   await value(admin.from("events").update({registration_opens_at:new Date(cutoff-7200000).toISOString(),registration_closes_at:new Date(cutoff-5400000).toISOString(),starts_at:new Date(cutoff-3600000).toISOString(),submission_deadline:new Date(cutoff-120000).toISOString(),ends_at:new Date(cutoff-60000).toISOString()}).eq("id",collaboration.id),"Synthetic expired event");
-  await outsider.page.goto(origin+"/invites?view=history");
-  const expired=outsider.page.locator(".inbox-list li").filter({hasText:"Collaboration team "+run}).filter({hasText:"Expired"});
+  await collabGuest.page.goto(origin+"/invites?view=history");
+  const expired=collabGuest.page.locator(".inbox-list li").filter({hasText:"Collaboration team "+run}).filter({hasText:"Expired"});
   await expect(expired.getByRole("button",{name:"Acknowledge expired"})).toBeVisible();
   await expired.getByRole("button",{name:"Acknowledge expired"}).click();
   await expect.poll(async()=>(await value(admin.from("team_invites").select("status").eq("id",delayed.id).single(),"Persisted deadline expiry")).status).toBe("expired");
   expect((await value(admin.from("team_invite_transitions").select("to_status").eq("invite_id",delayed.id).order("version"),"Expiry history")).map(x=>x.to_status)).toEqual(["pending","expired"]);
-  await outsider.page.screenshot({path:testInfo.outputPath("invitation-history-mobile.png"),fullPage:false});
+  await collabGuest.page.screenshot({path:testInfo.outputPath("invitation-history-mobile.png"),fullPage:false});
   console.log("STAGE_A_COLLABORATION: ordinary assignee controls, creator-scoped withdrawal, no owner bypass, server deadline expiry and retained transition history.");
+  await owner.page.goto(origin+"/notifications");
+  const exactProject=owner.page.locator('a[href="/submissions/'+protectedId+'"]');await expect(exactProject).toBeVisible();await exactProject.click();
+  await expect(owner.page.getByRole("heading",{name:"Revised protected project "+run,exact:true})).toBeVisible();
+  const revision=owner.page.locator(".project-revision").filter({hasText:"Version 2"});
+  await revision.locator("summary").click();await expect(revision.getByRole("heading",{name:"Revised protected project "+run})).toBeVisible();
+  await expect(revision.getByRole("link",{name:"Repository"})).toHaveAttribute("href","https://example.test/protected-project");
+  await owner.page.goto(origin+"/organize/events/"+collaboration.id);
+  await owner.page.getByText("Cancel event",{exact:true}).click();await owner.page.getByRole("button",{name:"Confirm cancellation"}).click();
+  await expect.poll(async()=>(await value(admin.from("notifications").select("user_id").eq("type","event_cancelled").eq("resource_id",collaboration.id),"Cancellation delivery")).map(r=>r.user_id).sort()).toEqual([a.id,b.id,collabGuest.id].sort());
+  await b.page.goto(origin+"/notifications");const cancelledLink=b.page.locator('a[href="/app/events/'+collaboration.id+'"]').filter({hasText:"Event cancelled"});
+  await expect(cancelledLink).toBeVisible();await cancelledLink.click();await expect(b.page.getByText("Registration retained",{exact:true})).toBeVisible();
+  expect((await value(otherOwner.api.from("notifications").select("id").eq("resource_id",collaboration.id).eq("type","event_cancelled"),"Outside cancellation receipts")).length).toBe(0);
+  await b.page.screenshot({path:testInfo.outputPath("cancelled-event-history.png"),fullPage:false});
+  console.log("STAGE_A_CONTEXT: exact invitation, project and cancellation navigation; scoped delivery, retained revision and no raw snapshot exposure.");
+
 
 
 
