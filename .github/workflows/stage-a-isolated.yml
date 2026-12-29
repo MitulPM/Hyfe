@@ -1,0 +1,73 @@
+name: Stage A isolated Supabase qualification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'workers/**'
+      - 'supabase/**'
+      - 'tests/**'
+      - 'playwright.stage-a.config.ts'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/stage-a-isolated.yml'
+permissions:
+  contents: read
+concurrency:
+  group: stage-a-local-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  local-stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: 'true'
+      WRANGLER_LOG_LEVEL: warn
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install -g pnpm@11.25.0
+      - run: pnpm install --frozen-lockfile
+      - uses: supabase/setup-cli@v3
+        with:
+          version: '2.122.0'
+      - name: Start only isolated local services
+        run: |
+          set -euo pipefail
+          test ! -f supabase/.temp/project-ref
+          supabase init
+          if ! supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,storage-api,postgres-meta > "$RUNNER_TEMP/hyfe-local-start.log" 2>&1; then
+            tail -80 "$RUNNER_TEMP/hyfe-local-start.log" | sed -E 's/[A-Za-z0-9_.-]{40,}/[redacted]/g'
+            exit 1
+          fi
+          supabase status -o env > "$RUNNER_TEMP/hyfe-local.env"
+          python3 - <<'PY'
+          import os, pathlib, urllib.parse
+          path=pathlib.Path(os.environ["RUNNER_TEMP"])/"hyfe-local.env"
+          data=dict(line.strip().split("=",1) for line in path.read_text().splitlines() if "=" in line)
+          data={k:v.strip('"\'') for k,v in data.items()}
+          url=data.get("API_URL","")
+          parsed=urllib.parse.urlparse(url)
+          assert parsed.scheme=="http" and parsed.hostname=="127.0.0.1" and parsed.port==54321, "Refuse non-loopback target"
+          anon=data.get("ANON_KEY") or data.get("PUBLISHABLE_KEY")
+          service=data.get("SERVICE_ROLE_KEY") or data.get("SECRET_KEY")
+          assert anon and service and anon!=service, "Local credentials unavailable"
+          with open(os.environ["GITHUB_ENV"],"a") as f:
+              f.write("VITE_SUPABASE_URL="+url+"\nVITE_SUPABASE_ANON_KEY="+anon+"\nHYFE_LOCAL_SERVICE_ROLE_KEY="+service+"\n")
+          print("Verified isolated Supabase target http://127.0.0.1:54321; keys not printed.")
+          PY
+      - name: Build exact local-target Worker
+        run: |
+          test "$VITE_SUPABASE_URL" = "http://127.0.0.1:54321"
+          env -u HYFE_LOCAL_SERVICE_ROLE_KEY pnpm run build
+      - name: Browser setup
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Authenticated cross-account product journey
+        run: pnpm exec playwright test --config playwright.stage-a.config.ts
+      - name: Tear down isolated local containers
+        if: always()
+        run: |
+          if [ -f supabase/config.toml ] && [ ! -f supabase/.temp/project-ref ]; then supabase stop --no-backup; fi
+          rm -f "$RUNNER_TEMP/hyfe-local.env" "$RUNNER_TEMP/hyfe-local-start.log"
