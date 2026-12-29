@@ -5,8 +5,9 @@
 
 import { createClient, getVerifiedUser } from "../db/supabase/server";
 import { requestRead } from "../db/supabase/cookies";
-import { initialKind,type WorkspaceMode,modeForLocation } from "../../domain/workspace-mode";
-import {loginIntent,callbackIntent,intentCookie,loginPath,modeDestination} from "./mode-intent";
+import { initialKind,isStudent,type WorkspaceMode,modeForLocation } from "../../domain/workspace-mode";
+import {loginIntent,loginEventIntent,callbackIntent,callbackEventIntent,intentCookie,loginPath,modeDestination} from "./mode-intent";
+import {workspaceOnboardingPath} from "../../domain/event-entry";
 
 // ---------------------------------------------------------------------------
 // Google OAuth login initiator
@@ -15,6 +16,7 @@ export async function googleLogin(request: Request) {
 	const supabase = createClient(request);
 	const origin = new URL(request.url).origin;
 	const mode=loginIntent(request);
+	const event=loginEventIntent(request,mode);
 
 	const { data, error } = await supabase.auth.signInWithOAuth({
 		provider: "google",
@@ -25,6 +27,7 @@ export async function googleLogin(request: Request) {
 	});
 
 	if (error) {
+		if(event)return new Response(null,{status:302,headers:{Location:loginPath(mode,"session",event),"Set-Cookie":intentCookie(request,null),"Cache-Control":"private, no-store"}});
 		throw new Response(JSON.stringify({ error: error.message }), {
 			status: 500,
 			headers: { "Content-Type": "application/json" },
@@ -34,7 +37,7 @@ export async function googleLogin(request: Request) {
 	// data.url is the Google OAuth authorization URL
 	return new Response(null, {
 		status: 302,
-		headers: {Location:data.url!,"Set-Cookie":intentCookie(request,mode),"Cache-Control":"private, no-store"},
+		headers: {Location:data.url!,"Set-Cookie":intentCookie(request,mode,event),"Cache-Control":"private, no-store"},
 	});
 }
 
@@ -45,24 +48,26 @@ export async function authCallback(request: Request) {
 	const supabase = createClient(request);
 	const url = new URL(request.url);
 	const mode=callbackIntent(request);
+	const event=callbackEventIntent(request);
 	const finish=(location:string)=>new Response(null,{status:302,headers:{Location:location,"Set-Cookie":intentCookie(request,null),"Cache-Control":"private, no-store"}});
 	const code = url.searchParams.get("code");
 	const error = url.searchParams.get("error");
 
 	if (error || !code) {
-		return finish(loginPath(mode,"callback"));
+		return finish(loginPath(mode,"callback",event));
 	}
 
 	const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
 
 	if (exchangeError) {
-		return finish(loginPath(mode,"session"));
+		return finish(loginPath(mode,"session",event));
 	}
 
 	// The verified OAuth session can choose its initial identity only once.
 	// Neither the cookie nor the chosen kind confers an approved role.
 	const account=await readCurrentUser(request,mode);
-	if(!account.user||!account.profile)return finish(loginPath(mode,"profile"));
+	if(!account.user||!account.profile)return finish(loginPath(mode,"profile",event));
+	if(event&&isStudent(account.profile.identity_kind))return finish(workspaceOnboardingPath(mode,event));
 	return finish(modeDestination(mode));
 }
 
