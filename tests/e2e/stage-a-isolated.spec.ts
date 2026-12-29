@@ -88,7 +88,9 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await value(admin.from("role_grants").insert({user_id:operator.id,role:"operator"}),"Local initial operator");
   const noAdmin=await a.page.request.get(origin+"/app/admin/preview");expect(noAdmin.status()).toBe(404);
   const inventory=async()=>Object.fromEntries(await Promise.all(["role_grants","events","registrations","teams","submissions","recruiter_profiles","sponsors","notifications","support_requests"].map(async table=>[table,(await value(admin.from(table).select("*"),"Lab boundary "+table)).length])));
-  const beforeLab=await inventory();
+  const beforeLab=await inventory(),sandboxNetworkWrites:string[]=[];
+  const watchLab=(req:import("@playwright/test").Request)=>{if(!["GET","HEAD","OPTIONS"].includes(req.method()))sandboxNetworkWrites.push(req.method()+" "+new URL(req.url()).pathname)};
+  operator.page.on("request",watchLab);
   await operator.page.goto(origin+"/app/admin/preview");
   await expect(operator.page.getByText("Admin test workspace",{exact:true})).toBeVisible();
   await expect(operator.page.getByRole("heading",{name:"Welcome, Alex.",exact:true})).toBeVisible({timeout:15000});
@@ -157,6 +159,8 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await expect(lab.getByLabel("Company name")).toHaveValue("Northstar Studio");
   expect(new URL(operator.page.url()).pathname).toBe("/app/admin/preview");
   expect(await inventory()).toEqual(beforeLab);
+  expect(sandboxNetworkWrites).toEqual([]);
+  operator.page.off("request",watchLab);
   await operator.page.getByRole("button",{name:"Participant",exact:true}).click();
   await expect(lab.getByRole("heading",{name:"Welcome, Alex.",exact:true})).toBeVisible();
   await operator.page.screenshot({path:testInfo.outputPath("admin-test-workspace.png"),fullPage:false});
