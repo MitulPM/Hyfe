@@ -12,7 +12,7 @@ const service=process.env.HYFE_LOCAL_SERVICE_ROLE_KEY!;
 if(target!=="http://127.0.0.1:54321"||!anon||!service)throw new Error("Refuse non-local Supabase or missing isolated test keys");
 const admin=createClient(target,service,{auth:{persistSession:false,autoRefreshToken:false}});
 type Actor={id:string;name:string;email:string;context:BrowserContext;page:Page;api:ReturnType<typeof createServerClient>};
-async function actor(browser:Browser,name:string,mode="participant",mobile=false):Promise<Actor>{
+async function actor(browser:Browser,name:string,mode="participant",mobile=false,event?:string):Promise<Actor>{
  const email=`${randomUUID()}@hyfe-qa.example.test`,password=randomUUID()+randomUUID();
  const {data,error}=await admin.auth.admin.createUser({email,password,email_confirm:true,user_metadata:{full_name:name}});
  if(error||!data.user)throw Error("Synthetic account creation failed: "+(error?.message??"missing user"));
@@ -32,11 +32,12 @@ async function actor(browser:Browser,name:string,mode="participant",mobile=false
  }
  await context.addCookies(Array.from(jar,([name,value])=>({name,value,url:origin,httpOnly:true,sameSite:"Lax" as const,secure:false})));
  const page=await context.newPage();
- await page.goto(`${origin}/onboarding?mode=${mode}`);
+ await page.goto(`${origin}/onboarding?mode=${mode}${event?"&event="+encodeURIComponent(event):""}`);
  await expect(page.getByRole("heading",{name:"One quick check."})).toBeVisible();
  await page.getByRole("checkbox",{name:/I confirm/i}).check();
- await page.getByRole("button",{name:/Continue to .* workspace/}).click();
+ await page.getByRole("button",{name:event?"Continue to event":/Continue to .* workspace/}).click();
  await expect(page).not.toHaveURL(/\/onboarding/);
+ if(event){await expect(page).toHaveURL(origin+"/events/"+event);await expect(page.getByRole("button",{name:"Register for event",exact:true})).toBeVisible();}
  return {id:data.user.id,name,email,context,page,api};
 }
 async function value<T>(result:PromiseLike<{data:T;error:{message:string}|null}>,label:string):Promise<T>{
@@ -83,7 +84,7 @@ async function register(who:Actor,slug:string){
 }
 test("Stage A: actual Auth, independent role review, event, team, project, updates, nonjudged and judged outcomes, safety, and last-seat race",async({browser},testInfo)=>{
  const contexts:BrowserContext[]=[];
- const make=async(name:string,mode="participant",mobile=false)=>{const a=await actor(browser,name,mode,mobile);contexts.push(a.context);return a};
+ const make=async(name:string,mode="participant",mobile=false,event?:string)=>{const a=await actor(browser,name,mode,mobile,event);contexts.push(a.context);return a};
  const run=randomUUID().slice(0,8);
  try{
   const [operator,owner,a,b,outsider]=await Promise.all([make("QA Operator "+run),make("QA Organizer "+run,"organizer"),make("QA Alpha "+run),make("QA Beta "+run,"participant",true),make("QA Outsider "+run)]);
@@ -244,6 +245,13 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await outsider.page.goto(origin+"/events/"+event.slug);
   await expect(outsider.page.getByRole("heading",{name:title,exact:true})).toHaveCount(0);
   await publish(owner,event.id);
+  const entryContext=await browser.newContext();contexts.push(entryContext);const entryPage=await entryContext.newPage();
+  await entryPage.goto(origin+"/events/"+event.slug);await entryPage.getByRole("link",{name:"Sign in to register"}).click();
+  await expect(entryPage).toHaveURL(origin+"/login/participant?event="+event.slug);
+  await expect(entryPage.getByRole("link",{name:"Continue with Google"})).toHaveAttribute("href","/auth/login?mode=participant&event="+event.slug);
+  const denyCallback=await entryPage.request.get(origin+"/auth/callback?error=access_denied",{headers:{Cookie:"hyfe-workspace-intent=participant%3A"+event.slug},maxRedirects:0});
+  expect(denyCallback.status()).toBe(302);const retryURL=new URL(denyCallback.headers().location,origin);expect(retryURL.pathname).toBe("/login/participant");expect(retryURL.searchParams.get("event")).toBe(event.slug);expect(denyCallback.headers()["set-cookie"]).toContain("Max-Age=0");
+  console.log("STAGE_A_EVENT_ENTRY: public event CTA carries exact slug to Google entry, denied callback retains only safe event intent");
   await expect(owner.page.getByText("Asia/Kolkata",{exact:true})).toBeVisible();
   await expect(owner.page.getByRole("progressbar",{name:"Active registered participants in a team"})).toHaveCount(0);
   const tamper=await owner.api.from("events").update({title:"Unauthorized raw change"}).eq("id",event.id);
@@ -913,8 +921,10 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   console.log("STAGE_A_ORGANIZER: exact owner event progress; scoped people/team/project navigation; roster literal filters and paging; independent organizer and participant API denial.");
   // Collaborate through the ordinary UI: one team, explicit task assignee,
   // creator withdrawal of another member's invite, server expiry at event end.
-  const collabGuest=await make("QA Collaboration guest "+run,"participant",true);
   const collaboration=await draft(owner,"QA Collaboration "+run,8);await publish(owner,collaboration.id);
+  const collabGuest=await make("QA Collaboration guest "+run,"participant",true,collaboration.slug);
+  expect((await value(admin.from("registrations").select("id").eq("event_id",collaboration.id).eq("user_id",collabGuest.id),"No implicit registration on event return")).length).toBe(0);
+  console.log("STAGE_A_EVENT_RETURN: fresh real local Auth session confirms eligibility and returns to exact published event without automatic registration");
   for(const who of [a,b,collabGuest])await register(who,collaboration.slug);
   const collabTeam=await value(a.api.rpc("create_event_team",{p_event_id:collaboration.id,p_name:"Collaboration team "+run}),"Collaboration team");
   await a.page.goto(origin+"/teams/"+collabTeam);

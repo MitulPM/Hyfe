@@ -1,0 +1,26 @@
+# Hyfe completion milestones — breadth-first execution
+
+Owner direction (29 Dec 2026): build the major parts across milestones 1–10 first, then revisit them in repeated integration, quality and acceptance passes. Engineering progress is not release authorization or evidence of a real event. Source: original `HYFE_2_0_MASTER_BLUEPRINT.md` plus the 2,092-row overnight planning ledger, especially its 15 batches and 18 decisions. The original non-goals remain in force.
+
+Baseline `67968a3`: 8 of 14 core batches substantially implemented; 7 of 10 original phases have working Stage A foundations/operations, two of four golden cross-role journeys verified in isolated real Auth; 149 unit tests, 41 migrations, ten ordinary automated accessibility surface checks, and exact 57-table recovery. No claim of 2,092 individually accepted rows. Planning rows: 1,650 Stage A, 425 Stage B/final gate, 17 optional future experiments. The approximate 60% engineering estimate is not a release or row-level acceptance percentage.
+
+| Milestone | Major capability | Acceptance evidence | Status at baseline |
+|---|---|---|---|
+| 1 | Consented recruiter talent discovery | Bounded query, eligible published evidence, visibility revocation, no private contact dump | Professional identity/profile foundation only |
+| 2 | Shortlist and recruiter pipeline | Scoped own state, no extra contact permission, meaningful statuses | Missing |
+| 3 | Interview proposals and response | Exact version/time, independent candidate accepts/declines, cancel, explicit outcome, stale/replay and blocks/consent | Missing |
+| 4 | Sponsor opportunities | Organizer package publication, indicative terms, approved sponsor view | Professional identity/profile foundation only |
+| 5 | Sponsorship relationships | Explicit interest, owner decision, scoped communication, history, no payment | Missing |
+| 6 | Sponsorship evidence and reporting | Self-reported planned/spent, currency-aware, own relationship and published aggregate report | Missing |
+| 7 | Complete four-role experience | Ordinary dashboards and navigation, clear permissions, inbox, Admin preview and cross-role lifecycle | Stage A substantial; Stage B pending |
+| 8 | Stage A/B gap closure | Original route/screen contracts, end-to-end real workflows, privacy/support/recovery | Stage A substantial; open edges |
+| 9 | Stage C quality hardening | Security, build/performance budgets, accessibility, combined integration and deploy/rollback checks | Partial; started alongside feature work |
+| 10 | Genuine multi-role pilot and launch readiness | Independent real accounts and event, consented partners, observed use, owner policy/acceptance | Human/hosted evidence outstanding |
+
+## Pass rules
+
+- First pass: implement integrated major user workflows. Parallel domain ownership; one integration tree; independently verify the exact branch candidate.
+- Second and subsequent passes: reconcile ledger/blueprint cases to real workflow proof, repair usability, edge cases, data coherence, performance, security and accessibility. Do not turn 2,092 research/planning rows into features by default.
+- Qualify Stage B in disposable databases now. Relationship flags on a deployed database default off. Enabling actual recruiter/sponsor relationships requires the live consent, privacy/policy and product gate to be explicitly authorized. Do not promote legacy marketplace, lead/ROI or checkout flows. No external calendaring or speculative AI features in core scope.
+- Hosted migrations require structural parity, recoverable history, and explicit reviewed promotion. Actual pilot, external partner communication and public launch remain separate decisions.
+- Each milestone status distinguishes implementation, isolated real-account proof, hosted verification and actual adoption. No milestone is marked fully accepted just because local tests pass.
