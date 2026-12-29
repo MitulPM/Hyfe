@@ -1,0 +1,6 @@
+import {describe,it,expect} from "vitest";
+import {createLabState,activeRegistration,activeTeam,counts,advanceLabClock,notice} from "../../app/admin-lab/state";
+describe("admin lab state",()=>{
+ it("uses distinct synthetic identities, scoped registrations and honest sample counts",()=>{const s=createLabState(),a=s.events[0],b=s.events[1],c=s.events[2];expect(activeRegistration(s,a.id)).not.toBeNull();expect(activeRegistration(s,b.id)).toBeNull();expect(activeRegistration(s,c.id)).toBeNull();expect(activeTeam(s,a.id)?.name).toBe("Team Circuit");expect(counts(s,c.id)).toMatchObject({registrations_active:2,teams_active:1,projects_submitted:1,participants_without_team:0});});
+ it("mutates only the supplied synthetic instance and resets explicitly",()=>{const s=createLabState(),fresh=createLabState();notice(s,"organizer","submission_submitted","submission",s.projects[0].id);advanceLabClock(s);expect(s.notes.some(n=>n.to==="organizer")).toBe(true);expect(fresh.notes.some(n=>n.to==="organizer")).toBe(false);expect(s.events.every(e=>Date.parse(e.ends_at)<Date.now())).toBe(true);expect(fresh.events.some(e=>Date.parse(e.ends_at)>Date.now())).toBe(true);expect(s.professional.recruiter?.company_name).toBe("Northstar Studio");});
+});
