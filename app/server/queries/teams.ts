@@ -93,7 +93,9 @@ export async function getTeamById(request: Request, teamId: string) {
  if(rosterError)return {team:null,error:"Team roster unavailable. Apply the database update."};
  const members=(roster??[]).map((r:{id:string;user_id:string;joined_at:string;display_name:string})=>({...r,profiles:{display_name:r.display_name}}));
  const tasks=(data.team_tasks??[]).map((t:{assignee_id:string|null})=>({...t,profiles:{display_name:members.find((m:{user_id:string})=>m.user_id===t.assignee_id)?.display_name}}));
- return { team: {...data,team_members:members,team_tasks:tasks} as Team, error: null };
+ const rawEvent=data.events as unknown as Team["events"]|NonNullable<Team["events"]>[];
+ const event=Array.isArray(rawEvent)?rawEvent[0]??null:rawEvent;
+ return { team: {...data,events:event,team_members:members,team_tasks:tasks} as Team, error: null };
 }
 
 // ---------------------------------------------------------------------------

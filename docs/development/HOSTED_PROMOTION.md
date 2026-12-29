@@ -14,3 +14,16 @@ The owner requested visible increment-by-increment live deployment. Keep one dra
 - If hosted dashboard access or backup is unavailable, do not promote DB-dependent frontend changes. Continue pushing isolated-verified increments to PR #3.
 - Production migration is not implied by a green isolated build. Hosted OAuth, owner support/incident contact, validated privacy/terms, and a real independently agreed pilot remain gates.
 - Recruitment and sponsorship requests, payments, private candidate discovery and live pilot activation remain held behind Stage A acceptance.
+
+## Reusable guarded forward rehearsal (unchanged tables/data)
+For a single next numbered migration that does not add/drop tables or intentionally backfill application records, use the reviewed encrypted catalog/application snapshot and pass the decrypted JSON through stdin:
+
+```sh
+# Run from repository root. The backup and output directory must be private,
+# outside the source checkout. Do not write plaintext backup JSON.
+gpg --batch --decrypt /private/approved-snapshot.pgp |
+  HYFE_FORWARD_MIGRATION=037 HYFE_REHEARSAL_OUTPUT_DIR=/private/rehearsal \
+  node tests/database/qualify-hosted-nonchanging-increment.mjs
+```
+
+The rehearsal restores only the explicitly reviewed early-workspace scope (profiles, privacy, adult consent and publication controls); if business rows are present, it stops rather than guessing restore order. It compares exact hosted column catalogs, every application table's row fingerprint and Auth IDs, applies the exact guarded transaction in a disposable database, and checks the same RLS inventory. No hosted Auth passwords or tokens are copied. Review migration-specific privileges separately (037 includes anonymous denial/authenticated RPC authority checks). Do not apply the output unless the exact commit has passed combined qualification and the guarded transaction succeeds against the current hosted snapshot.
