@@ -1,6 +1,49 @@
-# Requirements Traceability Matrix — HYFE 2.0
+# Hyfe acceptance ledger — original blueprint
 
-Maps each product requirement (from docs/01–12) to implemented functionality and verification evidence.
+The original master blueprint (SHA-256 `cb45e127d72090b35098447458cc18015804908412c4cebced39523a67eb234d`) and its matching launch pack remain authoritative. The expanded planning ledger supplies work packages and references; it does not supersede the original acceptance cases.
 
-| Req ID | Source | Requirement | Phase | Implementation | Verification | Status |
-|--------|--------|-------------|-------|----------------|--------------|--------|
+## Evidence legend
+
+- **Local real-Auth**: exact Worker build and local Supabase Auth/PostgREST/Postgres with independent synthetic browser accounts. No Google OAuth, actual customer or hosted migration.
+- **Database replay**: exact migrations in disposable PGlite using an explicit auth.uid shim, including negative rules. Not an installed/hosted user journey.
+- **Partial**: some specified cases have proof, but the complete case remains open.
+- **Held**: required workflow or evidence is not complete. Stage B follows the Stage A actual-pilot gate.
+
+Evidence: [Latest integrated local Auth, a59754d](https://github.com/MitulPM/Hyfe/actions/runs/52463217431) (all steps passed, including private support and response); [Stage A journey, 61fa9aa](https://github.com/MitulPM/Hyfe/actions/runs/52461271721), [team conversation journey, 3069de5](https://github.com/MitulPM/Hyfe/actions/runs/52461801212), `tests/database/identity-modes.mjs` (001–029), `tests/e2e/stage-a-isolated.spec.ts`. Consult [reconciliation](BLUEPRINT_RECONCILIATION.md) for later runs and deviations. The following is the explicit minimum business-rule subset from blueprint §08, not the entire project requirements or a completion percentage.
+
+| ID | Original minimum rule | Evidence obtained | Remaining acceptance | Status |
+|---|---|---|---|---|
+| Q08-01 | Approved participant capabilities; malicious role PATCH cannot self-grant privileged roles | DB identity/forged verify and direct grant denial; real student/organizer/operator browser approval | Hosted four-entry OAuth; broaden malicious role/JWT cases and owner-controlled bootstrap | Partial |
+| Q08-02 | Unapproved organizer cannot publish, valid owner can publish, unrelated organizer cannot edit | DB direct write/publish/delete deny, stale versions, revoked owner denial; real organizer draft and publish | Second independent approved organizer cross-event mutation; hosted upgrade | Partial |
+| Q08-03 | Public cannot discover drafts/cancelled events or private roster | RLS public visibility policy and scoped roster function, ordinary public discovery after publication | Direct anonymous draft/cancel/roster proof against actual local API | Partial |
+| Q08-04 | Duplicate registration, closed event/capacity denial, owner cannot register own event | DB replay/window/cancellation/role checks; actual concurrent signed-in last-seat race admits exactly one | Additional ordinary cancellation/rejoin screen and hosted RLS qualification | Partial |
+| Q08-05 | Same-event eligible invitation, exactly one membership, competing accept cannot overfill/duplicate | DB eligible workflow; ordinary two-account mobile invite/accept and persisted roster | Two concurrent competing accepts and dual-team race with actual local API | Partial |
+| Q08-06 | Outsider cannot read/edit private tasks/submission; deadlines and required data enforced | DB submission transition/revision and outsider deny; ordinary project submission | Actual outsider write/read for team tasks; deadline/missing URL edge cases on real API/browser | Partial |
+| Q08-07 | Accepted judge only, full rubric at 10000 bps, explicit publication; optional unjudged path | Nonjudged ordinary outcome path and persistence passed | Full judged flow; replace unsafe legacy scoring/publication with transactional assessment, conflict checks and immutable placement versions | Partial |
+| Q08-08 | Honest report counts, no inferred attendance, explicit denominators | Actual nonjudged report with 2 registrations, 1 team, 1 submitted project; participant sees report and attendance caveat | All blueprint denominator metrics and judged report/public projection; legitimate event pilot | Partial |
+| Q08-09 | Hidden candidate absent; visibility distinct from contact; withdrawal takes effect | DB consent choices and privacy boundary; obsolete professional relationship surfaces denied | Stage B consent-scoped talent read and immediate withdrawal, no real candidate data until gate | Held |
+| Q08-10 | Candidate accepts exact UTC interval; cancellation/history, duplicate/stale requests correct | Obsolete direct scheduling retired; no approved proposal yet | Stage B reviewed scoped interview request/transition and actual separate accounts | Held |
+| Q08-11 | Sponsor interest/accept with no payment or automatic ledger; non-owner denial | Obsolete booth/lead/ROI relationship reads/writes retired | Stage B organizer package, explicit interest, response, honest ledger | Held |
+| Q08-12 | Nonparticipant denied conversations, blocks stop new requests, scoped notifications, read marks independent | Actual local team message across two accounts and outsider deny; update scoped to participant; DB exact replay and marker target guards | Ordinary block/unblock affordance, cross-scope and ended-team messaging edges, unread state qualification | Partial |
+| Q08-13 | Anonymous / invalid JWT / cross-role / cross-event denied without disclosure | DB actor scope and several unauthorized writes; actual outsider and unapproved actor checks | Complete actual local API permission matrix, invalid token and professional-role cases | Partial |
+| Q08-14 | Idempotent critical writes, changed body conflicts and no duplicate side effects | DB role request, registration, update, support/message receipts; actual last place race | Full critical transition replay suite browser + concurrent API; support UI receipt proof separately | Partial |
+| Q08-15 | Immutable versioned result publication; correction creates new version | DB and actual local unjudged outcome snapshot, direct edit denied | Judged versioned results and correction, full report publication payload/provenance | Partial |
+
+## Four golden journeys (blueprint §08)
+
+| Journey | Local proof | Production acceptance |
+|---|---|---|
+| A — Team invite | Actual organizer approval, draft/publish, registration, invitation, acceptance, durable active membership and subsequent project submission; conversation and outsider denial | Open: race/negative edges, hosted OAuth and actual pilot |
+| B — Judging/reporting | Nonjudged report with exact counts and explicit non-attendance caveat | Open: accepted judge/complete weighted assessment/results and correction |
+| C — Recruiter interview | No Stage B workflow qualified | Held behind Stage A pilot |
+| D — Sponsor interest | No Stage B workflow qualified | Held behind Stage A pilot |
+
+## Next implementation boundaries
+
+1. Preserve the qualified nonjudged organizer–participant journey, including the landing and application performance baseline.
+2. Judging: original §04 requires full 0–100 criterion assessments, integer basis-point weights totaling 10000, equal mean of complete judge totals, explicit missing coverage, event/participant conflict checks and append-only result publication/correction. Never aggregate incomplete legacy rows as zero or publish a rank from unsupported evidence.
+3. Operational safety: retain verified private support response, implement block/unblock and moderation/recovery, exact source-linked evidence and native accessibility.
+4. Hosted schema/history inventory, backup and restore rehearsal, all four Google OAuth entry paths, real permission matrix, then owner-authorized actual event pilot.
+5. Only then enable recruitment and sponsorship with consent and independent approval; no marketplace or inferred hiring/attendance/sponsor revenue.
+
+No historical/user data deletion, production migration, new live operator grant, merge, deployment or pilot is implied by this ledger.
