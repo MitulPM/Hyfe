@@ -17,3 +17,11 @@ export function scopedListHref(path:"/teams"|"/submissions",event:string,filters
  if(filters.q)p.set("q",filters.q);if(filters.status!=="all")p.set("status",filters.status);if(page>1)p.set("page",String(page));
  return path+"?"+p.toString();
 }
+
+/** Current active registration coverage, not attendance or a conversion cohort.
+ * Missing or inconsistent values are unknown; empty denominators are not 0%. */
+export function teamCoverage(operations:EventOperations|null|undefined){
+ if(!operations||operations.participants_without_team>operations.registrations_active)return null;
+ const total=operations.registrations_active,inTeam=total-operations.participants_without_team;
+ return {total,inTeam,withoutTeam:operations.participants_without_team,percent:total?Math.round(inTeam/total*100):null};
+}

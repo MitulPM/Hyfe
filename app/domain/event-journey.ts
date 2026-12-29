@@ -1,3 +1,4 @@
+import {eventTimeLabel} from "./event-time";
 export type LifecycleEvent={id:string;title:string;starts_at:string|null;ends_at:string|null;published_at:string|null;cancelled_at:string|null;registration_opens_at?:string|null;registration_closes_at?:string|null;submission_deadline?:string|null;judging_enabled?:boolean};
 export type EventMilestone={label:string;date:string|null;state:"done"|"active"|"upcoming"|"unknown"};
 const instant=(v:string|null|undefined)=>v&&Number.isFinite(Date.parse(v))?Date.parse(v):null;
@@ -21,4 +22,4 @@ export function eventMilestones(e:LifecycleEvent,now:number):EventMilestone[]{
  const next=rows.findIndex(r=>instant(r.date)!==null&&instant(r.date)!>now);
  return rows.map((r,i)=>({...r,state:instant(r.date)===null?"unknown":instant(r.date)!<=now?"done":i===next?"active":"upcoming"}));
 }
-export function formatMilestone(date:string|null){return date&&instant(date)!==null?new Intl.DateTimeFormat("en-GB",{dateStyle:"medium",timeStyle:"short",timeZone:"UTC"}).format(new Date(date))+" UTC":"Not set";}
+export function formatMilestone(date:string|null,zone?:string|null){return eventTimeLabel(date,zone)??"Not set";}

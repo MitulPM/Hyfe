@@ -1,10 +1,10 @@
 import { requireAuth } from "../auth";
 import { createClient } from "../db/supabase/server";
-export interface WorkspaceEvent {id:string;title:string;slug:string;summary:string;mode:string;city:string;starts_at:string|null;ends_at:string|null;registration_opens_at?:string|null;registration_closes_at?:string|null;submission_deadline?:string|null;judging_enabled?:boolean;published_at:string|null;cancelled_at:string|null;owner_id:string;}
+export interface WorkspaceEvent {id:string;title:string;slug:string;summary:string;mode:string;city:string;timezone?:string;starts_at:string|null;ends_at:string|null;registration_opens_at?:string|null;registration_closes_at?:string|null;submission_deadline?:string|null;judging_enabled?:boolean;published_at:string|null;cancelled_at:string|null;owner_id:string;}
 export interface WorkspaceTeam {id:string;name:string;event_id:string;events:WorkspaceEvent|null;}
 export interface WorkspaceRegistration {id:string;event_id:string;status:string;events:WorkspaceEvent|null;}
 export interface WorkspaceJudge {id:string;event_id:string;status:string;events:WorkspaceEvent|null;}
-const eventFields="id,title,slug,summary,mode,city,starts_at,ends_at,registration_opens_at,registration_closes_at,submission_deadline,judging_enabled,published_at,cancelled_at,owner_id";
+const eventFields="id,title,slug,summary,mode,city,timezone,starts_at,ends_at,registration_opens_at,registration_closes_at,submission_deadline,judging_enabled,published_at,cancelled_at,owner_id";
 export type WorkspaceSlice="events"|"owned"|"teams"|"judges"|"notifications";
 const allSlices:WorkspaceSlice[]=["events","owned","teams","judges","notifications"];
 export async function getWorkspaceData(request:Request,slices:readonly WorkspaceSlice[]=allSlices){

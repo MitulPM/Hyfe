@@ -1,8 +1,9 @@
 import { Link } from "react-router";
 import { ArrowUpRight, CalendarDays, ArrowRight, type LucideIcon, Inbox } from "lucide-react";
+import {eventTimeLabel} from "../domain/event-time";
 import type { WorkspaceEvent } from "../server/queries/workspace";
 export function Notice({title,description,href,label,icon:Icon=Inbox}:{title:string;description:string;href?:string;label?:string;icon?:LucideIcon}){return <div className="dash-empty"><Icon size={30} strokeWidth={1.5}/><strong>{title}</strong><p>{description}</p>{href&&<Link to={href}>{label??"Continue"} <ArrowUpRight size={13} className="inline"/></Link>}</div>}
 export function Heading({kicker,title,description,action}:{kicker?:string;title:string;description:string;action?:React.ReactNode}){return <header className="dashboard-heading"><div>{kicker&&<p className="dash-kicker">{kicker}</p>}<h1>{title}</h1><p>{description}</p></div>{action}</header>}
 export function Row({title,detail,to,icon:Icon=CalendarDays}:{title:string;detail:string;to:string;icon?:LucideIcon}){return <Link prefetch="intent" className="dash-row" to={to}><span className="dash-row-icon"><Icon size={22} strokeWidth={1.6}/></span><span><strong>{title}</strong><small>{detail}</small></span><ArrowRight size={18} strokeWidth={1.5}/></Link>}
-export function eventDetail(event:WorkspaceEvent){return [event.mode.replaceAll("_"," ").replace(/^./,c=>c.toUpperCase()),event.city||"Location TBA",event.starts_at?new Intl.DateTimeFormat("en-GB",{dateStyle:"medium",timeZone:"UTC"}).format(new Date(event.starts_at)):"Date TBA"].join(" · ")}
+export function eventDetail(event:WorkspaceEvent){return [event.mode.replaceAll("_"," ").replace(/^./,c=>c.toUpperCase()),event.city||"Location TBA",eventTimeLabel(event.starts_at,event.timezone,false)??"Date TBA"].join(" · ")}
 export function EventRow({event,organized=false}:{event:WorkspaceEvent;organized?:boolean}){return <Row title={event.title} detail={organized?`${event.cancelled_at?"Cancelled":event.published_at?"Published":"Draft"} · ${eventDetail(event)}`:eventDetail(event)} to={`${organized?"/organize":"/app"}/events/${event.id}`}/>}
