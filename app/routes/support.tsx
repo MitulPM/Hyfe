@@ -1,22 +1,52 @@
-export default function Support() {
-	return (
-		<div className="min-h-screen flex flex-col">
-			<header className="border-b border-border bg-raised-surface/95 backdrop-blur sticky top-0 z-10">
-				<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-					<a href="/" className="flex items-center gap-2">
-						<span className="font-semibold text-primary-text tracking-tight">Hyfe</span>
-					</a>
-				</div>
-			</header>
+import "../styles-workspace.css";
+import {Form,Link,redirect,useActionData,useLoaderData,useNavigation,type ActionFunctionArgs} from "react-router";
+import {getCurrentUser,hasRole} from "../server/auth";
+import {createClient} from "../server/db/supabase/server";
+import {Heading,Notice} from "../components/workspace-ui";
+import {z} from "zod";
 
-			<div className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-				<h1 className="text-2xl font-bold text-primary-text mb-6">Support &amp; Reporting</h1>
-				<div className="prose text-muted-text max-w-none">
-					<p>Report abuse, blocked users, or event issues through the in-app reporting flow.</p>
-					<p>A named operator handles user reports, organizer approval, abuse suspension, and deletion requests.</p>
-					<p>Critical privacy leakage or event data loss: disable the relevant module and investigate.</p>
-				</div>
-			</div>
-		</div>
-	);
+export const meta=()=>[{title:"Support | Hyfe"},{name:"robots",content:"noindex,nofollow"}];
+export const headers=()=>({"Cache-Control":"private, no-store"});
+type Ticket={id:string;category:string;body:string;state:string;created_at:string;reporter_id:string;support_resolutions:{response:string}[]};
+const categories={event:"Event or team issue",safety:"Safety or abuse",access:"Account or access",privacy:"Privacy or data request",other:"Something else"};
+export async function loader({request}:ActionFunctionArgs){
+ const auth=await getCurrentUser(request);
+ if(!auth.user||!auth.profile)return {signedIn:false,operator:false,tickets:[] as Ticket[],queue:[] as Ticket[],error:false,requestKey:crypto.randomUUID()};
+ const db=createClient(request),operator=hasRole(auth.profile,"operator");
+ const base=()=>db.from("support_requests").select("id,category,body,state,created_at,reporter_id,support_resolutions(response)");
+ const mine=await base().eq("reporter_id",auth.user.id).order("created_at",{ascending:false}).limit(50);
+ const queue=operator?await base().neq("reporter_id",auth.user.id).eq("state","open").order("created_at").limit(50):{data:[],error:null};
+ return {signedIn:true,operator,tickets:(mine.data??[]) as Ticket[],queue:(queue.data??[]) as Ticket[],error:!!(mine.error||queue.error),requestKey:crypto.randomUUID()};
+}
+export async function action({request}:ActionFunctionArgs){
+ const auth=await getCurrentUser(request);if(!auth.user||!auth.profile)throw redirect("/login");
+ const form=Object.fromEntries((await request.formData()).entries()),db=createClient(request);
+ if(form.intent==="resolve"){
+  if(!hasRole(auth.profile,"operator"))throw new Response("Not found",{status:404});
+  const v=z.object({request_id:z.string().uuid(),response:z.string().trim().min(1).max(1000)}).safeParse(form);
+  if(!v.success)return Response.json({error:"Provide a response."},{status:400});
+  const {error}=await db.rpc("resolve_support_request",{p_request:v.data.request_id,p_response:v.data.response});
+  if(error)return Response.json({error:error.message},{status:400});
+ }else{
+  const v=z.object({request_key:z.string().uuid(),category:z.enum(["event","safety","access","privacy","other"]),body:z.string().trim().min(1).max(2000)}).safeParse(form);
+  if(!v.success)return Response.json({error:"Choose a category and describe the issue."},{status:400});
+  const {error}=await db.rpc("submit_my_support_request",{p_key:v.data.request_key,p_category:v.data.category,p_body:v.data.body});
+  if(error)return Response.json({error:error.message},{status:400});
+ }
+ return redirect("/support");
+}
+export default function Support(){
+ const d=useLoaderData<typeof loader>(),a=useActionData() as {error?:string}|undefined,busy=useNavigation().state!=="idle";
+ return <div className="hyfe-product-theme min-h-screen px-4 pb-12"><section className="dashboard" style={{maxWidth:768}}>
+ <Link to={d.signedIn?"/app/settings":"/"} className="workspace-back">← {d.signedIn?"Settings":"Hyfe"}</Link>
+ <Heading title="Support" description="Tell us what went wrong. Requests are private to you and authorized support operators."/>
+ {a?.error&&<p role="alert" className="settings-error">{a.error}</p>}
+ {!d.signedIn?<Notice title="Sign in to send a request" description="You can check your request and any response here." href="/login" label="Sign in"/>:<>
+ <section className="dash-panel mb-6"><h2>New request</h2><Form method="post" key={d.requestKey} className="settings-form">
+ <input type="hidden" name="request_key" value={d.requestKey}/><label htmlFor="category">What is this about?</label><select name="category" id="category" required>{Object.entries(categories).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select>
+ <label htmlFor="body">Describe the issue</label><textarea name="body" id="body" rows={4} required maxLength={2000} placeholder="Include relevant event details; avoid passwords or sensitive documents."/><button className="ButtonTrigger" disabled={busy}>Send request</button></Form></section>
+ <h2 className="text-lg font-semibold mb-3">Your requests</h2>{d.error?<Notice title="Requests unavailable" description="Refresh to retry."/>:!d.tickets.length?<Notice title="No requests yet" description="Your submitted requests and responses will appear here."/>:d.tickets.map(t=><section className="dash-panel mb-3" key={t.id}><p className="feature-caption">{t.state} · {categories[t.category as keyof typeof categories]}</p><p className="whitespace-pre-wrap break-words">{t.body}</p>{t.support_resolutions?.map((r,i)=><p className="mt-3 border-t border-border pt-3 whitespace-pre-wrap" key={i}>{r.response}</p>)}</section>)}
+ {d.operator&&<section className="mt-8"><h2 className="text-lg font-semibold mb-3">Operator queue</h2>{d.queue.map(t=><section className="dash-panel mb-3" key={t.id}><p className="feature-caption">{categories[t.category as keyof typeof categories]} · {new Date(t.created_at).toLocaleDateString()}</p><p className="whitespace-pre-wrap break-words">{t.body}</p><Form method="post" className="settings-form"><input type="hidden" name="intent" value="resolve"/><input type="hidden" name="request_id" value={t.id}/><label htmlFor={"response-"+t.id}>Response to requester</label><textarea required maxLength={1000} id={"response-"+t.id} name="response"/><button className="workspace-secondary" disabled={busy}>Resolve request</button></Form></section>)}</section>}
+ </>}
+ </section></div>
 }

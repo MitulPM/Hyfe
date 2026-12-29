@@ -143,4 +143,18 @@ assert.equal((await q(`SELECT * FROM public.messages WHERE conversation_id='${th
 await assert.rejects(()=>db.exec(`SELECT public.open_my_team_thread('${team}')`),/Team unavailable/);
 await actor(2);await assert.rejects(()=>db.exec(`SELECT public.send_my_thread_message('${thread}','${uid(61)}','Intrusion')`),/Conversation unavailable/);
 console.log("PASS: member-scoped team message receipt, replay and cross-scope denial.");
+await admin();await db.exec(fs.readFileSync(new URL("029_private_support_requests.sql",dir),"utf8"));console.log("Exact migration: 029_private_support_requests.sql");
+await actor(5);const ticket=(await q(`SELECT public.submit_my_support_request('${uid(62)}','safety','Synthetic report') id`))[0].id;
+assert.equal((await q(`SELECT public.submit_my_support_request('${uid(62)}','safety','Synthetic report') id`))[0].id,ticket);
+await assert.rejects(()=>db.exec(`UPDATE public.support_requests SET state='resolved' WHERE id='${ticket}'`),/permission denied/);
+await actor(1);assert.equal((await q(`SELECT * FROM public.support_requests WHERE id='${ticket}'`)).length,0);
+await assert.rejects(()=>db.exec(`SELECT public.resolve_support_request('${ticket}','Unauthorized')`),/Independent operator/);
+await actor(2);const ownTicket=(await q(`SELECT public.submit_my_support_request('${uid(63)}','access','Operator own report') id`))[0].id;
+await assert.rejects(()=>db.exec(`SELECT public.resolve_support_request('${ownTicket}','Self approval')`),/Independent operator/);
+await db.exec(`SELECT public.resolve_support_request('${ticket}','Reviewed by synthetic operator')`);
+await db.exec(`SELECT public.resolve_support_request('${ticket}','Reviewed by synthetic operator')`);
+await assert.rejects(()=>db.exec(`SELECT public.resolve_support_request('${ticket}','Changed response')`),/already resolved/);
+await actor(5);assert.equal((await q(`SELECT response FROM public.support_resolutions WHERE request_id='${ticket}'`))[0].response,"Reviewed by synthetic operator");
+await actor(1);assert.equal((await q(`SELECT * FROM public.support_resolutions WHERE request_id='${ticket}'`)).length,0);
+console.log("PASS: private support request receipt, independent resolution, unrelated account denial.");
 await db.close();console.log("PASS: legacy direct functions hidden; participant privacy and team eligibility enforced.");console.log("PASS: scoped owner/operator name projections without widening profile visibility.");console.log("PASS: independent operator grant, revoke and audit with no self approval.");console.log("PASS: immutable non-judged outcome snapshot, exact counts, repeat publication and role denial.");console.log("PASS: authorized update, replay-safe delivery and outsider denial.");console.log("PASS: actual submission revision, stale-version denial, outsider isolation, owner visibility, withdrawal.");console.log("PASS: registration window, publication validation, locked occupancy, replay, cancellation and role denies.");console.log("PASS: exact replay; identity immutable; adult consent, approval, tenant separation, revocation, retired permissions.");
