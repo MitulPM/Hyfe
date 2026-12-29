@@ -20,5 +20,7 @@ export function notificationDestination(n:Notice,workspace?:WorkspaceMode|null){
  }
  if(n.type==="event_cancelled")return {label:"Event cancelled",href:null};
  if(n.type==="submission_submitted")return {label:"Project submitted",href:null};
- return {label:n.type.replaceAll("_"," "),href:null};
+ if(n.type==="team_invitation"||n.type==="invite_received")return {label:"Team invitation",href:null};
+ if(n.type==="event_update"||n.type==="announcement")return {label:"Event update",href:null};
+ return {label:"Workspace update",href:null};
 }

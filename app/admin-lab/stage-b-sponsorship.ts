@@ -120,9 +120,9 @@ export function sponsorshipLabRoutes(state:LabState,mode:WorkspaceMode):RouteObj
   {path:"organize/sponsorship/:interestId",Component:SponsorRoom,loader:roomLoader,action:roomAction},
   {path:"organize/events/:eventId/sponsorship",Component:SponsorOwner,loader:({request,params})=>{
    const e=ownEvent(params.eventId),entries=lab.entries.filter(x=>x.event_id===e.id);
-   return {view:{event:e,enabled:true,packages:packages(e.id),interests:interests(e.id).slice(0,26),totals:sums(entries),entries:[...entries].reverse().slice(0,100)},queue:queue(request,e.id),ledgerEntries:ledgerPage(request,entries),ledgerUnavailable:false,createKey:labId(),spendKey:labId(),now:Date.now()};
+   return {section:new URL(request.url).searchParams.get("section")??(packages(e.id).length?"interests":"packages"),view:{event:e,enabled:true,packages:packages(e.id),interests:interests(e.id).slice(0,26),totals:sums(entries),entries:[...entries].reverse().slice(0,100)},queue:queue(request,e.id),ledgerEntries:ledgerPage(request,entries),ledgerUnavailable:false,createKey:labId(),spendKey:labId(),now:Date.now()};
   },action:async({request,params})=>{
-   const e=ownEvent(params.eventId),f=await request.formData(),intent=str(f,"intent"),destination=`/organize/events/${e.id}/sponsorship`;
+   const e=ownEvent(params.eventId),f=await request.formData(),intent=str(f,"intent"),destination=`/organize/events/${e.id}/sponsorship?section=${intent==="spend"?"amounts":"packages"}`;
    if(intent==="archive"){
     const p=packages(e.id).find(p=>p.id===str(f,"package_id"));if(!p||p.version!==Number(str(f,"version")))return err("Package changed; reload.");
     if(p.active){p.active=false;p.version++;}return redirect(destination);

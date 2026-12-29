@@ -1,0 +1,44 @@
+/* Private Carbon Glass sponsorship workbench. No public-page styles. */
+.hyfe-carbon .sponsor-workbench{color:var(--carbon-text);min-width:0}
+.hyfe-carbon .sponsor-workbench :where(h2,h3,p,span,a,dd,dt){overflow-wrap:anywhere}
+.hyfe-carbon .sponsor-surface{background:var(--carbon-surface);border:1px solid var(--carbon-border);border-radius:12px;padding:clamp(16px,2vw,24px);min-width:0}
+.hyfe-carbon .sponsor-inline{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
+.hyfe-carbon .sponsor-subtle{font-size:13px;line-height:1.5;color:var(--carbon-text-secondary)}
+.hyfe-carbon .sponsor-muted{font-size:12px;line-height:1.5;color:var(--carbon-muted)}
+.hyfe-carbon .sponsor-rule{border-top:1px solid var(--carbon-border);padding-top:16px}
+.hyfe-carbon .sponsor-metadata{display:flex;flex-wrap:wrap;gap:12px 20px;color:var(--carbon-text-secondary);font-size:13px}
+.hyfe-carbon .sponsor-metadata>span{display:inline-flex;align-items:center;gap:6px}
+.hyfe-carbon .sponsor-title{font-size:17px;line-height:1.35;font-weight:650;color:var(--carbon-text)}
+.hyfe-carbon .sponsor-package-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.hyfe-carbon .sponsor-package{display:grid;gap:12px;align-content:start;min-width:0}
+.hyfe-carbon .sponsor-package-price{font-size:26px;font-weight:650;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1.2}
+.hyfe-carbon .sponsor-package-copy{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.65;color:var(--carbon-text-secondary)}
+.hyfe-carbon .sponsor-form{display:grid;gap:14px;min-width:0}
+.hyfe-carbon .sponsor-form textarea{min-height:90px}
+.hyfe-carbon .sponsor-disclosure{min-width:0;border-top:1px solid var(--carbon-border)}
+.hyfe-carbon .sponsor-disclosure summary{cursor:pointer;color:var(--carbon-text);font-weight:600;min-height:44px;padding:12px 0;overflow-wrap:anywhere}
+.hyfe-carbon .sponsor-disclosure[open]>summary{color:var(--carbon-action)}
+.hyfe-carbon .sponsor-disclosure-body{padding:0 0 12px}
+.hyfe-carbon .sponsor-record{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 20px;min-width:0}
+.hyfe-carbon .sponsor-record-title{font-weight:630;color:var(--carbon-text);font-size:14px;line-height:1.45}
+.hyfe-carbon .sponsor-record-side{text-align:right;display:grid;justify-items:end;gap:5px;color:var(--carbon-text-secondary);font-variant-numeric:tabular-nums;min-width:0}
+.hyfe-carbon .sponsor-room-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(250px,1fr);gap:24px;align-items:start}
+.hyfe-carbon .sponsor-messages{list-style:none!important;margin:0;padding:0;display:grid;gap:16px}
+.hyfe-carbon .sponsor-message{padding:13px 15px;border:1px solid var(--carbon-border);border-radius:10px;max-width:90%;width:fit-content;background:var(--carbon-surface);min-width:0}
+.hyfe-carbon .sponsor-message[data-own="true"]{margin-left:auto;background:var(--carbon-selected)}
+.hyfe-carbon .sponsor-message p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;font-size:14px}
+.hyfe-carbon .sponsor-message-meta{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--carbon-text-secondary);margin-bottom:5px}
+.hyfe-carbon .sponsor-history{list-style:none!important;padding:0;margin:0;display:grid;gap:0}
+.hyfe-carbon .sponsor-history li{border-left:1px solid var(--carbon-control-border);padding:0 0 16px 13px;margin-left:5px;display:grid;gap:3px}
+.hyfe-carbon .sponsor-report-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.hyfe-carbon .sponsor-summary-value{display:block;font-size:28px;font-weight:650;letter-spacing:-.035em;font-variant-numeric:tabular-nums;margin-top:3px}
+.hyfe-carbon .sponsor-currency-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:12px}
+.hyfe-carbon .sponsor-currency-card{background:var(--carbon-surface);border:1px solid var(--carbon-border);border-radius:9px;padding:15px;min-width:0}
+.hyfe-carbon .sponsor-currency-card dl{display:grid;gap:9px;margin:8px 0 0}
+.hyfe-carbon .sponsor-currency-card dl>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px}
+.hyfe-carbon .sponsor-currency-card dd{font-variant-numeric:tabular-nums;font-weight:650}
+.hyfe-carbon .sponsor-quiet-link{color:var(--carbon-text-secondary);font-weight:550;text-decoration:underline;text-underline-offset:4px;display:inline-flex;gap:5px;align-items:center;min-height:36px}
+.hyfe-carbon .sponsor-quiet-link:hover{color:var(--carbon-action)}
+.hyfe-carbon .sponsor-history .carbon-status{width:fit-content}
+.hyfe-carbon .sponsor-workbench .sponsor-wide{width:100%}
+@media(max-width:850px){.hyfe-carbon .sponsor-room-grid,.hyfe-carbon .sponsor-package-grid{grid-template-columns:minmax(0,1fr)}.hyfe-carbon .sponsor-room-actions{grid-row:1}.hyfe-carbon .sponsor-report-summary{grid-template-columns:minmax(0,1fr)}.hyfe-carbon .sponsor-report-summary>div+div{border-top:1px solid var(--carbon-border);padding-top:12px}.hyfe-carbon .sponsor-record{grid-template-columns:minmax(0,1fr)}.hyfe-carbon .sponsor-record-side{text-align:left;justify-items:start}.hyfe-carbon .sponsor-message{max-width:95%}}

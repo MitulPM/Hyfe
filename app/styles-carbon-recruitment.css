@@ -1,0 +1,48 @@
+/* Recruitment-only composition; shared Carbon tokens and primitives own the materials. */
+.hyfe-carbon .career-page{min-width:0}
+.hyfe-carbon .career-page h2,.hyfe-carbon .career-page h3{overflow-wrap:anywhere}
+.hyfe-carbon .career-actions{display:flex;align-items:center;gap:var(--carbon-space-2);flex-wrap:wrap}
+.hyfe-carbon .career-primary-link{display:inline-flex;align-items:center;gap:var(--carbon-space-2)}
+.hyfe-carbon .career-intro{border-top:1px solid var(--carbon-border);padding:var(--carbon-space-6) 0;display:grid;gap:var(--carbon-space-4);grid-template-columns:minmax(0,1fr) minmax(13rem,.46fr);align-items:start}
+.hyfe-carbon .career-intro h2{font-size:var(--carbon-type-h2);line-height:var(--carbon-line-heading);font-weight:var(--carbon-weight-heading);margin:0}
+.hyfe-carbon .career-intro p{margin-top:var(--carbon-space-2);max-width:65ch;color:var(--carbon-text-secondary)}
+.hyfe-carbon .career-intro-next{border-left:1px solid var(--carbon-border);padding-left:var(--carbon-space-5);display:grid;gap:var(--carbon-space-2)}
+.hyfe-carbon .career-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:var(--carbon-space-3);min-width:0}
+.hyfe-carbon .career-row-main,.hyfe-carbon .career-row-date{min-width:0}
+.hyfe-carbon .career-row-name{font-size:var(--carbon-type-body-lg);font-weight:var(--carbon-weight-heading);overflow-wrap:anywhere}
+.hyfe-carbon .career-row-meta,.hyfe-carbon .career-quiet{color:var(--carbon-text-secondary);font-size:var(--carbon-type-meta);overflow-wrap:anywhere;line-height:var(--carbon-line-meta)}
+.hyfe-carbon .career-proof-list{display:grid;gap:var(--carbon-space-2);margin-top:var(--carbon-space-3);list-style:none;padding:0}
+.hyfe-carbon .career-proof-list li{display:grid;gap:var(--carbon-space-1);min-width:0;overflow-wrap:anywhere}
+.hyfe-carbon .career-proof-list li>strong{font-size:var(--carbon-type-body);font-weight:var(--carbon-weight-action)}
+.hyfe-carbon .career-proof-item{display:grid;gap:var(--carbon-space-2);padding:var(--carbon-space-4) 0;border-top:1px solid var(--carbon-border)}
+.hyfe-carbon .career-proof-item h3{font-size:var(--carbon-type-body-lg);font-weight:var(--carbon-weight-heading)}
+.hyfe-carbon .career-proof-item a{justify-self:start}
+.hyfe-carbon .career-skills{font-size:var(--carbon-type-body);color:var(--carbon-text-secondary);line-height:var(--carbon-line-body);overflow-wrap:anywhere}
+.hyfe-carbon .career-record-copy{white-space:pre-wrap;overflow-wrap:anywhere;line-height:var(--carbon-line-body)}
+.hyfe-carbon .career-detail{display:grid;gap:var(--carbon-space-5);min-width:0}
+.hyfe-carbon .career-time{padding:var(--carbon-space-4);border:1px solid var(--carbon-border);border-radius:var(--carbon-radius);background:var(--carbon-surface);min-width:0}
+.hyfe-carbon .career-time strong{display:block;font-size:var(--carbon-type-body-lg);font-weight:var(--carbon-weight-heading);overflow-wrap:anywhere}
+.hyfe-carbon .career-time p{overflow-wrap:anywhere;color:var(--carbon-text-secondary);font-size:var(--carbon-type-meta);margin-top:var(--carbon-space-2)}
+.hyfe-carbon .career-disclosure{border-top:1px solid var(--carbon-border);padding-top:var(--carbon-space-3)}
+.hyfe-carbon .career-disclosure summary{cursor:pointer;min-height:var(--carbon-target-compact);font-weight:var(--carbon-weight-action);display:list-item}
+.hyfe-carbon .career-history{list-style:none;margin:var(--carbon-space-3) 0;padding:0;display:grid;gap:var(--carbon-space-3)}
+.hyfe-carbon .career-history>li{border-left:1px solid var(--carbon-border);padding-left:var(--carbon-space-3);overflow-wrap:anywhere}
+.hyfe-carbon .career-history>li p{color:var(--carbon-text-secondary);margin-top:var(--carbon-space-1);white-space:pre-wrap}
+.hyfe-carbon .career-form{display:grid;gap:var(--carbon-space-4);min-width:0}
+.hyfe-carbon .career-confirm{display:flex;gap:var(--carbon-space-2);align-items:flex-start;font-size:var(--carbon-type-body);line-height:var(--carbon-line-body);min-width:0}
+.hyfe-carbon .career-confirm input{flex:none;margin-top:var(--carbon-space-1)}
+.hyfe-carbon .career-confirm span{overflow-wrap:anywhere}
+.hyfe-carbon .career-section-rule{border-top:1px solid var(--carbon-border);padding-top:var(--carbon-space-5)}
+.hyfe-carbon .career-record-status{justify-self:end;text-align:right;max-width:15rem;overflow-wrap:anywhere}
+.hyfe-carbon .career-row-date{font-size:var(--carbon-type-body);color:var(--carbon-text-secondary);text-align:right;max-width:20rem}
+.hyfe-carbon .career-row-date small{display:block;font-size:var(--carbon-type-meta)}
+.hyfe-carbon .career-empty-quiet{color:var(--carbon-text-secondary);font-size:var(--carbon-type-body)}
+@media(max-width:720px){
+ .hyfe-carbon .career-intro{grid-template-columns:1fr}
+ .hyfe-carbon .career-intro-next{border-left:0;border-top:1px solid var(--carbon-border);padding:var(--carbon-space-4) 0 0}
+ .hyfe-carbon .career-row{grid-template-columns:minmax(0,1fr);gap:var(--carbon-space-2)}
+ .hyfe-carbon .career-row-date,.hyfe-carbon .career-record-status{justify-self:start;text-align:left;max-width:none}
+}
+.hyfe-carbon .career-proof-list li{padding:0;border:0}
+.hyfe-carbon .career-row-main>.career-record-copy{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.hyfe-carbon .career-page .career-row-name{font-size:var(--carbon-type-body-lg);line-height:var(--carbon-line-heading);font-weight:var(--carbon-weight-heading)}

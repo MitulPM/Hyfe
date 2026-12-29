@@ -23,3 +23,11 @@ describe("evidence notifications",()=>{
   expect(notificationDestination({type:"talent_evidence_decided",resource_type:"talent_evidence_review",resource_id:id}).href).toBeNull();
  });
 });
+
+import {relationshipAvailability} from "../../app/domain/relationship-capabilities";
+it("distinguishes unavailable and missing schema from a known closed flag",()=>{
+ expect(relationshipAvailability(null,{code:"PGRST205"})).toEqual({recruiting:"schema-missing",sponsorship:"schema-missing"});
+ expect(relationshipAvailability(null,{code:"42501"})).toEqual({recruiting:"unavailable",sponsorship:"unavailable"});
+ expect(relationshipAvailability({recruiting_enabled:true,sponsorship_enabled:"false"},null)).toEqual({recruiting:"unavailable",sponsorship:"unavailable"});
+ expect(relationshipAvailability({recruiting_enabled:true,sponsorship_enabled:false},null)).toEqual({recruiting:"open",sponsorship:"closed"});
+});

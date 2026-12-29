@@ -25,7 +25,7 @@ export function DateTime({value,zone="UTC",withTime=true,serverNow,fallback="Not
  const instant=parseInstant(value);if(instant===null)return <span className="hyfe-pattern-muted">{fallback}</span>;
  const iso=new Date(instant).toISOString(),resolved=displayEventZone(zone),label=eventTimeLabel(iso,resolved,withTime);
  const relative=serverNow===undefined?null:relativeTimeLabel(instant,serverNow);
- return <span className="hyfe-pattern-datetime"><time dateTime={iso}>{label}<span className="hyfe-pattern-zone"> · {resolved}</span></time>{relative&&<small className="hyfe-pattern-muted">{relative}</small>}</span>;
+ return <span className="hyfe-pattern-datetime"><time dateTime={iso}>{resolved==="UTC"?label?.replace(/GMT(?:\+0(?::00)?)?\b/,"UTC"):label}{resolved!=="UTC"&&<span className="hyfe-pattern-zone"> · {resolved}</span>}</time>{relative&&<small className="hyfe-pattern-muted">{relative}</small>}</span>;
 }
 export function dateOnlyLabel(value:string|null|undefined):string|null{
  if(!value||!/^\d{4}-\d{2}-\d{2}$/.test(value))return null;

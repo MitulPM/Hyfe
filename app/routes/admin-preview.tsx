@@ -1,6 +1,7 @@
 import "../styles-workspace-base.css";
 import "../styles-workspace.css";
 import "../styles-admin-lab.css";
+import "../design-system/carbon.css";
 import {useEffect,useRef,useState} from "react";
 import {Link,redirect,RouterProvider,type LoaderFunctionArgs} from "react-router";
 import {createRoot,type Root} from "react-dom/client";
@@ -36,11 +37,11 @@ export default function AdminPreview(){
  const switchRole=(role:WorkspaceMode)=>{if(role===mode)return;setMode(role);setMessage("");window.scrollTo({top:0,behavior:"instant"})};
  const reset=()=>{state.current=createLabState();setGeneration(v=>v+1);setMessage("Synthetic workspace reset.")};
  const advance=()=>{if(state.current){advanceLabClock(state.current);navigate.current?.revalidate();setMessage("Synthetic clock advanced: published sample events have ended. You can review and publish outcomes as Organizer.")}};
- return <div className="hyfe-product-theme admin-lab">
-  <header className="lab-toolbar"><div className="lab-identity"><span className="lab-mark"><FlaskConical size={21}/></span><div><strong>Admin test workspace</strong><small>Synthetic data · no live operations</small></div></div><div className="lab-switch" aria-label="Preview account">{workspaceModes.map(role=>{const Icon=icons[role];return <button key={role} type="button" aria-pressed={mode===role} onClick={()=>switchRole(role)}><Icon size={17}/><span>{modeInfo[role].label}</span></button>})}</div><div className="lab-actions"><button type="button" className="workspace-secondary" onClick={advance} title="End published sample events"><Clock3 size={16}/> Advance time</button><button type="button" className="workspace-secondary" onClick={reset}><RotateCcw size={16}/> Reset</button><Link className="workspace-secondary" to="/app/settings/approvals"><ArrowLeft size={16}/> Exit lab</Link></div></header>
-  <div className="lab-boundary"><span aria-live="polite"><b>Viewing as {personas[mode].name}</b> · {modeInfo[mode].label}</span><span>{mode==="recruiter"||mode==="sponsor"?"Synthetic recruitment and sponsorship workflows. No live relationship permissions.":"Test event records, actions and role boundaries. Changes survive role switches until reset or reload."}</span></div>
+ return <div className="hyfe-product-theme hyfe-carbon admin-lab">
+  <header className="lab-toolbar"><div className="lab-identity"><span className="lab-mark"><FlaskConical size={21}/></span><div><strong>Admin test workspace</strong><small>Synthetic data · no live operations</small></div></div><div className="lab-switch" role="group" aria-label="Preview account">{workspaceModes.map(role=>{const Icon=icons[role];return <button key={role} type="button" aria-pressed={mode===role} onClick={()=>switchRole(role)}><Icon size={17}/><span>{modeInfo[role].label}</span></button>})}</div><div className="lab-actions"><button type="button" className="workspace-secondary" onClick={advance} title="End published sample events"><Clock3 size={16}/> Advance time</button><button type="button" className="workspace-secondary" onClick={reset}><RotateCcw size={16}/> Reset</button><Link className="workspace-secondary" to="/app/settings/approvals"><ArrowLeft size={16}/> Exit lab</Link></div></header>
+  <div className="lab-boundary"><span aria-live="polite"><b>Viewing as {personas[mode].name}</b> · {modeInfo[mode].label}</span><span>{mode==="recruiter"||mode==="sponsor"?"Sample recruitment and sponsorship workflows. No live grants or relationships.":"Sample events and actions only. Changes survive role switches until reset or reload."}</span></div>
   {message&&<p className="lab-receipt" role="status">{message}</p>}
   {!ready&&!failure&&<section className="dashboard"><p role="status">Preparing the isolated workspace…</p></section>}{failure&&<section className="dashboard"><p role="alert">The preview could not load. Reload to try again.</p></section>}
-  <div ref={container} className="lab-preview" aria-label="Isolated role experience"/>
+  <div ref={container} className="lab-preview" aria-label="Isolated role experience" aria-busy={!ready&&!failure}/>
  </div>
 }

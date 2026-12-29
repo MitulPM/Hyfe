@@ -205,11 +205,13 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await owner.page.getByRole("button",{name:"Request access"}).click();
   await expect(owner.page.getByRole("heading",{name:"Your organizer request is pending.",exact:true})).toBeVisible();
   await operator.page.goto(origin+"/app/settings/approvals");
-  const card=operator.page.locator("section.dash-panel").filter({hasText:owner.name});
+  const card=operator.page.locator(".carbon-review-list > li").filter({has:operator.page.getByRole("heading",{name:owner.name,exact:true})});
   await expect(card).toBeVisible();
+  await card.getByText("Review request",{exact:true}).click();
   await card.getByLabel("Decision reason").fill("Synthetic isolated fixture approval");
   await card.getByRole("button",{name:"Approve access"}).click();
-  await expect(card.getByText(/approved · organizer/)).toBeVisible();
+  await expect(card.getByText("Approved",{exact:true})).toBeVisible();
+  await expect(card.getByText("organizer",{exact:true})).toBeVisible();
   await owner.page.goto(origin+"/organize");
   await expect(owner.page.getByRole("link",{name:/Create event/}).first()).toBeVisible();
   console.log("STAGE_A_AUTH: five distinct real local Auth accounts; adult attestation; independent operator approval");
@@ -219,7 +221,7 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   expect(summary.account.email).toBe(b.email);expect(summary.account.display_name).toBe(b.name);
   expect(summary.role_receipts).toEqual([]);expect(summary.adult_confirmation.adult_confirmed).toBe(true);
   expect(JSON.stringify(summary)).not.toContain(owner.email);expect(summary.scope).toContain("not a complete data portability export");
-  await b.page.getByRole("link",{name:"Privacy request",exact:true}).click();await expect(b.page.getByLabel("What is this about?")).toHaveValue("privacy");
+  await b.page.getByRole("link",{name:"Privacy or deletion request",exact:true}).click();await expect(b.page.getByLabel("What is this about?")).toHaveValue("privacy");
   const forbiddenSummary=await fetch(origin+"/app/account-summary-download",{redirect:"manual"});expect([302,401]).toContain(forbiddenSummary.status);
 
   const title="QA Hackathon "+run;
@@ -345,7 +347,7 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await expect(a.page.getByText(/New messages are unavailable/)).toBeVisible();
   await b.page.goto(origin+"/support");
   await b.page.getByRole("button",{name:"Unblock "+a.name}).click();
-  await expect(b.page.getByText("No blocked accounts.",{exact:true})).toBeVisible();
+  await expect(b.page.getByText("No blocked accounts",{exact:true})).toBeVisible();
   await a.page.reload();
   await a.page.getByRole("textbox",{name:"Message"}).fill("Unblocked "+run);
   await a.page.getByRole("button",{name:"Send",exact:true}).click();
@@ -360,8 +362,10 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await outsider.page.goto(origin+"/support");
   await expect(outsider.page.getByText("Synthetic safety request "+run,{exact:true})).toHaveCount(0);
   await operator.page.goto(origin+"/support");
-  await operator.page.getByLabel("Response to requester").fill("Synthetic operator response "+run);
-  await operator.page.getByRole("button",{name:"Resolve request"}).click();
+  const safetyTicket=operator.page.locator(".carbon-support-ticket").filter({hasText:"Synthetic safety request "+run});
+  await safetyTicket.locator("summary").filter({hasText:"Resolve request"}).click();
+  await safetyTicket.getByLabel("Response to requester").fill("Synthetic operator response "+run);
+  await safetyTicket.getByRole("button",{name:"Resolve request"}).click();
   await expect.poll(async()=>{
     const row=await value(admin.from("support_requests").select("id,state").eq("reporter_id",b.id).eq("body","Synthetic safety request "+run).single(),"Support resolution readback");
     return row.state;
@@ -377,11 +381,11 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   const inserted=await admin.from("support_requests").insert(queueSeeds);expect(inserted.error).toBeNull();
   await operator.page.getByRole("link",{name:"Privacy or data request",exact:true}).click();
   const queue=operator.page.locator("#operator-queue");
-  await expect(queue.getByRole("button",{name:"Resolve request"})).toHaveCount(15);
-  const supportFirstPage=await queue.locator(".dash-panel > p.whitespace-pre-wrap").allTextContents();
+  await expect(queue.locator("summary").filter({hasText:"Resolve request"})).toHaveCount(15);
+  const supportFirstPage=await queue.locator(".carbon-support-ticket > p.whitespace-pre-wrap").allTextContents();
   await queue.getByRole("link",{name:"More requests",exact:true}).click();
-  await expect(queue.getByRole("button",{name:"Resolve request"})).toHaveCount(2);
-  const supportSecondPage=await queue.locator(".dash-panel > p.whitespace-pre-wrap").allTextContents();
+  await expect(queue.locator("summary").filter({hasText:"Resolve request"})).toHaveCount(2);
+  const supportSecondPage=await queue.locator(".carbon-support-ticket > p.whitespace-pre-wrap").allTextContents();
   expect(new Set([...supportFirstPage,...supportSecondPage]).size).toBe(17);
   await outsider.page.goto(origin+new URL(operator.page.url()).pathname+new URL(operator.page.url()).search);
   await expect(outsider.page.getByRole("heading",{name:"Operator queue"})).toHaveCount(0);
@@ -391,7 +395,7 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await b.page.getByRole("link",{name:"Older requests"}).click();
   await expect(b.page.getByText(/QA queue page/)).toHaveCount(3);
   await queue.getByRole("link",{name:"Resolved",exact:true}).click();
-  await expect(queue.getByRole("button",{name:"Resolve request"})).toHaveCount(0);
+  await expect(queue.locator("summary").filter({hasText:"Resolve request"})).toHaveCount(0);
   await queue.getByRole("link",{name:"All categories"}).click();
   await expect(queue.getByText("Synthetic operator response "+run,{exact:true})).toBeVisible();
   const removed=await admin.from("support_requests").delete().in("id",queueSeeds.map(x=>x.id));expect(removed.error).toBeNull();
@@ -457,6 +461,8 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await expect(b.page.getByText(/Submitted · view receipt/)).toBeVisible();
   console.log("STAGE_A_OUTCOME: synthetic elapsed schedule; 2 registrations, 1 team, 1 submitted project; not attendance");
   const race=await draft(owner,"QA Capacity one "+run,1);await publish(owner,race.id);
+  const mismatchedRegistration=await a.page.request.post(origin+"/events/"+event.slug,{form:{action:"register",event_id:race.id},headers:{Origin:origin},maxRedirects:0});
+  expect(mismatchedRegistration.status()).toBe(400);expect((await value(admin.from("registrations").select("id").eq("event_id",race.id),"Mismatched target must not register")).length).toBe(0);
   const competed=await Promise.all([a.api.rpc("register_my_event",{p_event_id:race.id}),b.api.rpc("register_my_event",{p_event_id:race.id})]);
   expect(competed.filter(r=>r.error===null).length).toBe(1);
   expect(competed.find(r=>r.error)?.error?.message).toMatch(/capacity/i);
@@ -608,10 +614,12 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
    await who.page.getByRole("button",{name:"Request access"}).click();
    await expect(who.page.getByRole("heading",{name:`Your ${mode} request is pending.`,exact:true})).toBeVisible();
    await operator.page.goto(origin+"/app/settings/approvals");
-   const req=operator.page.locator("section.dash-panel").filter({hasText:who.name});
+   const req=operator.page.locator(".carbon-review-list > li").filter({has:operator.page.getByRole("heading",{name:who.name,exact:true})});
+   await req.getByText("Review request",{exact:true}).click();
    await req.getByLabel("Decision reason").fill("Synthetic isolated role qualification");
    await req.getByRole("button",{name:"Approve access"}).click();
-   await expect(req.getByText(new RegExp("approved · "+mode))).toBeVisible();
+   await expect(req.getByText("Approved",{exact:true})).toBeVisible();
+   await expect(req.getByText(mode,{exact:true})).toBeVisible();
    await who.page.goto(origin+home);
    await expect(who.page.getByRole("heading",{name:`Your ${mode} request is pending.`,exact:true})).toHaveCount(0);
   }
@@ -688,7 +696,7 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   expect((await a.api.from("account_suspensions").select("suspended").eq("user_id",a.id)).data??[]).toEqual([]);
   expect((await b.api.rpc("set_account_suspension",{p_user:a.id,p_version:0,p_suspended:true,p_reason:"Unprivileged"})).error).toBeTruthy();
   await operator.page.goto(origin+"/support");
-  const incidentPanel=operator.page.locator(".dash-panel").filter({hasText:"Synthetic contextual safety report "+run});
+  const incidentPanel=operator.page.locator(".carbon-support-ticket").filter({hasText:"Synthetic contextual safety report "+run});
   await incidentPanel.getByRole("link",{name:"Review reported account"}).click();
   await expect(operator.page.getByRole("heading",{name:a.name,exact:true})).toBeVisible();
   await operator.page.getByLabel("Reason for decision").fill("Synthetic review restriction");
@@ -904,18 +912,18 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await owner.page.getByLabel("Find participant").fill(a.name);
   await owner.page.getByRole("button",{name:"Apply filters"}).click();
   await expect(owner.page).toHaveURL(url=>url.searchParams.get("q")===a.name);
-  await expect(owner.page.locator(".roster-row")).toHaveCount(1);
+  await expect(owner.page.getByRole("table",{name:"Event participants"}).locator("tbody tr")).toHaveCount(1);
   await expect(owner.page.getByText(a.name,{exact:true})).toBeVisible();
   await owner.page.getByRole("link",{name:"View team",exact:true}).click();
   await expect(owner.page).toHaveURL(/workspace=organizer/);
   await expect(owner.page.getByText(a.name,{exact:true})).toBeVisible();
-  await expect(owner.page.getByRole("heading",{name:"Invite member"})).toHaveCount(0);
+  await expect(owner.page.getByRole("button",{name:"Invite",exact:true})).toHaveCount(0);await expect(owner.page.getByLabel("Registered participant")).toHaveCount(0);
   await owner.page.getByRole("navigation",{name:"Event navigation"}).getByRole("link",{name:"Projects",exact:true}).click();
   await expect(owner.page.getByRole("heading",{name:"Event projects",exact:true})).toBeVisible();
   await owner.page.getByLabel("Status").selectOption("submitted");
   await owner.page.getByRole("button",{name:"Apply filters"}).click();
   await expect(owner.page).toHaveURL(url=>url.searchParams.get("status")==="submitted"&&url.searchParams.get("event")===event.id);
-  const submittedProject=owner.page.locator(".overview-list .dash-row");
+  const submittedProject=owner.page.getByRole("list",{name:"Event projects"}).getByRole("link");
   await expect(submittedProject).toHaveCount(1);
   await submittedProject.click();
   await expect(owner.page.getByRole("heading",{name:"Project details"})).toBeVisible();
@@ -929,13 +937,15 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await owner.page.getByRole("button",{name:"Apply filters"}).click();
   await expect(owner.page).toHaveURL(url=>url.searchParams.get("status")==="cancelled");
   await expect(owner.page.getByText("1–25 of 30",{exact:true})).toBeVisible();
-  await expect(owner.page.locator(".roster-row")).toHaveCount(25);
+  await expect(owner.page.getByRole("table",{name:"Event participants"}).locator("tbody tr")).toHaveCount(25);
   await owner.page.getByRole("link",{name:"Next",exact:true}).click();
   await expect(owner.page).toHaveURL(url=>url.searchParams.get("page")==="2"&&url.searchParams.get("status")==="cancelled");
   await expect(owner.page.getByText("26–30 of 30",{exact:true})).toBeVisible();
-  await expect(owner.page.locator(".roster-row")).toHaveCount(5);
+  await expect(owner.page.getByRole("table",{name:"Event participants"}).locator("tbody tr")).toHaveCount(5);
   await owner.page.getByRole("link",{name:"Clear filters",exact:true}).click();
-  await expect(owner.page.getByLabel("Status")).toHaveValue("all");
+  await expect(owner.page.getByLabel("Status")).toHaveValue("registered");
+  await expect(owner.page.getByText("1–2 of 2",{exact:true})).toBeVisible();
+  await owner.page.getByLabel("Status").selectOption("all");await owner.page.getByRole("button",{name:"Apply filters"}).click();
   await expect(owner.page.getByText("1–25 of 32",{exact:true})).toBeVisible();
   await owner.page.screenshot({path:testInfo.outputPath("organizer-real-roster.png"),fullPage:false});
   console.log("STAGE_A_ORGANIZER: exact owner event progress; scoped people/team/project navigation; roster literal filters and paging; independent organizer and participant API denial.");

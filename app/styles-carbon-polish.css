@@ -1,0 +1,13 @@
+/* Integrated craft pass: task focal surfaces, not decorative cards. */
+.hyfe-carbon .carbon-event-lead,.hyfe-carbon .career-intro {position:relative;border:1px solid color-mix(in srgb,var(--carbon-action) 20%,var(--carbon-border));border-radius:var(--carbon-radius-overlay,14px);padding:clamp(18px,2.7vw,30px);background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--carbon-action) 7%,var(--carbon-surface)),transparent 65%),var(--carbon-surface);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--carbon-action) 10%,transparent)}
+.hyfe-carbon .carbon-event-lead h2,.hyfe-carbon .career-intro h2 {letter-spacing:-.035em;font-weight:var(--carbon-weight-heading);line-height:1.16;font-size:clamp(22px,2.3vw,28px);max-width:38ch}
+.hyfe-carbon .carbon-event-lead :is(p,.carbon-event-meta),.hyfe-carbon .career-intro p{max-width:64ch;color:var(--carbon-text-secondary)}
+.hyfe-carbon .career-intro-next {align-self:center}
+.hyfe-carbon .hyfe-pattern-page .hyfe-pattern-heading h1{font-size:clamp(27px,2.6vw,36px);letter-spacing:-.045em}
+.hyfe-carbon .hyfe-pattern-record-list>li:focus-within{background:var(--carbon-hover)}
+@media(hover:hover){.hyfe-carbon .hyfe-pattern-record-list>li:hover{background:color-mix(in srgb,var(--carbon-hover) 58%,transparent)}}
+.hyfe-carbon .hyfe-pattern-context-nav a[aria-current=page],.hyfe-carbon .event-section-nav a[aria-current=page]{color:var(--carbon-action);text-shadow:none}
+.hyfe-carbon .hyfe-pattern-record-link:focus-visible,.hyfe-carbon .carbon-event-textlink:focus-visible{outline:2px solid var(--carbon-focus);outline-offset:2px;border-radius:4px}
+.hyfe-carbon .hyfe-pattern-timeline li[data-state=active] .hyfe-pattern-timeline-mark{box-shadow:0 0 0 3px color-mix(in srgb,var(--carbon-action) 15%,transparent)}
+@media(max-width:768px){.hyfe-carbon .carbon-event-lead,.hyfe-carbon .career-intro{padding:18px}.hyfe-carbon .hyfe-pattern-page .hyfe-pattern-heading h1{font-size:28px}.hyfe-carbon .career-intro-next{border-left:0}}
+@media(forced-colors:active){.hyfe-carbon .carbon-event-lead,.hyfe-carbon .career-intro{background:Canvas;border:1px solid CanvasText;box-shadow:none}.hyfe-carbon .hyfe-pattern-timeline li[data-state=active] .hyfe-pattern-timeline-mark{box-shadow:none;border-color:Highlight}}

@@ -20,7 +20,7 @@ export function Field({id,label,help,error,required,optional=false,children,clas
  const generated=React.useId(),controlId=id??`field-${generated}`,helpId=`${controlId}-help`,errorId=`${controlId}-error`;
  const describedBy=[help?helpId:null,error?errorId:null].filter(Boolean).join(" ")||undefined;
  return <div {...props} className={cn("carbon-field",className)} data-invalid={error?"true":undefined}>
-  <label className="carbon-label" htmlFor={controlId}>{label}{required?<span aria-hidden="true" className="carbon-required">*</span>:optional?<span className="carbon-optional">Optional</span>:null}</label>
+  <div className="carbon-label-line"><label className="carbon-label" htmlFor={controlId}>{label}</label>{required?<span aria-hidden="true" className="carbon-required">*</span>:optional?<span aria-hidden="true" className="carbon-optional">Optional</span>:null}</div>
   {help&&<div className="carbon-field-help" id={helpId}>{help}</div>}
   <FieldContext.Provider value={{id:controlId,describedBy,invalid:!!error,required}}>{children}</FieldContext.Provider>
   {error&&<div className="carbon-field-error" id={errorId}>{error}</div>}

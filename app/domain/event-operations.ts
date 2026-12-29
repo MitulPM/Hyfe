@@ -6,8 +6,8 @@ export type EventOperations=z.infer<typeof eventOperationsSchema>;
 export const rosterPageSize=25;
 export const rosterSchema=z.object({total:n,rows:z.array(z.object({registration_id:z.string().uuid(),display_name:z.string(),status:z.enum(["registered","cancelled"]),registered_at:z.string(),team_id:z.string().uuid().nullable(),team_name:z.string().nullable()}))});
 export type RosterPage=z.infer<typeof rosterSchema>;
-export function parseRoster(p:URLSearchParams){const status=p.get("status");return {q:(p.get("q")??"").trim().slice(0,100),status:status==="registered"||status==="cancelled"||status==="without_team"?status:"all",page:boundedPage(p.get("page"))};}
-export function rosterHref(event:string,f:ReturnType<typeof parseRoster>,page=f.page){const p=new URLSearchParams();if(f.q)p.set("q",f.q);if(f.status!=="all")p.set("status",f.status);if(page>1)p.set("page",String(page));return "/organize/events/"+event+"/people"+(p.size?"?"+p:"");}
+export function parseRoster(p:URLSearchParams){const status=p.get("status");return {q:(p.get("q")??"").trim().slice(0,100),status:status==="all"||status==="cancelled"||status==="without_team"?status:"registered",page:boundedPage(p.get("page"))};}
+export function rosterHref(event:string,f:ReturnType<typeof parseRoster>,page=f.page){const p=new URLSearchParams();if(f.q)p.set("q",f.q);if(f.status!=="registered")p.set("status",f.status);if(page>1)p.set("page",String(page));return "/organize/events/"+event+"/people"+(p.size?"?"+p:"");}
 export type ScopedFilters={q:string;status:string;page:number};
 export function parseScopedFilters(p:URLSearchParams,statuses:readonly string[]):ScopedFilters{
  const raw=p.get("status");return {q:(p.get("q")??"").trim().slice(0,100),status:raw&&statuses.includes(raw)?raw:"all",page:boundedPage(p.get("page"))};

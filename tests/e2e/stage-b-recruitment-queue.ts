@@ -10,7 +10,15 @@ export async function assertInterviewQueueBrowser({origin,page,role,view,request
  const tab=page.getByRole("navigation",{name:"Interview filters"}).getByRole("link",{name:new RegExp("^"+views[view])});
  await expect(tab).toBeVisible();await tab.click();await expect(tab).toHaveAttribute("aria-current","page");
  const row=page.locator('article[data-interview-id="'+requestId+'"]');
- if(present)await expect(row).toBeVisible();else await expect(row).toHaveCount(0);
+ if(present){
+  await expect(row).toBeVisible();
+  const exact=row.locator('a[href*="focus='+requestId+'"]');
+  await expect(exact).toBeVisible();await exact.click();
+  expect(new URL(page.url()).searchParams.get("focus")).toBe(requestId);
+  const detail=page.locator('article[data-interview-id="'+requestId+'"]');
+  await expect(detail).toBeVisible();await expect(detail.getByRole("link",{name:"Back to interviews"})).toBeVisible();
+  if(view==="history"){await detail.getByText("Activity and safety",{exact:true}).click();await expect(detail.locator("ol li").first()).toBeVisible();}
+ }else await expect(row).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2)).toBe(true);
 }
 /** Run after the ordinary participant evidence request, before review. */
