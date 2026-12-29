@@ -73,3 +73,20 @@
  .hyfe-carbon .carbon-account-rows>li>form { width:100%; padding-left:44px; }
  .hyfe-carbon .carbon-account-disclosure summary { min-height:44px; }
 }
+
+/* A second Inbox navigation would duplicate the persistent desktop sidebar.
+   Only expose these compact context links when the sidebar is drawer-only. */
+.hyfe-carbon .carbon-inbox-local-nav {display:none}
+@media(max-width:850px){
+ .hyfe-carbon .carbon-inbox-local-nav {display:block;margin:8px 0 16px}
+ .hyfe-carbon .carbon-inbox-local-nav .hyfe-pattern-context-nav ul {gap:5px}
+ .hyfe-carbon .carbon-inbox-local-nav .hyfe-pattern-context-nav a {min-height:44px}
+}
+.hyfe-carbon .carbon-settings-nav {display:flex;flex-wrap:wrap;gap:4px 18px;border-bottom:1px solid var(--carbon-border);min-width:0}
+.hyfe-carbon .carbon-settings-nav a {display:inline-flex;min-height:44px;align-items:center;font-size:13px;font-weight:550;color:var(--carbon-text-secondary);border-bottom:2px solid transparent}
+.hyfe-carbon .carbon-settings-nav a:hover,.hyfe-carbon .carbon-settings-nav a[aria-current=location] {color:var(--carbon-action);border-bottom-color:var(--carbon-action)}
+.hyfe-carbon .carbon-settings-nav a:focus-visible {outline:2px solid var(--carbon-focus);outline-offset:2px;border-radius:3px}
+.hyfe-carbon .carbon-account :is(#profile,#privacy,#access,#data-help) {scroll-margin-top:108px}
+@media(max-width:420px){
+ .hyfe-carbon .carbon-settings-nav {gap:4px 12px}
+}

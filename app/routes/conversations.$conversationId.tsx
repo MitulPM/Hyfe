@@ -7,7 +7,8 @@ import {
 } from "react-router";
 import {threadPage,historyHref} from "../domain/conversation";
 import {useActiveRefresh} from "../components/use-active-refresh";
-import {PageContainer,PageHeader} from "../components/patterns";
+import {PageContainer,PageHeader,DateTime} from "../components/patterns";
+import {InboxNavigation} from "../components/inbox-navigation";
 import {InlineError,EmptyState,Status} from "../components/ui/feedback";
 import {Field,FormActions} from "../components/ui/field";
 import "../styles-carbon-account.css";
@@ -89,7 +90,7 @@ export default function ConversationDetail() {
 				)}
 
 				<div className="mb-6">
-					<Link to={modeHref("/conversations",mode)} className="workspace-back"><ArrowLeft size={16}/> Messages</Link><PageHeader title={history?.team_name??"Conversation"} description={history?.event_title??"Your team messages"}/>
+					<Link to={modeHref("/conversations",mode)} className="workspace-back"><ArrowLeft size={16}/> Messages</Link><PageHeader title={history?.team_name??"Conversation"} description={history?.event_title??"Your team messages"}/><InboxNavigation active="messages"/>
 					{history?.read_only&&<Status kind="neutral" label="Read-only history"/>}
 				</div>
 
@@ -101,7 +102,7 @@ export default function ConversationDetail() {
 								<div className="flex-1">
 									<p className="text-xs text-muted-text">
 										{m.profiles?.display_name || "Unknown"} ·{" "}
-										{new Date(m.created_at).toLocaleString()}
+										<DateTime value={m.created_at} zone="UTC"/>
 									</p>
 									<p className="carbon-message-body">{m.body}</p>
  {m.sender_id!==userId&&(<>{blocked.includes(m.sender_id)&&<span className="settings-caption">Blocked · <Link to="/support">Manage blocks</Link></span>}<details className="carbon-account-disclosure carbon-safety"><summary>Safety options</summary><p className="settings-caption">Blocking stops new interactions with this member, including this shared conversation. Existing messages remain.</p>{!blocked.includes(m.sender_id)&&<Form method="post"><input type="hidden" name="target" value={m.sender_id}/><button className="workspace-secondary" name="action" value="block" disabled={pending}>Block {m.profiles?.display_name??"member"}</button></Form>}<Form method="post" className="settings-form"><input type="hidden" name="message_id" value={m.id}/><input type="hidden" name="report_key" value={reportKeys[m.id]}/><Field label="Report this message privately" id={"report-reason-"+m.id} required><Textarea name="reason" maxLength={2000} rows={2} placeholder="Describe what happened"/></Field><button className="workspace-secondary" name="action" value="report" disabled={pending}>Send safety report</button></Form></details></>)}

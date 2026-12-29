@@ -1108,6 +1108,23 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await b.page.setViewportSize({width:375,height:812});await b.page.goto(origin+threadPath);
   const composer=b.page.getByRole("textbox",{name:"Message"});await composer.focus();await b.page.keyboard.press("Tab");await expect(b.page.getByRole("button",{name:"Send",exact:true})).toBeFocused();
   await b.page.screenshot({path:testInfo.outputPath("mobile-375-thread-keyboard.png"),fullPage:false});
+  const mobileInbox=b.page.getByRole("navigation",{name:"Inbox sections"});
+  await expect(mobileInbox).toBeVisible();
+  await mobileInbox.getByRole("link",{name:"Notifications",exact:true}).click();
+  await expect(mobileInbox.getByRole("link",{name:"Notifications",exact:true})).toHaveAttribute("aria-current","page");
+  await mobileInbox.getByRole("link",{name:"Invitations",exact:true}).click();
+  await expect(mobileInbox.getByRole("link",{name:"Invitations",exact:true})).toHaveAttribute("aria-current","page");
+  await mobileInbox.getByRole("link",{name:"Messages",exact:true}).click();
+  await expect(mobileInbox.getByRole("link",{name:"Messages",exact:true})).toHaveAttribute("aria-current","page");
+  await b.page.screenshot({path:testInfo.outputPath("mobile-375-inbox-navigation.png"),fullPage:false});
+  await b.page.getByLabel("Account and workspace",{exact:true}).click();
+  await b.page.getByRole("link",{name:"Account settings",exact:true}).click();
+  const settingsNav=b.page.getByRole("navigation",{name:"Settings sections"});
+  await settingsNav.getByRole("link",{name:"Privacy",exact:true}).click();
+  await expect(settingsNav.getByRole("link",{name:"Privacy",exact:true})).toHaveAttribute("aria-current","location");
+  await expect(b.page.locator("#privacy")).toBeVisible();
+  console.log("STAGE_A_MOBILE_CONTEXT: ordinary participant Inbox shortcuts and Settings section navigation.");
+
   await owner.page.setViewportSize({width:768,height:1024});await owner.page.goto(origin+"/organize/events/"+event.id+"/people");
   expect(await owner.page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2)).toBe(true);
   await owner.page.screenshot({path:testInfo.outputPath("tablet-768-roster.png"),fullPage:false});

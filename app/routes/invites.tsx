@@ -1,4 +1,5 @@
 import "../styles-carbon-execution.css";
+import {InboxNavigation} from "../components/inbox-navigation";
 import {PageHeader, DateTime} from "../components/patterns";
 import {Mail, UsersRound, ArrowRight, ArrowLeft, CircleAlert} from "lucide-react";
 import {Notice} from "../components/workspace-ui";
@@ -31,7 +32,7 @@ export async function action({request}:ActionFunctionArgs){
 export default function MyInvites(){
  const {inbox,filter,focused}=useLoaderData<typeof loader>(),action=useActionData() as {error?:string}|undefined,pending=useNavigation().state!=="idle";
  const rows=inbox?.rows??[],next=!focused&&!!inbox&&filter.page*25<inbox.total;
- return <section className="dashboard carbon-execution inbox-page"><PageHeader title={focused?"Team invitation":"Invitations"} description={focused?undefined:"Team invitations and their recorded decisions."} actions={<Link to="/app/judging" className="workspace-secondary">Judging invitations <ArrowRight size={15}/></Link>}/>
+ return <section className="dashboard carbon-execution inbox-page"><PageHeader title={focused?"Team invitation":"Invitations"} description={focused?undefined:"Team invitations and their recorded decisions."} actions={<Link to="/app/judging" className="workspace-secondary">Judging invitations <ArrowRight size={15}/></Link>}/><InboxNavigation active="invitations"/>
  <div className="inbox-tabs" aria-label="Invitation view">{(["incoming","sent","history"] as const).map(v=><Link key={v} to={inviteHref(v,1,filter.team)} aria-current={!focused&&filter.view===v?"page":undefined}>{v[0].toUpperCase()+v.slice(1)}</Link>)}{focused&&<Link to="/invites">All invitations</Link>}{filter.team&&<Link to={inviteHref(filter.view)}>All teams</Link>}</div>
  {action?.error&&<p role="alert" className="settings-error">{action.error}</p>}
  {!inbox?<Notice title="Invitations unavailable" description="Refresh the page to try again." icon={CircleAlert}/>:!rows.length?<Notice title={focused?"Invitation unavailable":filter.view==="incoming"?"No pending team invitations":filter.view==="sent"?"No pending invitations sent":"No invitation history yet"} description={focused?"It may no longer be accessible.":filter.view==="incoming"?"New invitations will appear here.":filter.view==="sent"?"Invite an eligible participant from your team.":"Accepted, declined, withdrawn and expired invitations appear here."} href={filter.view==="incoming"?"/events":undefined} label="Discover events" icon={Mail}/>:<ul className="inbox-list carbon-execution-invites">{rows.map(i=><li key={i.id}><span className="inbox-icon"><UsersRound size={21}/></span><div><strong>{i.team_name}</strong><p>{i.event_title} · {i.direction==="received"?"From ":"To "}{i.counterpart}</p><span className="invite-state" data-status={i.status}>{inviteStatusLabel(i.status,i.direction)}</span><p>{i.decided_at?"Decision recorded ":"Invited "}<DateTime value={i.decided_at??i.created_at} withTime={false}/></p></div>

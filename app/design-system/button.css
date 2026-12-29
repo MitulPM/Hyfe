@@ -75,7 +75,8 @@
 :is(.carbon-button[data-carbon-variant="default"], .ButtonTrigger:not([data-carbon-variant="destructive"])) {
   position: relative;
   overflow: hidden;
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--carbon-specular) 28%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--carbon-specular) 42%, transparent);
+  background-image: linear-gradient(180deg, color-mix(in srgb,var(--carbon-specular) 15%,transparent), transparent 44%, color-mix(in srgb,var(--carbon-action-fg) 7%,transparent));
 }
 :is(.hyfe-carbon, .hyfe-product-theme.hyfe-carbon)
 :is(.carbon-button[data-carbon-variant="default"], .ButtonTrigger:not([data-carbon-variant="destructive"]))::after {
@@ -83,11 +84,15 @@
   position: absolute;
   z-index: -1;
   pointer-events: none;
-  inset: 0;
+  inset: -50%;
   border-radius: inherit;
-  background: radial-gradient(circle at var(--carbon-press-x, 50%) var(--carbon-press-y, 50%),
-    var(--carbon-specular) 0%, transparent 68%);
-  transform-origin: var(--carbon-press-x, 50%) var(--carbon-press-y, 50%);
+  /* Map the contact into the oversized reflection plane; the glow edge fades
+     before the plane boundary, while the button itself clips overflow. */
+  --carbon-glow-x: calc(25% + var(--carbon-press-x, 50%) * .5);
+  --carbon-glow-y: calc(25% + var(--carbon-press-y, 50%) * .5);
+  background: radial-gradient(circle at var(--carbon-glow-x) var(--carbon-glow-y),
+    var(--carbon-specular) 0%, color-mix(in srgb,var(--carbon-specular) 72%,transparent) 15%, color-mix(in srgb,var(--carbon-action) 30%,transparent) 35%, transparent 64%);
+  transform-origin: var(--carbon-glow-x) var(--carbon-glow-y);
   opacity: 0;
 }
 :is(.hyfe-carbon, .hyfe-product-theme.hyfe-carbon) [data-carbon-press-state="a"]::after {
@@ -97,12 +102,16 @@
   animation: carbon-press-b var(--carbon-motion-press) var(--carbon-ease-arrive) both;
 }
 @keyframes carbon-press-a {
-  0% { transform: scale(.24); opacity: var(--carbon-opacity-specular); }
-  100% { transform: scale(1.5); opacity: 0; }
+  0% { transform: scale(.16); opacity: .45; }
+  36% { transform: scale(.64); opacity: .50; }
+  72% { transform: scale(1.18); opacity: .25; }
+  100% { transform: scale(1.55); opacity: 0; }
 }
 @keyframes carbon-press-b {
-  0% { transform: scale(.24); opacity: var(--carbon-opacity-specular); }
-  100% { transform: scale(1.5); opacity: 0; }
+  0% { transform: scale(.16); opacity: .45; }
+  36% { transform: scale(.64); opacity: .50; }
+  72% { transform: scale(1.18); opacity: .25; }
+  100% { transform: scale(1.55); opacity: 0; }
 }
 :is(.hyfe-carbon, .hyfe-product-theme.hyfe-carbon) [data-carbon-press-state="quiet"] {
   background-color: var(--carbon-button-active);
@@ -128,6 +137,7 @@
 :is(.carbon-button, .ButtonTrigger):is(:disabled,[aria-disabled="true"]) {
   opacity: 1;
   background-color: var(--carbon-disabled-surface);
+  background-image:none;
   color: var(--carbon-disabled-fg);
   border-color: var(--carbon-border);
   cursor: not-allowed;
@@ -161,6 +171,7 @@
 @media (forced-colors: active) {
   :is(.hyfe-carbon, .hyfe-product-theme.hyfe-carbon) :is(.carbon-button,.ButtonTrigger) {
     box-shadow: none;
+    background-image:none;
     border: 1px solid ButtonText;
   }
   :is(.hyfe-carbon, .hyfe-product-theme.hyfe-carbon) :is(.carbon-button,.ButtonTrigger):focus-visible {
