@@ -26,3 +26,8 @@ Migrations 018–025 change real permissions, onboarding and event registration.
 ## Next stage A gate
 
 Exercise approved organizer: draft → publish → event discovery → eligible student's registration → team creation/invitation/acceptance → submission → update → assigned judging if enabled → outcome report. Reject outsider, unapproved role and revoked consent. Verify each mutation, status and error on mobile as well as desktop; preserve honest metric labels and explicit unknowns.
+
+## Stage A morning execution checkpoint
+- First isolated CI run [52460686161](https://github.com/MitulPM/Hyfe/actions/runs/52460686161) at `00f1123` started real disposable Supabase Auth/PostgREST/Postgres on loopback; the built Worker used only the local publishable key. Five separate local Auth sessions passed adult confirmation, organizer request and independent operator browser approval. The next browser step stopped on a strict Playwright locator matching both the form textarea and the page meta description. This is a test-harness failure, not a completed event journey. No hosted OAuth or production migration exercised.
+- Candidate migrations 026–027 add version-bound event transition authority and deny direct browser update/delete/publication and obsolete professional relationship reads. Existing records and private self-profile access remain; no production migration or privilege action. Replay tests explicitly deny raw mutation, stale revision, revoked role request replay, and retired relationship reads.
+- Re-run the isolated journey against the hardened candidate. Static checks and PGlite evidence remain distinct from actual local Auth/PostgREST/browser acceptance.

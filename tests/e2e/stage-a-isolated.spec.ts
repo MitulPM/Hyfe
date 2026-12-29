@@ -41,7 +41,7 @@ async function draft(owner:Actor,title:string,capacity:number){
  await expect(page.getByRole("heading",{name:"Create event"})).toBeVisible();
  await page.locator('[name="title"]').fill(title);
  await page.locator('[name="summary"]').fill("Isolated QA event — no real event or participant.");
- await page.locator('[name="description"]').fill("Build a prototype from a real two-account workflow.");
+ await page.locator('textarea[name="description"]').fill("Build a prototype from a real two-account workflow.");
  await page.locator('[name="city"]').fill("Synthetic Campus");
  await page.locator('[name="starts_at"]').fill(utcField(now+3600000));
  await page.locator('[name="ends_at"]').fill(utcField(now+7200000));
@@ -95,6 +95,12 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await outsider.page.goto(origin+"/events/"+event.slug);
   await expect(outsider.page.getByRole("heading",{name:title,exact:true})).toHaveCount(0);
   await publish(owner,event.id);
+  const tamper=await owner.api.from("events").update({title:"Unauthorized raw change"}).eq("id",event.id);
+  expect(tamper.error?.message).toMatch(/permission denied/i);
+  const destructive=await owner.api.from("events").delete().eq("id",event.id);
+  expect(destructive.error?.message).toMatch(/permission denied/i);
+  const stale=await owner.api.rpc("change_my_event",{p_event:event.id,p_version:1,p_action:"cancel",p_draft:null});
+  expect(stale.error?.code).toBe("40001");
   await a.page.goto(origin+"/events");
   await expect(a.page.getByRole("link",{name:new RegExp(title)})).toBeVisible();
   const timings=await Promise.all([register(a,event.slug),register(b,event.slug)]);
@@ -123,7 +129,7 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await a.page.goto(origin+"/submissions/create?event="+event.id+"&team="+teamId);
   await a.page.locator('[name="team_id"]').selectOption(teamId);
   await a.page.locator('[name="title"]').fill("Proof project "+run);
-  await a.page.locator('[name="description"]').fill("Synthetic proof of durable project submission.");
+  await a.page.locator('textarea[name="description"]').fill("Synthetic proof of durable project submission.");
   await a.page.locator('[name="repo_url"]').fill("https://example.test/repository");
   await a.page.getByRole("button",{name:"Create draft"}).click();
   await expect(a.page).toHaveURL(/\/submissions\/[0-9a-f-]{36}$/);

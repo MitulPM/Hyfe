@@ -23,8 +23,8 @@ export const loader=async({request,params}:ActionFunctionArgs)=>{
 export const action=async({request,params}:ActionFunctionArgs)=>{
  await requireWorkspaceMode(request,"organizer");
  const form=await request.formData();const result=params.eventId?await updateEvent(request,params.eventId,form):await createEvent(request,form);
- if(result.error)return Response.json({error:result.error,issues:result.issues},{status:400});
- return redirect(`/organize/events/${result.event!.id}`);
+ if(result.error||!("event" in result)||!result.event)return Response.json({error:result.error??"Event could not be saved.",issues:"issues" in result?result.issues:undefined},{status:"status" in result?result.status??400:400});
+ return redirect(`/organize/events/${result.event.id}`);
 };
 export default function CreateEvent() {
 	const {event}=useLoaderData<typeof loader>()??{event:null};
@@ -58,7 +58,7 @@ export default function CreateEvent() {
 					</div>
 				)}
 
-				<RouteForm method="post">
+				<RouteForm method="post">{event&&<input type="hidden" name="version" value={event.version}/>}
 					<Card className="p-6">
 						<CardHeader>
 							<CardTitle>Event details</CardTitle>
