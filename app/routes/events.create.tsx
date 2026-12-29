@@ -3,11 +3,13 @@ import {
 	type ActionFunctionArgs,
 	redirect,
 	Link,
-	useActionData,useLoaderData,
+	useActionData,useLoaderData,useNavigation,
 } from "react-router";
 import { createEvent,updateEvent } from "../server/commands";
 import {createClient} from "../server/db/supabase/server";
 import { requireWorkspaceMode } from "../server/auth/workspace";
+import {useState} from "react";
+import {eventLocalInput,isEventZone,scheduleFields,scheduleLabels} from "../domain/event-time";
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "../components/ui/card";
 import { Button } from "../components/ui/button";
@@ -28,7 +30,9 @@ export const action=async({request,params}:ActionFunctionArgs)=>{
 };
 export default function CreateEvent() {
 	const {event}=useLoaderData<typeof loader>()??{event:null};
- const time=(v:string|null|undefined)=>v?new Date(v).toISOString().slice(0,16):"";
+ const initialZone=event?.timezone??"UTC";
+ const [zone,setZone]=useState(initialZone);
+ const pending=useNavigation().state!=="idle";
  const actionData = useActionData() as { error?: string; issues?: { fieldErrors?: Record<string, string[]> } } | undefined;
 
 	return (
@@ -44,13 +48,13 @@ export default function CreateEvent() {
 				</div>
 
 				{actionData?.error && (
-					<div className="mb-6 p-4 rounded-lg border border-destructive-dark bg-destructive-dark/10 text-destructive-dark text-sm">
+					<div role="alert" className="mb-6 p-4 rounded-lg border border-destructive-dark bg-destructive-dark/10 text-destructive-dark text-sm">
 						{actionData.error}
 						{actionData?.issues && (
 							<ul className="mt-2 text-xs list-disc list-inside text-destructive-dark">
 								{Object.entries(actionData.issues.fieldErrors || {}).map(([field, msgs]) => (
 									<li key={field}>
-										{field}: {(msgs as string[]).join(", ")}
+										{scheduleLabels[field as keyof typeof scheduleLabels]??field.replaceAll("_"," ")}: {(msgs as string[]).join(", ")}
 									</li>
 								))}
 							</ul>
@@ -58,7 +62,7 @@ export default function CreateEvent() {
 					</div>
 				)}
 
-				<RouteForm method="post">{event&&<input type="hidden" name="version" value={event.version}/>}
+				<RouteForm method="post"><input type="hidden" name="schedule_basis" value="event-local"/>{event&&<input type="hidden" name="version" value={event.version}/>}
 					<Card className="p-6">
 						<CardHeader>
 							<CardTitle>Event details</CardTitle>
@@ -96,21 +100,14 @@ export default function CreateEvent() {
 								<Label htmlFor="field-venue">Venue</Label>
 								<Input id="field-venue" name="venue" defaultValue={event?.venue??""} placeholder="e.g. Main Hall" />
 							</div>
-							<div className="col-span-2 md:col-span-1">
-								<Label htmlFor="field-timezone">Timezone</Label>
-								<Input id="field-timezone" name="timezone" placeholder="UTC" defaultValue={event?.timezone??"UTC"} />
-							</div>
-							<div className="col-span-2 md:col-span-1">
-								<Label htmlFor="field-starts_at">Starts at (UTC)</Label>
-								<Input id="field-starts_at" name="starts_at" defaultValue={time(event?.starts_at)} type="datetime-local" />
-							</div>
-							<div className="col-span-2 md:col-span-1">
-								<Label htmlFor="field-ends_at">Ends at (UTC)</Label>
-								<Input id="field-ends_at" name="ends_at" defaultValue={time(event?.ends_at)} type="datetime-local" />
- </div><div className="col-span-2 md:col-span-1"><Label htmlFor="registration_opens_at">Registration opens (UTC)</Label><Input id="registration_opens_at" name="registration_opens_at" defaultValue={time(event?.registration_opens_at)} type="datetime-local" />
- </div><div className="col-span-2 md:col-span-1"><Label htmlFor="registration_closes_at">Registration closes (UTC)</Label><Input id="registration_closes_at" name="registration_closes_at" defaultValue={time(event?.registration_closes_at)} type="datetime-local" />
- </div><div className="col-span-2 md:col-span-1"><Label htmlFor="submission_deadline">Submission deadline (UTC)</Label><Input id="submission_deadline" name="submission_deadline" defaultValue={time(event?.submission_deadline)} type="datetime-local" />
-							</div>
+       <fieldset className="col-span-2 grid grid-cols-1 md:grid-cols-2 gap-5 event-schedule-form"><legend className="text-lg font-semibold">Schedule</legend>
+        <div className="col-span-1 md:col-span-2"><Label htmlFor="field-timezone">Event timezone</Label><Input id="field-timezone" name="timezone" value={zone} onChange={e=>setZone(e.target.value)} list="event-timezones" maxLength={80} required aria-describedby="event-timezone-hint" aria-invalid={!!zone&&!isEventZone(zone)}/>
+         <datalist id="event-timezones">{["UTC","Asia/Kolkata","Asia/Dubai","Asia/Singapore","Asia/Tokyo","Europe/London","Europe/Berlin","America/New_York","America/Los_Angeles","Australia/Sydney","Pacific/Auckland"].map(tz=><option key={tz} value={tz}/>)}</datalist>
+         <p id="event-timezone-hint" className="settings-caption mt-2">Enter all dates in this event’s local time. Changing the timezone keeps the entered clock times but changes their actual UTC instants. You can use UTC or a named timezone such as Asia/Kolkata.</p>
+         {zone&&!isEventZone(zone)&&<p className="settings-error">Choose a valid named timezone.</p>}
+        </div>
+        {scheduleFields.map(field=><div key={field} className="min-w-0"><Label htmlFor={field}>{scheduleLabels[field]}</Label><Input id={field} name={field} defaultValue={eventLocalInput(event?.[field],initialZone)} type="datetime-local" step="any" aria-invalid={!!actionData?.issues?.fieldErrors?.[field]} aria-describedby="event-timezone-hint"/></div>)}
+       </fieldset>
 							<div className="col-span-2 md:col-span-1">
 								<Label htmlFor="field-capacity">Participant capacity</Label>
 								<Input id="field-capacity" name="capacity" type="number" defaultValue={event?.capacity??100} min="1" />
@@ -139,7 +136,7 @@ export default function CreateEvent() {
 							</div>
 						</CardContent>
 						<CardFooter className="flex justify-end">
-							<Button type="submit" className="w-auto">
+							<Button type="submit" className="w-auto" disabled={pending}>
 								{event?"Save draft":"Create draft"}
 							</Button>
 						</CardFooter>

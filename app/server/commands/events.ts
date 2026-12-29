@@ -6,6 +6,7 @@
 import { redirect } from "react-router";
 import { createClient } from "../db/supabase/server";
 import { z } from "zod";
+import {isEventZone,normalizeEventSchedule} from "../../domain/event-time";
 
 // ---------------------------------------------------------------------------
 // Validation schemas
@@ -17,7 +18,7 @@ export const createEventSchema = z.object({
 	mode: z.enum(["in_person", "online", "hybrid"]).default("in_person"),
 	city: z.string().max(100).default(""),
 	venue: z.string().max(200).default(""),
-	timezone: z.string().default("UTC"),
+	timezone: z.string().refine(isEventZone,"Choose a valid named timezone.").default("UTC"),
 	starts_at: z.string().datetime().optional().nullable(),
 	ends_at: z.string().datetime().optional().nullable(),
  registration_opens_at:z.string().datetime().optional().nullable(),
@@ -64,11 +65,9 @@ export async function createEvent(request: Request, formData: FormData) {
 	// Parse and validate input
 	const { data: grants, error: roleError } = await supabase.from("role_grants").select("role").eq("user_id", user.id).eq("role", "organizer").is("revoked_at", null);
 	if (roleError || !grants?.length) return { error: "organizer_approval_required" };
-	const raw: Record<string, unknown> = Object.fromEntries(formData.entries());
-	for (const key of ["starts_at", "ends_at","registration_opens_at","registration_closes_at","submission_deadline"]) {
-		if (!raw[key]) raw[key] = null;
-		else if (typeof raw[key] === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(raw[key])) raw[key] += ":00Z";
-	}
+ const schedule=normalizeEventSchedule(Object.fromEntries(formData.entries()));
+ if(!schedule.ok)return {error:"Check the event schedule.",issues:{fieldErrors:schedule.fieldErrors},status:400};
+ const raw=schedule.data;
 	raw.judging_enabled = raw.judging_enabled === "on" || raw.judging_enabled === "true";
 	const parsed = createEventSchema.safeParse(raw);
 	if (!parsed.success) {
@@ -141,10 +140,9 @@ async function changeEvent(request:Request,eventId:string,version:unknown,action
 export function publishEvent(request:Request,eventId:string,version:unknown){return changeEvent(request,eventId,version,"publish");}
 export function cancelEvent(request:Request,eventId:string,version:unknown){return changeEvent(request,eventId,version,"cancel");}
 export async function updateEvent(request:Request,eventId:string,formData:FormData){
- const raw:Record<string,unknown>=Object.fromEntries(formData.entries());
- for(const key of ["starts_at","ends_at","registration_opens_at","registration_closes_at","submission_deadline"]){
-  if(!raw[key])raw[key]=null;else if(typeof raw[key]==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(raw[key]))raw[key]+=":00Z";
- }
+ const schedule=normalizeEventSchedule(Object.fromEntries(formData.entries()));
+ if(!schedule.ok)return {error:"Check the event schedule.",issues:{fieldErrors:schedule.fieldErrors},status:400};
+ const raw=schedule.data;
  raw.judging_enabled=raw.judging_enabled==="on"||raw.judging_enabled==="true";
  const parsed=createEventSchema.safeParse(raw);
  if(!parsed.success)return {error:"Invalid event fields.",issues:parsed.error.flatten(),status:400};

@@ -43,19 +43,21 @@ async function value<T>(result:PromiseLike<{data:T;error:{message:string}|null}>
  const r=await result;if(r.error)throw Error(label+": "+r.error.message);return r.data;
 }
 const utcField=(ms:number)=>new Date(ms).toISOString().slice(0,16);
-async function draft(owner:Actor,title:string,capacity:number,judged=false,teamMin=1,teamMax=4){
+async function draft(owner:Actor,title:string,capacity:number,judged=false,teamMin=1,teamMax=4,zone:"UTC"|"Asia/Kolkata"="UTC"){
  const page=owner.page,now=Date.now();
+ const localField=(ms:number)=>utcField(ms+(zone==="Asia/Kolkata"?19800000:0));
  await page.goto(origin+"/organize/events/new");
  await expect(page.getByRole("heading",{name:"Create event"})).toBeVisible();
  await page.locator('[name="title"]').fill(title);
  await page.locator('[name="summary"]').fill("Isolated QA event — no real event or participant.");
  await page.locator('textarea[name="description"]').fill("Build a prototype from a real two-account workflow.");
  await page.locator('[name="city"]').fill("Synthetic Campus");
- await page.locator('[name="starts_at"]').fill(utcField(now+3600000));
- await page.locator('[name="ends_at"]').fill(utcField(now+7200000));
- await page.locator('[name="registration_opens_at"]').fill(utcField(now-3600000));
- await page.locator('[name="registration_closes_at"]').fill(utcField(now+1800000));
- await page.locator('[name="submission_deadline"]').fill(utcField(now+6900000));
+ await page.getByLabel("Event timezone").fill(zone);
+ await page.locator('[name="starts_at"]').fill(localField(now+3600000));
+ await page.locator('[name="ends_at"]').fill(localField(now+7200000));
+ await page.locator('[name="registration_opens_at"]').fill(localField(now-3600000));
+ await page.locator('[name="registration_closes_at"]').fill(localField(now+1800000));
+ await page.locator('[name="submission_deadline"]').fill(localField(now+6900000));
  await page.locator('[name="capacity"]').fill(String(capacity));
  await page.locator('[name="team_min"]').fill(String(teamMin));
  await page.locator('[name="team_max"]').fill(String(teamMax));
@@ -63,8 +65,9 @@ async function draft(owner:Actor,title:string,capacity:number,judged=false,teamM
  await page.getByRole("button",{name:"Create draft"}).click();
  await expect(page).toHaveURL(/\/organize\/events\/[0-9a-f-]{36}$/);
  const id=new URL(page.url()).pathname.split("/").at(-1)!;
- const e=await value(admin.from("events").select("id,slug,published_at,owner_id").eq("id",id).single(),"Read synthetic draft");
- expect(e.owner_id).toBe(owner.id);expect(e.published_at).toBeNull();
+ const e=await value(admin.from("events").select("id,slug,published_at,owner_id,timezone,starts_at,ends_at,registration_opens_at,registration_closes_at,submission_deadline").eq("id",id).single(),"Read synthetic draft");
+ expect(e.owner_id).toBe(owner.id);expect(e.published_at).toBeNull();expect(e.timezone).toBe(zone);
+ for(const [field,delta] of [["starts_at",3600000],["ends_at",7200000],["registration_opens_at",-3600000],["registration_closes_at",1800000],["submission_deadline",6900000]] as const){expect(Date.parse(e[field]!)).toBe(Date.parse(utcField(now+delta)+":00Z"));}
  return {id,slug:e.slug};
 }
 async function publish(owner:Actor,id:string){
@@ -100,8 +103,9 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await lab.getByLabel("Event title").fill("Lab generated event");
   await lab.getByLabel("Summary").fill("An isolated event created by the organizer preview");
   const labClock=Date.now();
+  await lab.getByLabel("Event timezone").fill("Asia/Kolkata");
   for(const [name,offset] of [["registration_opens_at",-3600000],["registration_closes_at",1800000],["starts_at",3600000],["submission_deadline",6900000],["ends_at",7200000]] as const)
-   await lab.locator('[name="'+name+'"]').fill(utcField(labClock+offset));
+   await lab.locator('[name="'+name+'"]').fill(utcField(labClock+offset+19800000));
   await lab.getByRole("button",{name:"Create draft",exact:true}).click();
   await expect(lab.getByRole("button",{name:"Publish event",exact:true})).toBeVisible();
   await operator.page.getByRole("button",{name:"Participant",exact:true}).click();
@@ -212,7 +216,23 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   const forbiddenSummary=await fetch(origin+"/app/account-summary-download",{redirect:"manual"});expect([302,401]).toContain(forbiddenSummary.status);
 
   const title="QA Hackathon "+run;
-  const event=await draft(owner,title,10);
+  await owner.page.goto(origin+"/organize/events/new");
+  await owner.page.getByLabel("Event title").fill("QA invalid DST draft "+run);
+  await owner.page.getByLabel("Event timezone").fill("America/New_York");
+  await owner.page.locator('[name="starts_at"]').fill("2027-03-14T02:30");
+  await owner.page.getByRole("button",{name:"Create draft",exact:true}).click();
+  await expect(owner.page.getByRole("alert").filter({hasText:"does not exist"})).toBeVisible();
+  await expect(owner.page.getByLabel("Event title")).toHaveValue("QA invalid DST draft "+run);
+  expect((await value(admin.from("events").select("id").eq("title","QA invalid DST draft "+run),"DST rejection readback")).length).toBe(0);
+  const event=await draft(owner,title,10,false,1,4,"Asia/Kolkata");
+  const scheduleBefore=await value(admin.from("events").select("timezone,starts_at,ends_at,registration_opens_at,registration_closes_at,submission_deadline").eq("id",event.id).single(),"Read local timezone schedule");
+  await owner.page.getByRole("link",{name:"Edit draft",exact:true}).click();
+  await expect(owner.page.getByLabel("Event timezone")).toHaveValue("Asia/Kolkata");
+  await expect(owner.page.locator('[name="starts_at"]')).toHaveValue(utcField(Date.parse(scheduleBefore.starts_at!)+19800000));
+  await owner.page.getByRole("button",{name:"Save draft",exact:true}).click();
+  await expect(owner.page.getByRole("button",{name:"Publish event",exact:true})).toBeVisible();
+  expect(await value(admin.from("events").select("timezone,starts_at,ends_at,registration_opens_at,registration_closes_at,submission_deadline").eq("id",event.id).single(),"Unchanged schedule after edit")).toEqual(scheduleBefore);
+  console.log("STAGE_A_EVENT_TIME: invalid daylight-saving time rejected without persistence, Asia/Kolkata local dates bind exact UTC instants, draft edit preserves all timestamps");
   const publicApi=createClient(target,anon,{auth:{persistSession:false,autoRefreshToken:false}});
   expect((await publicApi.from("events").select("id").eq("id",event.id)).data).toEqual([]);
   const forged=await a.api.from("role_grants").insert({user_id:a.id,role:"organizer"});
@@ -224,6 +244,8 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await outsider.page.goto(origin+"/events/"+event.slug);
   await expect(outsider.page.getByRole("heading",{name:title,exact:true})).toHaveCount(0);
   await publish(owner,event.id);
+  await expect(owner.page.getByText("Asia/Kolkata",{exact:true})).toBeVisible();
+  await expect(owner.page.getByRole("progressbar",{name:"Active registered participants in a team"})).toHaveCount(0);
   const tamper=await owner.api.from("events").update({title:"Unauthorized raw change"}).eq("id",event.id);
   expect(tamper.error?.message).toMatch(/permission denied/i);
   const destructive=await owner.api.from("events").delete().eq("id",event.id);
@@ -233,6 +255,8 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await a.page.goto(origin+"/events");
   await expect(a.page.getByRole("link",{name:new RegExp(title)})).toBeVisible();
   const timings=await Promise.all([register(a,event.slug),register(b,event.slug)]);
+  await expect(a.page.getByText("Asia/Kolkata",{exact:true})).toBeVisible();
+  await expect(a.page.getByText(/GMT\+5:30/).first()).toBeVisible();
   const regs=await value(admin.from("registrations").select("user_id,status").eq("event_id",event.id).eq("status","registered"),"Registration readback");
   expect(regs.map(r=>r.user_id).sort()).toEqual([a.id,b.id].sort());
   const publicRoster=await publicApi.from("registrations").select("id").eq("event_id",event.id);
@@ -838,6 +862,8 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   const opsNav=owner.page.getByRole("navigation",{name:"Event navigation"});
   const metrics=owner.page.locator(".event-summary-strip");
   await expect(metrics.getByRole("link",{name:/2 Active registrations/})).toBeVisible();
+  await expect(metrics.getByRole("progressbar",{name:"Active registered participants in a team"})).toHaveAttribute("max","2");
+  await expect(metrics.getByRole("heading",{name:"Project status"})).toBeVisible();
   await expect(metrics.getByRole("link",{name:/0 Without a team/})).toBeVisible();
   await expect(metrics.getByRole("link",{name:/1 Active teams/})).toBeVisible();
   await expect(metrics.getByRole("link",{name:/1 Submitted projects/})).toBeVisible();
@@ -1018,7 +1044,9 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
    {who:b,url:"/app/events/"+collaboration.id,name:"mobile-cancelled-event"},
    {who:owner,url:"/organize/events/"+event.id+"/people",name:"organizer-roster"},
    {who:a,url:"/app/me",name:"participant-account"},
-   {who:b,url:"/support?category=privacy",name:"mobile-privacy-support"}
+   {who:b,url:"/support?category=privacy",name:"mobile-privacy-support"},
+   {who:owner,url:"/organize/events/"+event.id,name:"organizer-event-progress"},
+   {who:owner,url:"/organize/events/new",name:"organizer-local-schedule"}
   ];
   for(const check of checks){
    await check.who.page.goto(origin+check.url);
@@ -1037,7 +1065,7 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await owner.page.setViewportSize({width:768,height:1024});await owner.page.goto(origin+"/organize/events/"+event.id+"/people");
   expect(await owner.page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2)).toBe(true);
   await owner.page.screenshot({path:testInfo.outputPath("tablet-768-roster.png"),fullPage:false});
-  console.log("STAGE_A_ACCESSIBILITY: eight populated ordinary surfaces, WCAG tagged axe and width checks, native keyboard dialog restoration and composer focus, tablet and 375px layouts.");
+  console.log("STAGE_A_ACCESSIBILITY: ten ordinary surfaces, WCAG tagged axe and width checks, native keyboard dialog restoration and composer focus, tablet and 375px layouts.");
 
 
 
