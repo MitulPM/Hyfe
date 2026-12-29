@@ -22,8 +22,9 @@ export async function loader({request,params}:ActionFunctionArgs){
 }
 export async function action({request,params}:ActionFunctionArgs){
  await requireAuth(request);const form=await request.formData();
- const parsed=z.object({action:z.enum(["save","submit","withdraw"]),version:z.coerce.number().int().positive(),title:z.string().max(200).optional(),description:z.string().max(5000).optional(),repo_url:z.string().max(2048).optional(),demo_url:z.string().max(2048).optional()}).safeParse(Object.fromEntries(form.entries()));
+ const parsed=z.object({action:z.enum(["save","submit","withdraw"]),version:z.coerce.number().int().positive(),title:z.string().trim().max(200).optional(),description:z.string().max(5000).optional(),repo_url:z.string().trim().max(2048).optional(),demo_url:z.string().trim().max(2048).optional()}).safeParse(Object.fromEntries(form.entries()));
  if(!parsed.success||!z.string().uuid().safeParse(params.submissionId).success)return Response.json({error:"Invalid submission changes."},{status:400});
+ if(parsed.data.action==="save"&&[parsed.data.repo_url,parsed.data.demo_url].some(v=>!!v&&!safeProjectLink(v)))return Response.json({error:"Enter a valid HTTP or HTTPS project link."},{status:400});
  const v=parsed.data;const {error}=await createClient(request).rpc("change_my_submission",{p_id:params.submissionId,p_expected_version:v.version,p_action:v.action,p_title:v.title??null,p_description:v.description??null,p_repo:v.repo_url??null,p_demo:v.demo_url??null});
  if(error)return Response.json({error:error.message},{status:error.code==="40001"?409:400});
  return redirect("/submissions/"+params.submissionId);

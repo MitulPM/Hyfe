@@ -1,23 +1,16 @@
-export default function Privacy() {
-	return (
-		<div className="min-h-screen flex flex-col">
-			<header className="border-b border-border bg-raised-surface/95 backdrop-blur sticky top-0 z-10">
-				<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-					<a href="/" className="flex items-center gap-2">
-						<span className="font-semibold text-primary-text tracking-tight">Hyfe</span>
-					</a>
-				</div>
-			</header>
-
-			<div className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-				<h1 className="text-2xl font-bold text-primary-text mb-6">Privacy Policy</h1>
-				<div className="prose text-muted-text max-w-none">
-					<p>Hyfe 2.0 is in beta. This privacy policy will be published before processing real user data.</p>
-					<p>Data collected: name and email from Google OAuth, optional school/skills, event-specific participation, and consent settings.</p>
-					<p>No date of birth, government IDs, or unnecessary phone numbers initially.</p>
-					<p>No advertising or sale of participant profiles.</p>
-				</div>
-			</div>
-		</div>
-	);
+import {Link} from "react-router";
+import {BetaInformation} from "../components/beta-information";
+export const meta=()=>[{title:"Beta privacy information | Hyfe"},{name:"description",content:"Understand account information, profile permissions and privacy requests in the restricted Hyfe beta."}];
+export default function Privacy(){
+ return <BetaInformation title="Your information in Hyfe.">
+  <p>This is a factual description of the restricted beta, not a final production privacy policy. Full policy and retention details require review before a broader pilot.</p>
+  <h2>Information this beta uses</h2>
+  <ul><li>Google sign-in supplies your account name and email.</li><li>Hyfe stores your profile, age self-confirmation, role and consent choices.</li><li>When you participate, it records event registrations, team activity, project submissions and your scoped communications.</li></ul>
+  <p>Hyfe asks for adult self-confirmation rather than your date of birth or government identification.</p>
+  <h2>What other people can see</h2>
+  <p>Published event information is public. Private team messages and submissions have membership and role restrictions. Recruiter discovery and sponsorship relationships are not active in the restricted beta. Changing consent settings does not itself grant another account access.</p>
+  <h2>Review or request your information</h2>
+  <p>Account settings let you review privacy choices and download a bounded account summary. Use private support for other data requests, including a request to delete your account. A request does not guarantee an immediate deletion.</p>
+  <Link className="workspace-secondary" to="/support?category=privacy">Privacy request</Link>
+ </BetaInformation>
 }

@@ -1,3 +1,4 @@
+import "../styles-workspace-base.css";
 import "../styles-workspace.css";
 import {Form,Link,redirect,useActionData,useLoaderData,useNavigation,type ActionFunctionArgs} from "react-router";
 import {getCurrentUser,hasRole} from "../server/auth";
