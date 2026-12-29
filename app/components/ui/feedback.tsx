@@ -6,7 +6,7 @@ import "./carbon-primitives.css";
 export type StatusKind="neutral"|"success"|"warning"|"danger"|"info";
 const icons={neutral:Circle,success:CheckCircle2,warning:TriangleAlert,danger:CircleAlert,info:Info};
 /** Human-readable status, not an authorization decision or arbitrary color. */
-export function Status({kind="neutral",label,announce=false,className}:{kind?:StatusKind;label:string;announce?:boolean;className?:string}){const Icon=icons[kind];return <span className={cn("carbon-status",className)} data-kind={kind} role={announce?"status":undefined}><Icon size={15} aria-hidden="true"/><span>{label}</span></span>}
+export function Status({kind="neutral",label,announce=false,className}:{kind?:StatusKind;label:string;announce?:boolean;className?:string}){const Icon=icons[kind];return <span className={cn("carbon-status",className)} data-kind={kind} role={announce?"status":undefined}>{kind!=="neutral"&&<Icon size={15} aria-hidden="true"/>}<span>{label}</span></span>}
 /** Construct only from a confirmed server response or verified loader receipt. */
 export type ConfirmedReceipt={state:"confirmed";result:string;target:string;version?:string|number;detail?:string};
 export function Receipt({receipt,nextAction,className}:{receipt:ConfirmedReceipt|null;nextAction?:ReactNode;className?:string}){

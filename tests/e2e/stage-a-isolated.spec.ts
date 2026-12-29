@@ -1,3 +1,4 @@
+import {qualifyCarbonRoleFocus} from "./carbon-role-focus";
 import {qualifyRelationshipSummaryUI} from "./relationship-activity-summary";
 import {qualifyReviewedEvidenceBrowser} from "./stage-b-reviewed-evidence";
 import {qualifyOperatorQueueUI} from "./operator-review-queue";
@@ -104,6 +105,10 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await expect(operator.page.getByText("Admin test workspace",{exact:true})).toBeVisible();
   await expect(operator.page.getByRole("heading",{name:"Welcome, Alex.",exact:true})).toBeVisible({timeout:15000});
   const lab=operator.page.locator(".lab-preview");
+  await qualifyCarbonRoleFocus(operator.page,lab,testInfo);
+  await operator.page.getByRole("button",{name:"Participant",exact:true}).click();
+  console.log("CARBON_ROLE_FOCUS: protected role preview renders neutral black and one neon primary, four distinct role navigations, automated accessibility.");
+
   await operator.page.getByRole("button",{name:"Organizer",exact:true}).click();
   await lab.getByRole("link",{name:"Create event",exact:true}).first().click();
   await lab.getByLabel("Event title",{exact:true}).fill("Lab generated event");
@@ -763,10 +768,11 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await expect(b.page.getByRole("link",{name:"Next",exact:true})).toBeVisible();
   await b.page.getByRole("link",{name:"Next",exact:true}).click();
   await expect(b.page.getByText("Page 2",{exact:true})).toBeVisible();
-  expect(await b.page.locator(".inbox-list li").count()).toBe(2);
+  await expect(b.page.locator(".inbox-list li")).toHaveCount(2);
   await b.page.getByRole("button",{name:"Mark shown as read"}).click();
-  await expect(b.page).not.toHaveURL(/page=2/);
-  expect(await b.page.locator(".inbox-list li").count()).toBe(20);
+  await expect(b.page).toHaveURL(url=>url.pathname==="/notifications"&&url.searchParams.get("filter")==="unread"&&!url.searchParams.has("page"));
+  await expect(b.page.locator(".inbox-list li")).toHaveCount(20);
+  expect((await value(admin.from("notifications").select("id").eq("user_id",b.id).is("read_at",null),"Remaining unread after page two")).length).toBe(20);
   const reference=await value(admin.from("events").select("starts_at,ends_at,registration_opens_at,registration_closes_at,submission_deadline").eq("id",pausedEvent.id).single(),"Discovery schedule");
   const listing=Array.from({length:22},(_,i)=>({...reference,owner_id:owner.id,slug:"qa-discover-"+run+"-"+i,title:"QA Discovery "+run+" "+i,summary:"Disposable catalogue",city:"Synthetic Discovery",mode:"online",capacity:8,published_at:new Date().toISOString()}));
   await value(admin.from("events").insert(listing),"Disposable published catalogue");
@@ -1108,6 +1114,23 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await b.page.setViewportSize({width:375,height:812});await b.page.goto(origin+threadPath);
   const composer=b.page.getByRole("textbox",{name:"Message"});await composer.focus();await b.page.keyboard.press("Tab");await expect(b.page.getByRole("button",{name:"Send",exact:true})).toBeFocused();
   await b.page.screenshot({path:testInfo.outputPath("mobile-375-thread-keyboard.png"),fullPage:false});
+  const mobileInbox=b.page.getByRole("navigation",{name:"Inbox sections"});
+  await expect(mobileInbox).toBeVisible();
+  await mobileInbox.getByRole("link",{name:"Notifications",exact:true}).click();
+  await expect(mobileInbox.getByRole("link",{name:"Notifications",exact:true})).toHaveAttribute("aria-current","page");
+  await mobileInbox.getByRole("link",{name:"Invitations",exact:true}).click();
+  await expect(mobileInbox.getByRole("link",{name:"Invitations",exact:true})).toHaveAttribute("aria-current","page");
+  await mobileInbox.getByRole("link",{name:"Messages",exact:true}).click();
+  await expect(mobileInbox.getByRole("link",{name:"Messages",exact:true})).toHaveAttribute("aria-current","page");
+  await b.page.screenshot({path:testInfo.outputPath("mobile-375-inbox-navigation.png"),fullPage:false});
+  await b.page.getByLabel("Account and workspace",{exact:true}).click();
+  await b.page.getByRole("link",{name:"Account settings",exact:true}).click();
+  const settingsNav=b.page.getByRole("navigation",{name:"Settings sections"});
+  await settingsNav.getByRole("link",{name:"Privacy",exact:true}).click();
+  await expect(settingsNav.getByRole("link",{name:"Privacy",exact:true})).toHaveAttribute("aria-current","location");
+  await expect(b.page.locator("#privacy")).toBeVisible();
+  console.log("STAGE_A_MOBILE_CONTEXT: ordinary participant Inbox shortcuts and Settings section navigation.");
+
   await owner.page.setViewportSize({width:768,height:1024});await owner.page.goto(origin+"/organize/events/"+event.id+"/people");
   expect(await owner.page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2)).toBe(true);
   await owner.page.screenshot({path:testInfo.outputPath("tablet-768-roster.png"),fullPage:false});

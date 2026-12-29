@@ -6,20 +6,20 @@
 .hyfe-carbon,
 .hyfe-product-theme.hyfe-carbon {
   color-scheme: dark;
-  /* primitive palette */
-  --carbon-p-canvas: #0d100f;
-  --carbon-p-nav: #101411;
-  --carbon-p-surface: #151a16;
-  --carbon-p-raised: #1a211b;
-  --carbon-p-hover: #1e281e;
-  --carbon-p-selected: #253323;
-  --carbon-p-text: #f2f5ec;
-  --carbon-p-text-secondary: #b8c4b5;
-  --carbon-p-muted: #9aa899;
-  --carbon-p-line: #30372e;
-  --carbon-p-control: #69796a;
-  --carbon-p-lime: #d4fa79;
-  --carbon-p-ink: #14200d;
+  /* Neutral black structure; lime is reserved for actionable and selected states. */
+  --carbon-p-canvas: #080808;
+  --carbon-p-nav: #101010;
+  --carbon-p-surface: #171717;
+  --carbon-p-raised: #202020;
+  --carbon-p-hover: #242424;
+  --carbon-p-selected: #252b1b;
+  --carbon-p-text: #f4f4f4;
+  --carbon-p-text-secondary: #bdbdbd;
+  --carbon-p-muted: #a0a0a0;
+  --carbon-p-line: #303030;
+  --carbon-p-control: #737373;
+  --carbon-p-lime: #c4ff28;
+  --carbon-p-ink: #0d1203;
   --carbon-p-success: #a5dbaf;
   --carbon-p-warning: #f5cd82;
   --carbon-p-danger: #ffb4a9;
@@ -28,8 +28,8 @@
   --carbon-p-warning-surface: #302719;
   --carbon-p-danger-surface: #321e1c;
   --carbon-p-info-surface: #1b2b39;
-  --carbon-p-action-hover: #e0ff9f;
-  --carbon-p-action-pressed: #c3e86f;
+  --carbon-p-action-hover: #dcff73;
+  --carbon-p-action-pressed: #aee923;
   --carbon-p-specular: #ffffff;
   /* semantic colors */
   --carbon-canvas: var(--carbon-p-canvas);
