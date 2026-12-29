@@ -4,10 +4,11 @@ import { getWorkspaceData } from "../server/queries/workspace";
 import { EventRow, Heading, Notice, Row, eventDetail } from "../components/workspace-ui";
 import {chooseFocus,eventPhase,eventMilestones,formatMilestone,teamFormationAvailable,eventTrack} from "../domain/event-journey";
 import {requireWorkspaceMode} from "../server/auth/workspace";
+import {eventClockBoundaries,useServerClock} from "../components/use-server-clock";
 export const loader=async ({request}:{request:Request})=>{await requireWorkspaceMode(request,"participant");return getWorkspaceData(request,["events","teams","judges","notifications"]);};
 export type DashboardData=Awaited<ReturnType<typeof getWorkspaceData>>;
 export function DashboardView({data}:{data:DashboardData}){
- const registered=data.registered.flatMap(r=>r.events?[r.events]:[]);const now=data.now??Date.now();const current=chooseFocus(registered,now);
+ const registered=data.registered.flatMap(r=>r.events?[r.events]:[]);const now=useServerClock(data.now,eventClockBoundaries(registered));const current=chooseFocus(registered,now);
  const focus=current;const name=data.name.trim().split(/\s+/)[0]||"there";const focusTeam=current&&data.teams.find(t=>t.event_id===current.id);
  const nextMilestone=focus?eventMilestones(focus,now).find(m=>m.state==="active"):undefined;
  const nextHref=focus?`/app/events/${focus.id}`:"/events";const active=registered.filter(e=>eventTrack(e,now)==="active"),history=registered.filter(e=>eventTrack(e,now)==="history");

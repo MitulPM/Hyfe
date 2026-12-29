@@ -1,3 +1,4 @@
+import {qualifyRelationshipSummaryUI} from "./relationship-activity-summary";
 import {qualifyReviewedEvidenceBrowser} from "./stage-b-reviewed-evidence";
 import {qualifyOperatorQueueUI} from "./operator-review-queue";
 import {qualifyStageB} from "./stage-b-journeys";
@@ -889,6 +890,9 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await expect(owner.page.getByRole("region",{name:"Event progress"}).getByRole("progressbar",{name:"Active registered participants in a team"})).toHaveAttribute("max","2");
   await expect(owner.page.getByRole("region",{name:"Event progress"}).getByRole("heading",{name:"Project status"})).toBeVisible();
   await expect(owner.page.getByRole("region",{name:"Event progress"}).getByRole("progressbar",{name:"Active registered participants in a team"})).toHaveAttribute("value","2");
+  const progress=owner.page.getByRole("region",{name:"Event progress"});
+  await expect(progress.getByText("In a team with submitted project",{exact:true}).locator("..").getByText("2",{exact:true})).toBeVisible();
+  await progress.getByText("Observed completion times",{exact:true}).click();await expect(progress.getByText(/· 2 samples/)).toBeVisible();await expect(progress.getByText(/· 1 sample$/)).toBeVisible();
   await owner.page.screenshot({path:testInfo.outputPath("organizer-current-progress.png"),fullPage:false});
   await expect(metrics.getByRole("link",{name:/0 Without a team/})).toBeVisible();
   await expect(metrics.getByRole("link",{name:/1 Active teams/})).toBeVisible();
@@ -1097,6 +1101,7 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await qualifyReviewedEvidenceBrowser({origin,admin,owner,candidate:a,recruiter,otherOwner,eventId:event.id,submissionId:subId,run,testInfo});
   await qualifyStageB({origin,admin,owner,a,b,recruiter,sponsor,otherOwner,judged,run,draft,publish,testInfo});
   await qualifyOperatorQueueUI(operator.page,origin,owner.name);
+  await qualifyRelationshipSummaryUI({origin,participant:a,recruiter,sponsor,owner});
 
 
 

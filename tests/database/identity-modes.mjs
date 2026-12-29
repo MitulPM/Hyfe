@@ -8,6 +8,9 @@ import {qualifyRecruitment} from "./stage-b-recruitment.mjs";
 import {qualifySponsorship} from "./stage-b-sponsorship.mjs";
 import {qualifyReviewedEvidence} from "./stage-b-reviewed-evidence.mjs";
 import {qualifyOperatorQueue} from "./operator-review-queue.mjs";
+import {qualifyEventWorkload} from "./event-operational-workload.mjs";
+import {qualifyRelationshipSummary} from "./relationship-activity-summary.mjs";
+import {qualifyRecruitmentQueue} from "./stage-b-recruitment-queue.mjs";
 const db=new PGlite({extensions:{uuid_ossp}});
 const dir=new URL("../../supabase/migrations/",import.meta.url);
 await db.exec(`CREATE ROLE authenticated; CREATE ROLE anon; CREATE SCHEMA auth; CREATE TABLE auth.users(id uuid PRIMARY KEY,email text); CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$; GRANT USAGE ON SCHEMA auth TO authenticated,anon;`);
@@ -385,6 +388,14 @@ await actor(2);assert.equal((await q(`SELECT id FROM public.profiles WHERE id='$
 await actor(5);assert.equal((await q(`SELECT id FROM public.profiles WHERE id='${uid(5)}'`)).length,1);
 console.log("PASS: row-independent RLS initplans preserve actor-only profile visibility; obsolete sponsor policies absent.");
 await admin();await db.exec("SET request.jwt.claim.sub=''");
+// Verify the additive relationship range preserves every existing local row
+// and auth identity. Only hashes stay in memory; nothing is exported.
+const originalTables=(await q("SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY tablename")).map(r=>r.tablename);
+const beforeHashes=new Map();
+async function tableDigest(table){if(!/^[a-z_]+$/.test(table))throw Error("Unexpected table name");return (await q(`SELECT encode(sha256(convert_to(coalesce(jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text),'[]')::text,'UTF8')),'hex') AS digest FROM public.${table} t`))[0].digest;}
+for(const table of originalTables)beforeHashes.set(table,await tableDigest(table));
+const authDigest=async()=>(await q("SELECT encode(sha256(convert_to(coalesce(jsonb_agg(id ORDER BY id),'[]')::text,'UTF8')),'hex') AS digest FROM auth.users"))[0].digest;
+const beforeAuth=await authDigest();
 await db.exec(fs.readFileSync(new URL("042_stage_b_relationship_gate.sql",dir),"utf8"));console.log("Exact migration: 042_stage_b_relationship_gate.sql");
 await db.exec("SET ROLE anon");
 assert.deepEqual((await q("SELECT recruiting_enabled,sponsorship_enabled FROM public.hyfe_relationship_controls"))[0],{recruiting_enabled:false,sponsorship_enabled:false});
@@ -394,8 +405,12 @@ await admin();await db.exec("SET request.jwt.claim.sub=''");assert.equal((await 
 console.log("PASS: Stage B controls default false; client cannot enable or invoke private gate helper.");
 await db.exec(fs.readFileSync(new URL("043_stage_b_recruitment.sql",dir),"utf8"));console.log("Exact migration: 043_stage_b_recruitment.sql");
 await db.exec(fs.readFileSync(new URL("044_stage_b_sponsorship.sql",dir),"utf8"));console.log("Exact migration: 044_stage_b_sponsorship.sql");
-for(const migration of ["045_stage_b_reviewed_talent_evidence.sql","046_stage_b_sponsor_deliverables.sql","048_operator_review_queue.sql"]){await db.exec(fs.readFileSync(new URL(migration,dir),"utf8"));console.log("Exact migration: "+migration);}
-await qualifyRecruitment(db);await qualifyReviewedEvidence(db);await qualifySponsorship(db);await qualifyOperatorQueue(db);
+for(const migration of fs.readdirSync(dir).filter(f=>/^\d{3}.*sql$/.test(f)&&Number(f.slice(0,3))>=45&&Number(f.slice(0,3))<=52).sort()){await db.exec(fs.readFileSync(new URL(migration,dir),"utf8"));console.log("Exact migration: "+migration);}
+for(const table of originalTables)assert.equal(await tableDigest(table),beforeHashes.get(table),"Existing data changed "+table);
+assert.equal(await authDigest(),beforeAuth,"Auth identity inventory changed");
+assert.equal((await q("SELECT count(*)::int AS n FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind='r' AND NOT c.relrowsecurity"))[0].n,0,"All public application tables retain RLS");
+console.log("PASS: additive relationship range preserves all "+originalTables.length+" original application table fingerprints and auth identifiers; RLS on every public table.");
+await qualifyRecruitment(db);await qualifyReviewedEvidence(db);await qualifySponsorship(db);await qualifyOperatorQueue(db);await qualifyEventWorkload(db);await qualifyRecruitmentQueue(db);await qualifyRelationshipSummary(db);
 await admin();await db.exec("SET request.jwt.claim.sub=''");
 assert.deepEqual((await q("SELECT recruiting_enabled,sponsorship_enabled FROM public.hyfe_relationship_controls"))[0],{recruiting_enabled:false,sponsorship_enabled:false});
 

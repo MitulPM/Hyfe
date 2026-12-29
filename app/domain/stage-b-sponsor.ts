@@ -26,3 +26,23 @@ export type DeliverableStatus=z.infer<typeof deliverableStatus>;
 export type Deliverable={id:string;title:string;description:string;due_on:string|null;status:DeliverableStatus;version:number;created_at:string;updated_at:string;history:{version:number;status:DeliverableStatus;note:string;recorded_at:string}[]};
 export type Deliverables={can_manage:boolean;items:Deliverable[]};
 export const labelDeliverable=(s:DeliverableStatus)=>({planned:"Planned",reported_delivered:"Reported delivered",cancelled:"Cancelled"})[s];
+export const queueViews=z.enum(["all","review","accepted","closed"]);
+export type QueueView=z.infer<typeof queueViews>;
+export type Queue={items:Interest[];counts:{all_count:number;review_count:number;accepted_count:number;closed_count:number}};
+export type PackageInterests=Record<string,{interest_id:string;status:Status}>;
+export function queueView(search:URLSearchParams):QueueView{const v=queueViews.safeParse(search.get("view"));return v.success?v.data:"all";}
+export type PageCursor={before:string;beforeId:string};
+export function pageCursor(search:URLSearchParams,prefix:string):PageCursor|null{
+ const before=z.iso.datetime({offset:true}).safeParse(search.get(prefix+"_before")),id=uuid.safeParse(search.get(prefix+"_id"));
+ return before.success&&id.success?{before:before.data,beforeId:id.data}:null;
+}
+export function cursorQuery(cursor:PageCursor|null){return {p_before:cursor?.before??null,p_before_id:cursor?.beforeId??null};}
+export function nextCursor<T extends {id:string}>(rows:T[],timestamp:(r:T)=>string,size=25):PageCursor|null{
+ return rows.length>size?{before:timestamp(rows[size-1]),beforeId:rows[size-1].id}:null;
+}
+export function pagerHref(search:URLSearchParams,prefix:string,cursor:PageCursor|null,view?:QueueView){const out=new URLSearchParams(search);out.delete(prefix+"_before");out.delete(prefix+"_id");if(cursor){out.set(prefix+"_before",cursor.before);out.set(prefix+"_id",cursor.beforeId);}if(view)out.set("view",view);const str=out.toString();return str?"?"+str:"?";}
+export function queueFor(items:Interest[],view:QueueView,cursor:PageCursor|null):Queue{
+ const counts={all_count:items.length,review_count:items.filter(i=>i.status==="pending"||i.status==="in_discussion").length,accepted_count:items.filter(i=>i.status==="accepted").length,closed_count:items.filter(i=>i.status==="declined"||i.status==="withdrawn").length};
+ const visible=items.filter(i=>view==="all"||view==="review"&&(i.status==="pending"||i.status==="in_discussion")||view==="accepted"&&i.status==="accepted"||view==="closed"&&(i.status==="declined"||i.status==="withdrawn"));
+ return {counts,items:visible.filter(i=>!cursor||i.updated_at<cursor.before||i.updated_at===cursor.before&&i.id<cursor.beforeId).sort((a,b)=>b.updated_at.localeCompare(a.updated_at)||b.id.localeCompare(a.id)).slice(0,26)};
+}

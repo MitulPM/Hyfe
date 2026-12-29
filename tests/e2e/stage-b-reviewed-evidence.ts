@@ -1,3 +1,4 @@
+import {assertOwnerEvidenceReceiptBrowser,assertParticipantEvidenceReceiptBrowser} from "./stage-b-recruitment-queue";
 import {expect,type Page,type TestInfo} from "@playwright/test";
 import type {createServerClient} from "@supabase/ssr";
 import type {SupabaseClient} from "@supabase/supabase-js";
@@ -22,10 +23,12 @@ export async function qualifyReviewedEvidenceBrowser({origin,admin,owner,candida
   const form=candidate.page.locator("form").filter({has:candidate.page.locator('input[name="submission"][value="'+submissionId+'"]')});
   await form.getByLabel("Public-safe project label").fill(label);await form.getByRole("checkbox").check();await form.getByRole("button",{name:"Request review"}).click();await expect(candidate.page.getByText("Evidence sent to your event organizer for review.")).toBeVisible();
   const evidence=await value(admin.from("reviewed_talent_evidence").select("id,state,submission_version,outcome_id").eq("candidate_id",candidate.id).eq("submission_id",submissionId).single(),"Persisted participant request");expect(evidence.state).toBe("pending");
+  await assertOwnerEvidenceReceiptBrowser({origin,page:owner.page,eventId,label});
   await recruiter.page.goto(dir);await expect(recruiter.page.getByText("No matching published work")).toBeVisible();
   await otherOwner.page.goto(origin+"/organize/events/"+eventId+"/talent-evidence");await expect(otherOwner.page.getByText("Review unavailable",{exact:true})).toBeVisible();
   await owner.page.goto(origin+"/organize/events/"+eventId+"/outcomes");await owner.page.getByRole("link",{name:/project evidence review/i}).click();const row=owner.page.getByRole("article").filter({has:owner.page.getByRole("heading",{name:label,exact:true})});
   await row.getByLabel("Review note (visible to participant)").fill("Reviewed public-safe label.");await row.getByRole("checkbox").check();await row.getByRole("button",{name:"Approve evidence"}).click();await expect(owner.page.getByText("Review recorded.",{exact:true})).toBeVisible();await accessibility(owner.page,"Organizer evidence review");
+  await assertParticipantEvidenceReceiptBrowser({origin,page:candidate.page,evidenceId:evidence.id,label});
   await recruiter.page.reload();await expect(recruiter.page.getByText("No matching published work")).toBeVisible();
   await candidate.page.goto(origin+"/app/me");await candidate.page.getByRole("checkbox",{name:/Visible to recruiters/}).check();await candidate.page.getByRole("checkbox",{name:/Recruiter contact consent/}).uncheck();await candidate.page.getByRole("button",{name:"Save privacy choices"}).click();await expect.poll(async()=>(await value(admin.from("privacy_settings").select("talent_visible").eq("user_id",candidate.id).single(),"Explicit visibility")).talent_visible).toBe(true);
   await recruiter.page.goto(dir);await expect(recruiter.page.getByRole("link",{name:candidate.name,exact:true})).toBeVisible();await expect(recruiter.page.getByText(/Discovery only/)).toBeVisible();await recruiter.page.getByRole("link",{name:candidate.name,exact:true}).click();await expect(recruiter.page.getByText(label,{exact:true})).toBeVisible();await expect(recruiter.page.getByText(privateTitle,{exact:true})).toHaveCount(0);await accessibility(recruiter.page,"Reviewed recruiter evidence");await recruiter.page.screenshot({path:testInfo.outputPath("reviewed-unjudged-talent.png"),fullPage:false});

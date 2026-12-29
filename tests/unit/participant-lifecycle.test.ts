@@ -61,7 +61,7 @@ describe("ordinary workspace lifecycle views",()=>{
   const failed=render(CreateTeam,"/teams/create",{events:[],selected:"",unavailable:true});expect(failed).toContain("Your registrations couldn’t load");expect(failed).not.toContain("Team details");
  });
  it("organizer sees present work, drafts and retained history in separate groups",()=>{
-  const html=render(Organize,"/organize",{approval:{allowed:true},data:{now,owned:[ended,draft,event],unread:0,errors:{owned:false}}});
+  const html=render(Organize,"/organize",{approval:{allowed:true},now,data:{now,owned:[ended,draft,event],unread:0,errors:{owned:false}}});
   expect(html).toContain("Published events");expect(html).toContain("Private drafts");expect(html).toContain("Event history");expect(html).toContain('href="/organize/events/ended"');
  });
 });

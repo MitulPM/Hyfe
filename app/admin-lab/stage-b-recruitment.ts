@@ -2,7 +2,7 @@
  * actions or Supabase; route components render against local memory fixtures. */
 import {redirect,type ActionFunctionArgs,type LoaderFunctionArgs,type RouteObject} from "react-router";
 import {type WorkspaceMode} from "../domain/workspace-mode";
-import {type Talent,type Interview,safeQuery} from "../domain/stage-b-recruitment";
+import {type Talent,type Interview,safeQuery,parseInterviewQueue,interviewViews,interviewViewIncludes,type InterviewCounts} from "../domain/stage-b-recruitment";
 import {eventLocalToInstant} from "../domain/event-time";
 import TalentDirectory from "../routes/stage-b-talent";
 import CandidateProfile from "../routes/stage-b-candidate";
@@ -100,9 +100,10 @@ export function recruitmentLabRoutes(state:LabState,mode:WorkspaceMode):RouteObj
   return redirect("/recruit/pipeline?focus="+id);
  };
  const interviews=({request}:LoaderFunctionArgs)=>{
-  const focus=new URL(request.url).searchParams.get("focus"),t=talent(state,s);
-  const items:Interview[]=(recruiter||participant?s.proposals.filter(p=>!focus||p.id===focus):[]).map(({key,recruiterLabel,...p})=>({...p,counterpart:recruiter?t?.display_name??"Participant (profile unavailable)":recruiterLabel,candidate_id:recruiter&&t?candidateId:null,can_accept:participant&&p.status==="proposed"&&!!t?.contact_allowed&&Date.parse(p.proposed_start)>Date.now(),can_complete:recruiter&&p.status==="scheduled"&&!s.blocked&&Date.parse(p.proposed_end)<=Date.now(),outcome:recruiter?p.outcome:null,history:p.history.map(h=>({...h,reason:!recruiter&&h.action==="complete"?null:h.reason}))}));
-  return {enabled:recruiter||participant,items,next_after:null,error:null,focused:!!focus,skills:[...s.skills]};
+  const filters=parseInterviewQueue(new URL(request.url).searchParams),focus=filters.focus,t=talent(state,s),now=Date.now();
+  const items:Interview[]=(recruiter||participant?s.proposals.filter(p=>focus?p.id===focus:interviewViewIncludes(p,filters.view,participant,now)).sort((a,b)=>filters.view==="upcoming"?Date.parse(a.proposed_start)-Date.parse(b.proposed_start):Date.parse(b.proposed_start)-Date.parse(a.proposed_start)):[]).map(({key,recruiterLabel,...p})=>({...p,counterpart:recruiter?t?.display_name??"Participant (profile unavailable)":recruiterLabel,candidate_id:recruiter&&t?candidateId:null,expired:p.status==="proposed"&&Date.parse(p.proposed_start)<=now,can_accept:participant&&p.status==="proposed"&&!!t?.contact_allowed&&Date.parse(p.proposed_start)>Date.now(),can_complete:recruiter&&p.status==="scheduled"&&!s.blocked&&Date.parse(p.proposed_end)<=Date.now(),outcome:recruiter?p.outcome:null,history:p.history.map(h=>({...h,reason:!recruiter&&h.action==="complete"?null:h.reason}))}));
+  const counts=Object.fromEntries(interviewViews.map(v=>[v,s.proposals.filter(p=>interviewViewIncludes(p,v,participant,now)).length])) as InterviewCounts;
+  return {enabled:recruiter||participant,items,counts,view:filters.view,next_after:null,error:null,focused:!!focus,skills:[...s.skills]};
  };
  const interviewAction=async({request}:ActionFunctionArgs)=>{
   if(!recruiter&&!participant)return notAllowed();
@@ -122,7 +123,7 @@ export function recruitmentLabRoutes(state:LabState,mode:WorkspaceMode):RouteObj
   notice(state,recruiter?"participant":"recruiter","interview_response","interview_request",p.id);
   return {error:null,success:"Sample interview updated."};
  };
- const evidenceLoader=()=>{unjudgedProof(state,s);const eligible=eligibleSources(state,s);return{enabled:participant,records:s.evidence.map(r=>({...r,current:currentEvidence(state,s,r)})),eligible,error:false,keys:Object.fromEntries(eligible.map(p=>[p.submission_id,labId()]))};};
+ const evidenceLoader=({request}:LoaderFunctionArgs)=>{unjudgedProof(state,s);const eligible=eligibleSources(state,s),focus=new URL(request.url).searchParams.get("focus");return{enabled:participant,focus,focusMissing:!!focus&&!s.evidence.some(r=>r.id===focus),records:s.evidence.filter(r=>!focus||r.id===focus).map(r=>({...r,current:currentEvidence(state,s,r)})),eligible,error:false,keys:Object.fromEntries(eligible.map(p=>[p.submission_id,labId()]))};};
  const evidenceAction=async({request}:ActionFunctionArgs)=>{
   if(!participant)return notAllowed();const f=await request.formData(),intent=text(f,"intent");
   if(intent==="withdraw"){const r=s.evidence.find(r=>r.id===text(f,"evidence"));if(!r||r.version!==Number(text(f,"version"))||!["pending","published"].includes(r.state))return error("Evidence request changed.");r.state="withdrawn";r.version++;return {error:null,success:"Sample evidence withdrawn."};}
@@ -130,12 +131,12 @@ export function recruitmentLabRoutes(state:LabState,mode:WorkspaceMode):RouteObj
   if(intent!=="request"||!source||!key||!label||label.length>120||/[\n\r@]|https?:\/\/|www\./i.test(label)||text(f,"confirm")!=="yes")return error("Check the public-safe sample label and confirm.");
   const prior=s.evidence.find(r=>r.key===key);if(prior)return prior.public_label===label&&prior.submission_id===source.submission_id?{error:null,success:"Sample evidence already requested."}:error("Request key used for different evidence.");
   if(s.evidence.some(r=>r.submission_id===source.submission_id&&["pending","published"].includes(r.state)))return error("Withdraw the existing request first.");
-  s.evidence.push({id:labId(),key,event_id:source.event_id,event_title:source.event_title,submission_id:source.submission_id,submission_version:source.submission_version,public_label:label,state:"pending",version:1,published_at:null,reason:null});return {error:null,success:"Sample evidence sent to organizer for review."};
+  const evidenceId=labId();s.evidence.push({id:evidenceId,key,event_id:source.event_id,event_title:source.event_title,submission_id:source.submission_id,submission_version:source.submission_version,public_label:label,state:"pending",version:1,published_at:null,reason:null});notice(state,"organizer","talent_evidence_requested","talent_evidence_review",source.event_id);return {error:null,success:"Sample evidence sent to organizer for review."};
  };
- const reviewLoader=({params}:LoaderFunctionArgs)=>({event:params.eventId??"",enabled:organizer,items:s.evidence.filter(r=>r.event_id===params.eventId).map(r=>({...r,candidate_name:state.profiles.participant.display_name,current:currentEvidence(state,s,r)})),next_after:null,error:!state.events.some(e=>e.id===params.eventId&&e.owner_id===personas.organizer.id)});
+ const reviewLoader=({params,request}:LoaderFunctionArgs)=>{const pending=new URL(request.url).searchParams.get("view")==="pending";return {event:params.eventId??"",pending,enabled:organizer,items:s.evidence.filter(r=>r.event_id===params.eventId&&(!pending||r.state==="pending")).map(r=>({...r,candidate_name:state.profiles.participant.display_name,current:currentEvidence(state,s,r)})),next_after:null,error:!state.events.some(e=>e.id===params.eventId&&e.owner_id===personas.organizer.id)};};
  const reviewAction=async({request,params}:ActionFunctionArgs)=>{
   if(!organizer)return notAllowed();const f=await request.formData(),r=s.evidence.find(r=>r.id===text(f,"evidence")&&r.event_id===params.eventId),intent=text(f,"intent"),reason=text(f,"reason");if(!r||r.version!==Number(text(f,"version"))||r.state!=="pending"||!reason||reason.length>500||text(f,"confirm")!=="yes"||!["publish","decline"].includes(intent))return error("Review unavailable or incomplete.");
-  if(intent==="publish"&&!currentEvidence(state,s,r))return error("Source changed.");r.state=intent==="publish"?"published":"declined";r.version++;r.reason=reason;r.published_at=intent==="publish"?labNow():null;return {error:null,success:"Sample review recorded."};
+  if(intent==="publish"&&!currentEvidence(state,s,r))return error("Source changed.");r.state=intent==="publish"?"published":"declined";r.version++;r.reason=reason;r.published_at=intent==="publish"?labNow():null;notice(state,"participant","talent_evidence_decided","talent_evidence",r.id);return {error:null,success:"Sample review recorded."};
  };
  return recruiter?[
   {path:"recruit/talent",Component:TalentDirectory,loader:directory},
