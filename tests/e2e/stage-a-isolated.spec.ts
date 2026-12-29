@@ -2,6 +2,7 @@ import {test,expect,type Browser,type BrowserContext,type Page} from "@playwrigh
 import {createClient} from "@supabase/supabase-js";
 import {createServerClient} from "@supabase/ssr";
 import {randomUUID} from "node:crypto";
+import {readFile} from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 
 const target=process.env.VITE_SUPABASE_URL!;
@@ -98,6 +99,15 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await owner.page.goto(origin+"/organize");
   await expect(owner.page.getByRole("link",{name:/Create event/}).first()).toBeVisible();
   console.log("STAGE_A_AUTH: five distinct real local Auth accounts; adult attestation; independent operator approval");
+  await b.page.goto(origin+"/app/me");
+  const summaryDownload=b.page.waitForEvent("download");await b.page.getByRole("link",{name:"Download account summary",exact:true}).click();
+  const summaryFile=await summaryDownload;const summary=JSON.parse(await readFile((await summaryFile.path())!,"utf8"));
+  expect(summary.account.email).toBe(b.email);expect(summary.account.display_name).toBe(b.name);
+  expect(summary.role_receipts).toEqual([]);expect(summary.adult_confirmation.adult_confirmed).toBe(true);
+  expect(JSON.stringify(summary)).not.toContain(owner.email);expect(summary.scope).toContain("not a complete data portability export");
+  await b.page.getByRole("link",{name:"Privacy request",exact:true}).click();await expect(b.page.getByLabel("What is this about?")).toHaveValue("privacy");
+  const forbiddenSummary=await fetch(origin+"/app/account-summary-download",{redirect:"manual"});expect([302,401]).toContain(forbiddenSummary.status);
+
   const title="QA Hackathon "+run;
   const event=await draft(owner,title,10);
   const publicApi=createClient(target,anon,{auth:{persistSession:false,autoRefreshToken:false}});
@@ -250,6 +260,22 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   expect(outcome).toEqual({registrations:2,teams:1,submitted_projects:1});
   await b.page.goto(origin+"/app/events/"+event.id+"/outcomes");
   await expect(b.page.getByText(/Recorded registrations are not attendance/)).toBeVisible();
+  const reportDownload=b.page.waitForEvent("download");
+  await b.page.getByRole("link",{name:"Download report (CSV)",exact:true}).click();
+  const reportFile=await reportDownload;expect(reportFile.suggestedFilename()).toMatch(/^hyfe-outcomes-\d+\.csv$/);
+  const reportCSV=await readFile((await reportFile.path())!,"utf8");
+  expect(reportCSV).toContain('"Active registrations",2');
+  expect(reportCSV).toContain('"Active teams",1');
+  expect(reportCSV).toContain('"Submitted projects",1');
+  expect(reportCSV).toContain("Recorded registrations are not attendance");
+  const publicDownload=await b.page.getByRole("link",{name:"Download report (CSV)",exact:true}).getAttribute("href");
+  expect(publicDownload).toContain("kind=unjudged");
+  const nonexistent=(await outsider.page.request.get(origin+publicDownload!.replace(/version=\d+/,"version=2147483647")));
+  expect(nonexistent.status()).toBe(404);
+  const ownerReportURL=origin+"/organize/events/"+event.id+"/outcome-download?"+publicDownload!.split("?")[1];
+  expect((await outsider.page.request.get(ownerReportURL)).status()).toBe(404);
+  expect((await owner.page.request.get(ownerReportURL)).status()).toBe(200);
+
   console.log("STAGE_A_OUTCOME: synthetic elapsed schedule; 2 registrations, 1 team, 1 submitted project; not attendance");
   const race=await draft(owner,"QA Capacity one "+run,1);await publish(owner,race.id);
   const competed=await Promise.all([a.api.rpc("register_my_event",{p_event_id:race.id}),b.api.rpc("register_my_event",{p_event_id:race.id})]);
@@ -345,6 +371,11 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await owner.page.screenshot({path:testInfo.outputPath("organizer-judging.png"),fullPage:true});
   const sourceRows=await value(admin.from("judged_result_sources").select("publication_id,assessment_id").eq("event_id",judged.id),"Exact result provenance");
   expect(sourceRows.length).toBe(4);
+  const publicJudgedCSV=await b.page.request.get(origin+"/events/"+judged.slug+"/outcome-download?kind=judged&version=1&format=csv");
+  expect(publicJudgedCSV.status()).toBe(200);
+  expect(await publicJudgedCSV.text()).toContain("82");
+  const publicJudgedJSON=await b.page.request.get(origin+"/events/"+judged.slug+"/outcome-download?kind=judged&version=2&format=json");
+  expect(publicJudgedJSON.status()).toBe(200);const correctedReport=await publicJudgedJSON.json();expect(correctedReport.version).toBe(2);expect(correctedReport.placements[0].score).toBe(85);expect(correctedReport.source_hash).toBeTruthy();
   console.log("STAGE_A_JUDGING: two independent accepted judges; full weighted scores; competitor denied; incomplete publication denied; public immutable versions 82 and 85");
   const teamRace=await draft(owner,"QA Team race "+run,6,false,2,2);await publish(owner,teamRace.id);
   for(const who of [a,b,outsider])await register(who,teamRace.slug);

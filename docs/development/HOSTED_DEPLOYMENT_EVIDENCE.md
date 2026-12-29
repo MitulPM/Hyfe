@@ -38,3 +38,5 @@ For subsequent promotions, follow [HOSTED_PROMOTION.md](HOSTED_PROMOTION.md), in
 039 adds scoped invitation focus, cancellation receipts and restricted cancelled-event history. This is a schema-only forward migration, with no retrospective fabricated notifications. Preserve both the previous 038 and 039 exact migration inputs and perform guarded pre/post snapshot comparisons before promotion.
 
 040 is a forward-only schema candidate: indexed conversation pagination, scoped summaries, monotonic read-state updates, no data migration. Qualify the exact preceding hosted migrations and retain all old messages and read markers.
+
+PR #9 merged `2973afc`, 038/039 independently restored and promoted. PR #10 merged `f1bf653`, 040 independently restored and promoted; both preserved 56 application table fingerprints and Auth identity inventory, and each verified anonymous denial for new scoped RPCs.

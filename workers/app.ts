@@ -36,7 +36,7 @@ export default {
    const response=await requestHandler(request,{cloudflare:{env,ctx}});
    const isPublicDocument=["/","/login","/events","/jobs","/privacy","/terms","/support","/event/sponsors"].includes(pathname)||(/^\/events\/[^/]+$/.test(pathname)&&pathname!=="/events/create");
    // Route-data responses and all authenticated/account-related documents remain uncacheable.
-   if(request.method!=="GET"||!isPublicDocument||request.headers.get("Cookie")?.includes("auth-token")){
+   if(request.method!=="GET"||!isPublicDocument||request.headers.get("Cookie")?.includes("auth-token")||response.headers.get("Content-Type")?.includes("text/html")){
     const headers=new Headers(response.headers);headers.set("Cache-Control","private, no-store, max-age=0");return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
    }
    return response;
