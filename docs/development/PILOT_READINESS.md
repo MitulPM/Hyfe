@@ -19,3 +19,5 @@ This is an operational checklist, not a release claim. The current deployment is
 A public event directory alone is not a pilot. The intended pilot is a small invited organizer/participant cohort executing one legitimate event. Record time to register, time to form team, completion and abandonment, support friction and report trust. Do not infer attendance, hiring or financial outcomes.
 
 The beta information screens describe current observable product behavior and link to private support, while explicitly leaving full policy/terms and retention decisions for owner review. They are not presented as legal approval.
+
+Pre-pilot structural comparison exposed old hosted registration and conversation participant uniqueness plus two stale sponsor policies. 041 is the required forward correction; real event/relationship data is not created or deleted. Structural parity is now an explicit prerequisite for every hosted migration, alongside data/identity/RLS preservation.

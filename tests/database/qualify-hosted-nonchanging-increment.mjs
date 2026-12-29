@@ -6,6 +6,7 @@ import {uuid_ossp} from "@electric-sql/pglite/contrib/uuid_ossp";
 import fs from "node:fs";
 import path from "node:path";
 import {isDeepStrictEqual} from "node:util";
+import {catalogQuery,compareStructures,legacyLifecycleFixture} from "./structural-parity.mjs";
 const migrationNumber=process.env.HYFE_FORWARD_MIGRATION,output=process.env.HYFE_REHEARSAL_OUTPUT_DIR;
 if(!/^\d{3}$/.test(migrationNumber??"")||!output)throw Error("Require exact migration number and private output directory.");
 const snapshot=JSON.parse(fs.readFileSync(0,"utf8")),d=snapshot.public_data;
@@ -16,6 +17,23 @@ const forward=files.find(f=>f.startsWith(migrationNumber+"_"));if(!forward)throw
 try{
  await db.exec("CREATE ROLE authenticated; CREATE ROLE anon; CREATE SCHEMA auth; CREATE TABLE auth.users(id uuid PRIMARY KEY,email text); CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$; GRANT USAGE ON SCHEMA auth TO authenticated,anon;");
  for(const f of files.filter(f=>f<forward)){if(f.startsWith("016"))await db.exec("GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA public TO authenticated,anon");await db.exec(fs.readFileSync("supabase/migrations/"+f,"utf8"))}
+ // Snapshot column equivalence alone missed two hosted legacy global
+ // uniqueness constraints and stale sponsor policies. Reconstruct only this
+ // explicitly reviewed pre-041 shape, never arbitrary snapshot DDL.
+ const baselineStructure={constraints:snapshot.constraints,indexes:snapshot.indexes,policies:snapshot.policies};
+ if(!Object.values(baselineStructure).every(Array.isArray))throw Error("Snapshot must contain constraint, index and policy inventories.");
+ const prior=(await db.query(catalogQuery)).rows[0].catalog;
+ const initialDiff=compareStructures(prior,baselineStructure);
+ if(initialDiff.length){
+  if(migrationNumber!=="041")throw Error("Hosted structural parity mismatch before migration: "+initialDiff.map(x=>x.kind).join(", "));
+  const registration=baselineStructure.constraints.some(x=>x.name==="registrations_event_id_user_id_key"&&x.definition==="UNIQUE (event_id, user_id)");
+  const participant=baselineStructure.constraints.some(x=>x.name==="conversation_participants_conversation_id_user_id_key"&&x.definition==="UNIQUE (conversation_id, user_id)");
+  if(!registration||!participant)throw Error("Observed legacy constraint shape changed; do not guess.");
+  await legacyLifecycleFixture(sql=>db.exec(sql));
+  const restored=(await db.query(catalogQuery)).rows[0].catalog;
+  if(compareStructures(restored,baselineStructure).length)throw Error("Legacy fixture does not exactly reproduce hosted constraints, indexes and RLS policies.");
+ }
+ console.log("Verified structural parity before forward migration: constraints, indexes and RLS policies.");
  for(const id of snapshot.auth_identity_ids)await db.query("INSERT INTO auth.users(id) VALUES($1)",[id]);
  await db.exec("DELETE FROM public.hyfe_platform_controls");
  for(const n of ["profiles","privacy_settings","adult_attestations","consent_events","hyfe_platform_controls"])for(const row of d[n])await db.query(`INSERT INTO public.${n} SELECT * FROM jsonb_populate_record(NULL::public.${n},$1::jsonb)`,[JSON.stringify(row)]);
@@ -40,5 +58,6 @@ try{
  const sql="BEGIN;\nLOCK TABLE "+tables.map(t=>"public."+t).join(",")+" IN SHARE ROW EXCLUSIVE MODE;\n"+pre+"\n"+guard+"\n"+migration+"\n"+guard+"\n"+post+"\n"+access+"\nCOMMIT;\n";
  await db.exec(sql);fs.mkdirSync(output,{recursive:true,mode:0o700});
  fs.writeFileSync(path.join(output,"guarded-"+migrationNumber+".sql"),sql,{mode:0o600});
+ fs.writeFileSync(path.join(output,"expected-"+migrationNumber+"-structure.json"),JSON.stringify((await db.query(catalogQuery)).rows[0].catalog),{mode:0o600});
  console.log("Verified guarded migration "+migrationNumber+": exact "+tables.length+" restored table catalogs, data fingerprints and Auth identifiers unchanged; same RLS inventory.");
 }catch(e){console.error(e.name+": "+e.message.split("\n")[0]);process.exitCode=1}finally{await db.close()}

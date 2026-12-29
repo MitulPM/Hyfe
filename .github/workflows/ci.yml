@@ -35,6 +35,9 @@ jobs:
       - name: Exact disposable database migration and identity tests
         run: node tests/database/identity-modes.mjs
 
+      - name: Fresh and legacy schema structural parity
+        run: node tests/database/qualify-structural-parity.mjs
+
       - name: Build
         run: pnpm run build
 
