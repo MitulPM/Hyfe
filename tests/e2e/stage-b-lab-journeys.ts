@@ -3,7 +3,7 @@ import {expect,type Locator,type Page} from "@playwright/test";
  * No local or hosted service writes are made by the synthetic router. */
 export async function qualifyStageBLab(page:Page,lab:Locator){
  const role=(name:string)=>page.getByRole("button",{name,exact:true}).click();
- await role("Participant");await lab.getByRole("link",{name:"Account settings",exact:true}).first().click();
+ await role("Participant");await lab.getByLabel("Account and workspace").click();await lab.getByRole("link",{name:"Account settings",exact:true}).click();
  await lab.getByRole("checkbox",{name:/Visible to recruiters/}).check();await lab.getByRole("checkbox",{name:/Recruiter contact consent/}).check();await lab.getByRole("button",{name:"Save privacy choices"}).click();
  await role("Recruiter");await lab.getByRole("link",{name:"Talent",exact:true}).first().click();await expect(lab.getByRole("link",{name:"Alex Rivera",exact:true})).toBeVisible();await lab.getByRole("link",{name:"Alex Rivera",exact:true}).click();
  await expect(lab.getByText("Community Access Map (sample)",{exact:true})).toBeVisible();await lab.getByRole("button",{name:"Shortlist",exact:true}).click();await expect(lab.getByRole("button",{name:"Remove from shortlist",exact:true})).toBeVisible();

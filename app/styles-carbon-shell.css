@@ -1,0 +1,43 @@
+/* Private workspace chrome. Legacy guest and marketing themes are untouched. */
+.hyfe-carbon.hyfe-workspace {grid-template-columns:244px minmax(0,1fr);background:var(--carbon-canvas,#0d100f)}
+.hyfe-carbon .workspace-sidebar {padding:24px 14px 16px;background:var(--carbon-nav,#101411)}
+.hyfe-carbon .sidebar-brand-row {padding:0 10px 21px;min-height:56px}
+.hyfe-carbon .carbon-role-label {margin:0 7px 19px;padding:9px 10px;border-left:2px solid var(--carbon-action,#d4fa79);background:var(--carbon-surface,#151a16);color:var(--carbon-text-secondary,#b8c4b5);font-size:12px;font-weight:600;line-height:1.35;border-radius:0 6px 6px 0}
+.hyfe-carbon .workspace-nav {gap:23px}
+.hyfe-carbon .nav-group-title {padding:2px 10px 6px;font-size:11px;font-weight:550;letter-spacing:0;text-transform:none;color:var(--carbon-muted,#9aa899)}
+.hyfe-carbon .workspace-link {min-height:42px;padding:9px 10px;border:1px solid transparent;color:var(--carbon-text-secondary,#b8c4b5);border-radius:8px;font-size:14px;font-weight:480;gap:11px}
+.hyfe-carbon .workspace-link.active {background:var(--carbon-selected,#253323);color:var(--carbon-action,#d4fa79);font-weight:630;border-color:transparent}
+.hyfe-carbon .workspace-link.active::before {left:-14px;top:10px;bottom:10px;background:var(--carbon-action,#d4fa79)}
+.hyfe-carbon .workspace-top {background:var(--carbon-canvas,#0d100f);backdrop-filter:none;min-height:64px;gap:12px;border-color:var(--carbon-border,#30372e);padding-inline:clamp(18px,2.8vw,38px)}
+.hyfe-carbon .workspace-body {padding:0 clamp(16px,2.7vw,36px) 34px;scroll-margin-top:76px}
+.hyfe-carbon .workspace-top-actions .icon-action,.hyfe-carbon .workspace-command-trigger {min-height:42px;border-color:var(--carbon-control-border,#69796a);border-radius:9px}
+.hyfe-carbon .workspace-top-actions .icon-action:hover,.hyfe-carbon .workspace-command-trigger:hover {background:var(--carbon-hover,#1e281e);color:var(--carbon-action,#d4fa79)}
+.hyfe-carbon .carbon-account {position:relative;flex:none}
+.hyfe-carbon .carbon-account summary {display:flex;align-items:center;gap:8px;min-height:44px;padding:3px 6px;border-radius:9px;cursor:pointer;list-style:none;color:var(--carbon-text-secondary,#b8c4b5)}
+.hyfe-carbon .carbon-account summary::-webkit-details-marker {display:none}
+.hyfe-carbon .carbon-account summary:hover,.hyfe-carbon .carbon-account[open] summary {background:var(--carbon-hover,#1e281e);color:var(--carbon-text,#f2f5ec)}
+.hyfe-carbon .carbon-account-name {max-width:114px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;font-weight:580;font-size:13px}
+.hyfe-carbon .carbon-account-panel {position:absolute;right:0;top:calc(100% + 8px);width:min(280px,calc(100vw - 32px));padding:7px;background:var(--carbon-raised,#1a211b);border:1px solid var(--carbon-control-border,#69796a);border-radius:12px;box-shadow:0 16px 38px #0007;z-index:35;}
+.hyfe-carbon .carbon-account-identity {display:grid;gap:3px;padding:12px 10px 10px;border-bottom:1px solid var(--carbon-border,#30372e);margin-bottom:5px;overflow-wrap:anywhere}
+.hyfe-carbon .carbon-account-identity strong {font-size:14px;font-weight:600;color:var(--carbon-text,#f2f5ec)}
+.hyfe-carbon .carbon-account-identity span {font-size:12px;color:var(--carbon-muted,#9aa899)}
+.hyfe-carbon .carbon-account-panel :where(a,button) {display:flex;align-items:center;gap:10px;min-height:44px;width:100%;text-align:left;color:var(--carbon-text-secondary,#b8c4b5);padding:10px;border-radius:6px;font-size:14px;}
+.hyfe-carbon .carbon-account-panel :where(a,button):hover {background:var(--carbon-selected,#253323);color:var(--carbon-text,#f2f5ec)}
+.hyfe-carbon .carbon-account-panel a>span {flex:1}
+.hyfe-carbon .carbon-portal-root {display:contents}
+.hyfe-carbon .carbon-skip {position:absolute;top:-6rem;left:12px;z-index:100;display:inline-block;padding:12px 16px;border-radius:8px;background:var(--carbon-action,#d4fa79);color:var(--carbon-action-fg,#14200d)}
+.hyfe-carbon .carbon-skip:focus {top:12px}
+.hyfe-carbon.hyfe-mobile-drawer {width:min(89vw,320px);background:var(--carbon-nav,#101411)}
+.hyfe-carbon.hyfe-command {background:var(--carbon-raised,#1a211b);border:1px solid var(--carbon-control-border,#69796a)}
+.hyfe-carbon .command-field {border-color:var(--carbon-control-border,#69796a);background:var(--carbon-canvas,#0d100f);color:var(--carbon-text-secondary,#b8c4b5)}
+.hyfe-carbon .command-field input {background:transparent}
+.hyfe-carbon .workspace-progress {background:var(--carbon-action,#d4fa79);animation:none;opacity:.8;height:2px}
+@media(max-width:850px){.hyfe-carbon.hyfe-workspace{display:block}.hyfe-carbon .workspace-top{padding:9px 14px;gap:8px}.hyfe-carbon .workspace-top-actions{gap:6px}.hyfe-carbon .workspace-body{padding-inline:16px}.hyfe-carbon .carbon-account-name{display:none}.hyfe-carbon .carbon-account summary{padding:2px 3px}}
+@media(max-width:570px){.hyfe-carbon .carbon-account summary>svg{display:none}.hyfe-carbon .workspace-top-actions .icon-action,.hyfe-carbon .workspace-command-trigger{width:42px;min-width:42px}.hyfe-carbon .workspace-crumb strong{font-size:13px}.hyfe-carbon .workspace-top{padding-inline:10px}.hyfe-carbon .carbon-account-panel{right:0}}
+@media(forced-colors:active){.hyfe-carbon .workspace-link.active,.hyfe-carbon .carbon-account-panel,.hyfe-carbon .carbon-role-label{border:1px solid CanvasText}.hyfe-carbon .workspace-link.active{color:HighlightText;background:Highlight}}
+.hyfe-carbon .carbon-access-panel {display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;padding:clamp(20px,3vw,32px);max-width:730px;border:1px solid var(--carbon-border,#30372e);border-radius:12px;background:var(--carbon-surface,#151a16)}
+.hyfe-carbon .carbon-access-icon {display:grid;place-items:center;width:48px;height:48px;border:1px solid var(--carbon-control-border,#69796a);border-radius:10px;color:var(--carbon-text-secondary,#b8c4b5);background:var(--carbon-raised,#1a211b)}
+.hyfe-carbon .carbon-access-panel h2 {margin:0 0 8px;font-size:22px;line-height:1.25;letter-spacing:-.025em;font-weight:620}
+.hyfe-carbon .carbon-access-panel p {max-width:64ch;color:var(--carbon-text-secondary,#b8c4b5);margin:0 0 17px;font-size:14px;line-height:1.6}
+.hyfe-carbon .carbon-access-panel p[role=alert] {color:var(--carbon-danger,#ffb4a9)}
+@media(max-width:480px){.hyfe-carbon .carbon-access-panel {grid-template-columns:1fr;gap:12px}.hyfe-carbon .carbon-access-icon{width:40px;height:40px}.hyfe-carbon .carbon-access-panel h2{font-size:20px}}
