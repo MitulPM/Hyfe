@@ -31,7 +31,13 @@ export const action = async ({ request, params }: ActionFunctionArgs) => {
 	const formData = await request.formData();
 	const actionType = formData.get("action");
 
-	if(actionType==="open_thread"){
+	if(actionType==="leave"){
+ await requireAuth(request);
+ const {error}=await createClient(request).rpc("leave_my_event_team",{p_team:params.teamId!,p_membership:String(formData.get("membership")??"")});
+ if(error)return Response.json({error:error.message},{status:400});
+ return redirect("/teams");
+ }
+ if(actionType==="open_thread"){
  await requireAuth(request);
  const {data,error}=await createClient(request).rpc("open_my_team_thread",{p_team:params.teamId!});
  if(error||!data)return Response.json({error:error?.message??"Conversation unavailable"},{status:400});
@@ -83,7 +89,7 @@ export default function TeamDetail() {
 
 	const members = team.team_members ?? [];
 	const tasks = team.team_tasks ?? [];
- const isMember=members.some((m:{user_id:string})=>m.user_id===userId);
+ const myMembership=members.find((m:{user_id:string;id:string})=>m.user_id===userId); const isMember=!!myMembership;
 	const event = team.events as { slug: string; title: string } | undefined;
 
 	return (
@@ -105,10 +111,11 @@ export default function TeamDetail() {
 							</CardDescription>
 						</div>
 						<CardFooter className="flex items-center gap-3">
-							<StatusBadge status="active" />
+							<StatusBadge status={team.archived_at?"archived":"active"} />
  {isMember&&<RouteForm method="post"><Button type="submit" name="action" value="open_thread" variant="outline">Team conversation</Button></RouteForm>}
 						</CardFooter>
 					</CardHeader>
+ {isMember&&<details className="px-6 py-3"><summary className="text-sm">Leave team</summary><p className="settings-caption">You will lose access to this team conversation and open tasks assigned to you become unassigned. Submitted projects must be withdrawn first.</p><RouteForm method="post"><input type="hidden" name="action" value="leave"/><input type="hidden" name="membership" value={myMembership.id}/><Button type="submit" variant="outline">Confirm leave team</Button></RouteForm></details>}
 
 					<CardContent className="grid grid-cols-1 lg:grid-cols-4 gap-6">
 						<div className="lg:col-span-3 space-y-6">

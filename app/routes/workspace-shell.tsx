@@ -44,7 +44,7 @@ export function WorkspaceFrame({account,children}:{account:Account|null;children
  if(!account)return <div className="hyfe-public hyfe-product-theme"><header className="hyfe-public-header"><Brand/><nav aria-label="Public navigation"><Link prefetch="intent" to="/events">Events</Link><Link prefetch="intent" to="/login" className="ButtonTrigger">Sign in</Link></nav></header>{children}</div>;
  const requestedMode=modeForLocation(location.pathname,location.search);const mode=mayUseMode(account,requestedMode)||location.pathname===modeInfo[requestedMode].home?requestedMode:account.identityKind==="sponsor"?"sponsor":account.identityKind==="recruiter"?"recruiter":"participant";const settings:Destination={to:modeHref("/app/me",mode),label:"Account settings",icon:Settings};const groups=workspaceDestinations(account,mode),links=[...groups.flatMap(g=>g.links),settings];
  const current=links.filter(l=>location.pathname===l.to.split("?")[0]||(!l.end&&location.pathname.startsWith(l.to.split("?")[0]+"/"))).sort((a,b)=>b.to.length-a.to.length)[0];
- const label=(/^\/(app|organize)\/events\/[^/]+$/.test(location.pathname))?"Event workspace":current?.label??(location.pathname.startsWith("/events/")?"Event details":"Workspace");
+ const label=location.pathname.endsWith("/judging")?"Judging":location.pathname.endsWith("/outcomes")?"Event outcomes":(/^\/(app|organize)\/events\/[^/]+$/.test(location.pathname))?"Event workspace":current?.label??(location.pathname.startsWith("/events/")?"Event details":"Workspace");
  const initials=account.name.trim().split(/\s+/).map(x=>x[0]).slice(0,2).join("").toUpperCase()||"P";
  const matches=links.filter(l=>l.label.toLowerCase().includes(query.trim().toLowerCase()));
  return <div className="hyfe-workspace hyfe-product-theme">

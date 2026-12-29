@@ -2,6 +2,7 @@ import {test,expect,type Browser,type BrowserContext,type Page} from "@playwrigh
 import {createClient} from "@supabase/supabase-js";
 import {createServerClient} from "@supabase/ssr";
 import {randomUUID} from "node:crypto";
+import AxeBuilder from "@axe-core/playwright";
 
 const target=process.env.VITE_SUPABASE_URL!;
 const origin="http://127.0.0.1:5173";
@@ -35,7 +36,7 @@ async function value<T>(result:PromiseLike<{data:T;error:{message:string}|null}>
  const r=await result;if(r.error)throw Error(label+": "+r.error.message);return r.data;
 }
 const utcField=(ms:number)=>new Date(ms).toISOString().slice(0,16);
-async function draft(owner:Actor,title:string,capacity:number,judged=false){
+async function draft(owner:Actor,title:string,capacity:number,judged=false,teamMin=1,teamMax=4){
  const page=owner.page,now=Date.now();
  await page.goto(origin+"/organize/events/new");
  await expect(page.getByRole("heading",{name:"Create event"})).toBeVisible();
@@ -49,8 +50,8 @@ async function draft(owner:Actor,title:string,capacity:number,judged=false){
  await page.locator('[name="registration_closes_at"]').fill(utcField(now+1800000));
  await page.locator('[name="submission_deadline"]').fill(utcField(now+6900000));
  await page.locator('[name="capacity"]').fill(String(capacity));
- await page.locator('[name="team_min"]').fill("1");
- await page.locator('[name="team_max"]').fill("4");
+ await page.locator('[name="team_min"]').fill(String(teamMin));
+ await page.locator('[name="team_max"]').fill(String(teamMax));
  if(judged)await page.locator('[name="judging_enabled"]').check();
  await page.getByRole("button",{name:"Create draft"}).click();
  await expect(page).toHaveURL(/\/organize\/events\/[0-9a-f-]{36}$/);
@@ -93,6 +94,14 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   console.log("STAGE_A_AUTH: five distinct real local Auth accounts; adult attestation; independent operator approval");
   const title="QA Hackathon "+run;
   const event=await draft(owner,title,10);
+  const publicApi=createClient(target,anon,{auth:{persistSession:false,autoRefreshToken:false}});
+  expect((await publicApi.from("events").select("id").eq("id",event.id)).data).toEqual([]);
+  const forged=await a.api.from("role_grants").insert({user_id:a.id,role:"organizer"});
+  expect(forged.error).toBeTruthy();
+  const invalid=createClient(target,anon,{global:{headers:{Authorization:"Bearer invalid-token"}},auth:{persistSession:false,autoRefreshToken:false}});
+  expect((await invalid.from("events").select("id").eq("id",event.id)).error).toBeTruthy();
+  const unrelated=await outsider.api.rpc("change_my_event",{p_event:event.id,p_version:1,p_action:"publish",p_draft:null});
+  expect(unrelated.error).toBeTruthy();
   await outsider.page.goto(origin+"/events/"+event.slug);
   await expect(outsider.page.getByRole("heading",{name:title,exact:true})).toHaveCount(0);
   await publish(owner,event.id);
@@ -107,6 +116,10 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   const timings=await Promise.all([register(a,event.slug),register(b,event.slug)]);
   const regs=await value(admin.from("registrations").select("user_id,status").eq("event_id",event.id).eq("status","registered"),"Registration readback");
   expect(regs.map(r=>r.user_id).sort()).toEqual([a.id,b.id].sort());
+  const publicRoster=await publicApi.from("registrations").select("id").eq("event_id",event.id);
+  expect(publicRoster.error||publicRoster.data?.length===0).toBeTruthy();
+  const duplicate=await a.api.rpc("register_my_event",{p_event_id:event.id});expect(duplicate.error).toBeNull();
+  expect((await value(admin.from("registrations").select("id").eq("event_id",event.id).eq("status","registered"),"Duplicate registration readback")).length).toBe(2);
   console.log("STAGE_A_REGISTER: two persisted registrations; click-to-confirm desktop/mobile ms",JSON.stringify(timings));
   await a.page.goto(origin+"/app/events/"+event.id);
   await a.page.getByRole("link",{name:/Start a team/}).click();
@@ -279,20 +292,67 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await owner.page.getByRole("button",{name:"Publish correction"}).click();
   await expect(owner.page.getByText("85.00",{exact:true})).toBeVisible();
   await publicPage.reload();
+  await publicPage.getByText("Previous publications (1)",{exact:true}).click();
   await expect(publicPage.getByText("82.00",{exact:true})).toBeVisible();
   await expect(publicPage.getByText("85.00",{exact:true})).toBeVisible();
+  await publicPage.getByText("Previous publications (1)",{exact:true}).click();
   await publicPage.setViewportSize({width:390,height:844});
   expect(await publicPage.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await publicPage.screenshot({path:testInfo.outputPath("judged-public-mobile.png"),fullPage:true});
+  const publicAxe=await new AxeBuilder({page:publicPage}).withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze();
+  expect(publicAxe.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))).toEqual([]);
   await outsider.page.setViewportSize({width:390,height:844});
   await outsider.page.goto(origin+"/app/events/"+judged.id+"/judging");
   expect(await outsider.page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await outsider.page.screenshot({path:testInfo.outputPath("judge-assessment-mobile.png"),fullPage:true});
+  await outsider.page.getByLabel("Impact · 60%").focus();
+  await outsider.page.keyboard.press("Tab");
+  await expect(outsider.page.getByLabel("Execution · 40%")).toBeFocused();
+  const judgeAxe=await new AxeBuilder({page:outsider.page}).withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze();
+  expect(judgeAxe.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))).toEqual([]);
   await owner.page.goto(origin+"/organize/events/"+judged.id+"/judging");
   await owner.page.screenshot({path:testInfo.outputPath("organizer-judging.png"),fullPage:true});
   const sourceRows=await value(admin.from("judged_result_sources").select("publication_id,assessment_id").eq("event_id",judged.id),"Exact result provenance");
   expect(sourceRows.length).toBe(4);
   console.log("STAGE_A_JUDGING: two independent accepted judges; full weighted scores; competitor denied; incomplete publication denied; public immutable versions 82 and 85");
+  const teamRace=await draft(owner,"QA Team race "+run,6,false,2,2);await publish(owner,teamRace.id);
+  for(const who of [a,b,outsider])await register(who,teamRace.slug);
+  const ta=await value(a.api.rpc("create_event_team",{p_event_id:teamRace.id,p_name:"Race Alpha"}),"Alpha team");
+  const tb=await value(b.api.rpc("create_event_team",{p_event_id:teamRace.id,p_name:"Race Beta"}),"Beta team");
+  const ia=await value(a.api.rpc("invite_event_team_member",{p_team_id:ta,p_candidate_id:outsider.id}),"Alpha invite");
+  const ib=await value(b.api.rpc("invite_event_team_member",{p_team_id:tb,p_candidate_id:outsider.id}),"Beta invite");
+  const choices=await Promise.all([outsider.api.rpc("respond_event_team_invite",{p_invite_id:ia,p_accept:true}),outsider.api.rpc("respond_event_team_invite",{p_invite_id:ib,p_accept:true})]);
+  expect(choices.filter(c=>!c.error).length).toBe(1);
+  const memberships=await value(admin.from("team_members").select("id,team_id").eq("event_id",teamRace.id).eq("user_id",outsider.id).is("left_at",null),"Competing membership readback");
+  expect(memberships.length).toBe(1);
+  const state=await value(admin.from("team_invites").select("status").in("id",[ia,ib]),"Competing invitation state");
+  expect(state.map(s=>s.status).sort()).toEqual(["accepted","superseded"]);
+  const history=await value(admin.from("team_invite_transitions").select("to_status").in("invite_id",[ia,ib]),"Invitation transitions");
+  expect(history.length).toBe(4);
+  const lonely=memberships[0].team_id===ta?b:a,lonelyId=memberships[0].team_id===ta?tb:ta;
+  await lonely.page.goto(origin+"/submissions/create?event="+teamRace.id+"&team="+lonelyId);
+  await lonely.page.locator('[name="team_id"]').selectOption(lonelyId);
+  await lonely.page.locator('[name="title"]').fill("Undersized team");
+  await lonely.page.locator('textarea[name="description"]').fill("Synthetic minimum size witness");
+  await lonely.page.locator('[name="repo_url"]').fill("https://example.test/minimum");
+  await lonely.page.getByRole("button",{name:"Create draft"}).click();
+  await expect(lonely.page).toHaveURL(/\/submissions\/[0-9a-f-]{36}$/);
+  await lonely.page.getByRole("button",{name:"Submit saved project"}).click();
+  await expect(lonely.page.getByText(/Team size does not meet event requirements/)).toBeVisible();
+  await outsider.page.goto(origin+"/teams/"+memberships[0].team_id);
+  await outsider.page.getByText("Leave team",{exact:true}).click();
+  await outsider.page.getByRole("button",{name:"Confirm leave team"}).click();
+  await expect(outsider.page).toHaveURL(/\/teams$/);
+  expect((await value(admin.from("team_members").select("id").eq("event_id",teamRace.id).eq("user_id",outsider.id).is("left_at",null),"Departure readback")).length).toBe(0);
+  await outsider.page.goto(origin+"/events/"+teamRace.slug);
+  await outsider.page.getByText("Cancel registration",{exact:true}).click();
+  await outsider.page.getByRole("button",{name:"Confirm cancellation"}).click();
+  await expect(outsider.page.getByRole("button",{name:"Register for event"})).toBeVisible();
+  const cancelledVersion=(await value(admin.from("events").select("version").eq("id",teamRace.id).single(),"Cancellation revision")).version;
+  await value(owner.api.rpc("change_my_event",{p_event:teamRace.id,p_version:cancelledVersion,p_action:"cancel",p_draft:null}),"Event cancellation");
+  expect((await publicApi.from("events").select("id").eq("id",teamRace.id)).data).toEqual([]);
+  console.log("STAGE_A_TEAM_EDGES: one competing accept, explicit supersession history, minimum team enforcement, voluntary leave and cancellation; anonymous draft/roster/cancel denial");
+
 
  }finally{await Promise.all(contexts.map(x=>x.close()));}
 });

@@ -203,4 +203,9 @@ await assert.rejects(()=>db.exec(`SELECT public.send_my_thread_message('${direct
 await actor(5);await db.exec(`SELECT public.unblock_my_user('${uid(1)}')`);
 await actor(1);await db.exec(`SELECT public.send_my_thread_message('${direct}','${uid(67)}','Restored')`);
 console.log("PASS: contextual block, replay, unilateral list, denied interaction and explicit unblock.");
+await admin();await db.exec(fs.readFileSync(new URL("032_team_lifecycle_edges.sql",dir),"utf8"));console.log("Exact migration: 032_team_lifecycle_edges.sql");
+await actor(5);const membership=(await q(`SELECT id FROM public.team_members WHERE team_id='${team}' AND user_id='${uid(5)}' AND left_at IS NULL`))[0].id;
+await assert.rejects(()=>db.exec(`SELECT public.leave_my_event_team('${team}','${membership}')`),/Withdraw the submitted project/);
+await actor(1);await assert.rejects(()=>db.exec(`SELECT public.leave_my_event_team('${team}','${membership}')`),/Membership unavailable/);
+console.log("PASS: submitted evidence protects team membership; outsiders cannot leave on another's behalf.");
 await db.close();console.log("PASS: legacy direct functions hidden; participant privacy and team eligibility enforced.");console.log("PASS: scoped owner/operator name projections without widening profile visibility.");console.log("PASS: independent operator grant, revoke and audit with no self approval.");console.log("PASS: immutable non-judged outcome snapshot, exact counts, repeat publication and role denial.");console.log("PASS: authorized update, replay-safe delivery and outsider denial.");console.log("PASS: actual submission revision, stale-version denial, outsider isolation, owner visibility, withdrawal.");console.log("PASS: registration window, publication validation, locked occupancy, replay, cancellation and role denies.");console.log("PASS: exact replay; identity immutable; adult consent, approval, tenant separation, revocation, retired permissions.");
