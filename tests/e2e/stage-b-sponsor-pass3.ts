@@ -13,7 +13,7 @@ export async function qualifySponsorPass3({origin,admin,owner,sponsor,otherOwner
  await owner.page.getByText("Record an amount",{exact:true}).first().click();
  const form=owner.page.locator("form").filter({has:owner.page.getByRole("button",{name:"Record amount",exact:true})});
  const description="QA directly attributed planning "+run;
- await form.getByLabel("Entry type").selectOption("planned");await form.getByLabel("Amount",{exact:true}).fill("2.50");await form.getByLabel("Amount description",{exact:true}).fill(description);await form.getByRole("button",{name:"Record amount",exact:true}).click();
+ await form.getByLabel("Entry type",{exact:true}).selectOption("planned");await form.getByLabel("Amount",{exact:true}).fill("2.50");await form.getByLabel("Amount description",{exact:true}).fill(description);await form.getByRole("button",{name:"Record amount",exact:true}).click();
  await expect(owner.page.getByText(new RegExp(description))).toBeVisible();
  const result=await admin.from("spend_ledger_entries").select("event_id,interest_id,amount_minor,kind,currency").eq("interest_id",interestId).eq("description",description).single();
  if(result.error)throw Error(result.error.message);expect(result.data).toMatchObject({event_id:eventId,interest_id:interestId,amount_minor:250,kind:"planned",currency:"INR"});

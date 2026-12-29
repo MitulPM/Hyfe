@@ -58,7 +58,7 @@ async function draft(owner:Actor,title:string,capacity:number,judged=false,teamM
  await page.locator('[name="summary"]').fill("Isolated QA event — no real event or participant.");
  await page.locator('textarea[name="description"]').fill("Build a prototype from a real two-account workflow.");
  await page.locator('[name="city"]').fill("Synthetic Campus");
- await page.getByLabel("Event timezone").fill(zone);
+ await page.getByLabel("Event timezone",{exact:true}).fill(zone);
  await page.locator('[name="starts_at"]').fill(localField(now+3600000));
  await page.locator('[name="ends_at"]').fill(localField(now+7200000));
  await page.locator('[name="registration_opens_at"]').fill(localField(now-3600000));
@@ -106,10 +106,10 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   const lab=operator.page.locator(".lab-preview");
   await operator.page.getByRole("button",{name:"Organizer",exact:true}).click();
   await lab.getByRole("link",{name:"Create event",exact:true}).first().click();
-  await lab.getByLabel("Event title").fill("Lab generated event");
-  await lab.getByLabel("Summary").fill("An isolated event created by the organizer preview");
+  await lab.getByLabel("Event title",{exact:true}).fill("Lab generated event");
+  await lab.getByLabel("Summary",{exact:true}).fill("An isolated event created by the organizer preview");
   const labClock=Date.now();
-  await lab.getByLabel("Event timezone").fill("Asia/Kolkata");
+  await lab.getByLabel("Event timezone",{exact:true}).fill("Asia/Kolkata");
   for(const [name,offset] of [["registration_opens_at",-3600000],["registration_closes_at",1800000],["starts_at",3600000],["submission_deadline",6900000],["ends_at",7200000]] as const)
    await lab.locator('[name="'+name+'"]').fill(utcField(labClock+offset+19800000));
   await lab.getByRole("button",{name:"Create draft",exact:true}).click();
@@ -158,8 +158,8 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await lab.getByRole("link",{name:"Judging",exact:true}).click();
   await lab.getByRole("link",{name:/Civic Design Showcase/}).click();
   await lab.getByRole("button",{name:"Accept assignment",exact:true}).click();
-  await lab.getByLabel("Community impact · 60%").fill("90");
-  await lab.getByLabel("Execution · 40%").fill("80");
+  await lab.getByLabel("Community impact · 60%",{exact:true}).fill("90");
+  await lab.getByLabel("Execution · 40%",{exact:true}).fill("80");
   await lab.getByRole("button",{name:"Submit complete assessment"}).click();
   await expect(lab.getByText("An assessment is recorded.",{exact:false})).toBeVisible();
   await operator.page.getByRole("button",{name:"Organizer",exact:true}).click();
@@ -172,23 +172,23 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await operator.page.getByRole("button",{name:"Recruiter",exact:true}).click();
   await expect(lab.getByRole("heading",{name:"Recruiter workspace",exact:true})).toBeVisible();
   await lab.getByRole("link",{name:"Professional profile",exact:true}).first().click();
-  await lab.getByLabel("Company name").fill("Sandbox Recruiting");
+  await lab.getByLabel("Company name",{exact:true}).fill("Sandbox Recruiting");
   await lab.getByRole("button",{name:"Save changes",exact:true}).click();
-  await expect(lab.getByLabel("Company name")).toHaveValue("Sandbox Recruiting");
+  await expect(lab.getByLabel("Company name",{exact:true})).toHaveValue("Sandbox Recruiting");
   await operator.page.getByRole("button",{name:"Sponsor",exact:true}).click();
   await expect(lab.getByRole("heading",{name:"Sponsor workspace",exact:true})).toBeVisible();
   await expect(lab.getByRole("link",{name:"Opportunities",exact:true}).first()).toBeVisible();
   await lab.getByRole("link",{name:"Professional profile",exact:true}).first().click();
-  await lab.getByLabel("Company name").fill("Sandbox Sponsor");
+  await lab.getByLabel("Company name",{exact:true}).fill("Sandbox Sponsor");
   await lab.getByRole("button",{name:"Save changes",exact:true}).click();
-  await expect(lab.getByLabel("Company name")).toHaveValue("Sandbox Sponsor");
+  await expect(lab.getByLabel("Company name",{exact:true})).toHaveValue("Sandbox Sponsor");
   await operator.page.getByRole("button",{name:"Recruiter",exact:true}).click();
   await lab.getByRole("link",{name:"Professional profile",exact:true}).first().click();
-  await expect(lab.getByLabel("Company name")).toHaveValue("Sandbox Recruiting");
+  await expect(lab.getByLabel("Company name",{exact:true})).toHaveValue("Sandbox Recruiting");
   await operator.page.getByRole("button",{name:"Reset",exact:true}).click();
   await expect(lab.getByRole("heading",{name:"Recruiter workspace",exact:true})).toBeVisible();
   await lab.getByRole("link",{name:"Professional profile",exact:true}).first().click();
-  await expect(lab.getByLabel("Company name")).toHaveValue("Northstar Studio");
+  await expect(lab.getByLabel("Company name",{exact:true})).toHaveValue("Northstar Studio");
   await qualifyStageBLab(operator.page,lab);
   expect(new URL(operator.page.url()).pathname).toBe("/app/admin/preview");
   expect(await inventory()).toEqual(beforeLab);
@@ -212,7 +212,7 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   const card=operator.page.locator(".carbon-review-list > li").filter({has:operator.page.getByRole("heading",{name:owner.name,exact:true})});
   await expect(card).toBeVisible();
   await card.getByText("Review request",{exact:true}).click();
-  await card.getByLabel("Decision reason").fill("Synthetic isolated fixture approval");
+  await card.getByLabel("Decision reason",{exact:true}).fill("Synthetic isolated fixture approval");
   await card.getByRole("button",{name:"Approve access"}).click();
   await expect(card.getByText("Approved",{exact:true})).toBeVisible();
   await expect(card.getByText("organizer",{exact:true})).toBeVisible();
@@ -225,22 +225,22 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   expect(summary.account.email).toBe(b.email);expect(summary.account.display_name).toBe(b.name);
   expect(summary.role_receipts).toEqual([]);expect(summary.adult_confirmation.adult_confirmed).toBe(true);
   expect(JSON.stringify(summary)).not.toContain(owner.email);expect(summary.scope).toContain("not a complete data portability export");
-  await b.page.getByRole("link",{name:"Privacy or deletion request",exact:true}).click();await expect(b.page.getByLabel("What is this about?")).toHaveValue("privacy");
+  await b.page.getByRole("link",{name:"Privacy or deletion request",exact:true}).click();await expect(b.page.getByLabel("What is this about?",{exact:true})).toHaveValue("privacy");
   const forbiddenSummary=await fetch(origin+"/app/account-summary-download",{redirect:"manual"});expect([302,401]).toContain(forbiddenSummary.status);
 
   const title="QA Hackathon "+run;
   await owner.page.goto(origin+"/organize/events/new");
-  await owner.page.getByLabel("Event title").fill("QA invalid DST draft "+run);
-  await owner.page.getByLabel("Event timezone").fill("America/New_York");
+  await owner.page.getByLabel("Event title",{exact:true}).fill("QA invalid DST draft "+run);
+  await owner.page.getByLabel("Event timezone",{exact:true}).fill("America/New_York");
   await owner.page.locator('[name="starts_at"]').fill("2027-03-14T02:30");
   await owner.page.getByRole("button",{name:"Create draft",exact:true}).click();
   await expect(owner.page.getByRole("alert").filter({hasText:"does not exist"})).toBeVisible();
-  await expect(owner.page.getByLabel("Event title")).toHaveValue("QA invalid DST draft "+run);
+  await expect(owner.page.getByLabel("Event title",{exact:true})).toHaveValue("QA invalid DST draft "+run);
   expect((await value(admin.from("events").select("id").eq("title","QA invalid DST draft "+run),"DST rejection readback")).length).toBe(0);
   const event=await draft(owner,title,10,false,1,4,"Asia/Kolkata");
   const scheduleBefore=await value(admin.from("events").select("timezone,starts_at,ends_at,registration_opens_at,registration_closes_at,submission_deadline").eq("id",event.id).single(),"Read local timezone schedule");
   await owner.page.getByRole("link",{name:"Edit draft",exact:true}).click();
-  await expect(owner.page.getByLabel("Event timezone")).toHaveValue("Asia/Kolkata");
+  await expect(owner.page.getByLabel("Event timezone",{exact:true})).toHaveValue("Asia/Kolkata");
   await expect(owner.page.locator('[name="starts_at"]')).toHaveValue(utcField(Date.parse(scheduleBefore.starts_at!)+19800000));
   await owner.page.getByRole("button",{name:"Save draft",exact:true}).click();
   await expect(owner.page.getByRole("button",{name:"Publish event",exact:true})).toBeVisible();
@@ -358,17 +358,17 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await expect(a.page.getByText("Unblocked "+run,{exact:true})).toBeVisible();
   console.log("STAGE_A_BLOCK: scoped block prevents new interaction; explicit unblock restores sending; history retained");
   await b.page.goto(origin+"/support");
-  await b.page.getByLabel("What is this about?").selectOption("safety");
-  await b.page.getByLabel("Describe the issue").fill("Synthetic safety request "+run);
+  await b.page.getByLabel("What is this about?",{exact:true}).selectOption("safety");
+  await b.page.getByLabel("Describe the issue",{exact:true}).fill("Synthetic safety request "+run);
   await b.page.getByRole("button",{name:"Send request"}).click();
   await expect(b.page.getByText("Synthetic safety request "+run,{exact:true})).toBeVisible();
-  await expect(b.page.getByLabel("Describe the issue")).toHaveCount(1);
+  await expect(b.page.getByLabel("Describe the issue",{exact:true})).toHaveCount(1);
   await outsider.page.goto(origin+"/support");
   await expect(outsider.page.getByText("Synthetic safety request "+run,{exact:true})).toHaveCount(0);
   await operator.page.goto(origin+"/support");
   const safetyTicket=operator.page.locator(".carbon-support-ticket").filter({hasText:"Synthetic safety request "+run});
   await safetyTicket.locator("summary").filter({hasText:"Resolve request"}).click();
-  await safetyTicket.getByLabel("Response to requester").fill("Synthetic operator response "+run);
+  await safetyTicket.getByLabel("Response to requester",{exact:true}).fill("Synthetic operator response "+run);
   await safetyTicket.getByRole("button",{name:"Resolve request"}).click();
   await expect.poll(async()=>{
     const row=await value(admin.from("support_requests").select("id,state").eq("reporter_id",b.id).eq("body","Synthetic safety request "+run).single(),"Support resolution readback");
@@ -418,8 +418,8 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await a.page.getByRole("button",{name:"Submit saved project"}).click();
   await expect.poll(async()=>(await value(admin.from("submissions").select("status").eq("id",subId).single(),"Submission readback")).status).toBe("submitted");
   await owner.page.goto(origin+"/organize/events/"+event.id+"/updates");
-  await owner.page.getByLabel("Title").fill("QA update "+run);
-  await owner.page.getByLabel("Update").fill("This is an isolated notification test.");
+  await owner.page.getByLabel("Title",{exact:true}).fill("QA update "+run);
+  await owner.page.getByRole("textbox",{name:"Update",exact:true}).fill("This is an isolated notification test.");
   await owner.page.getByRole("button",{name:"Publish update"}).click();
   await expect.poll(async()=>(await value(admin.from("event_announcements").select("id").eq("event_id",event.id).eq("title","QA update "+run),"Announcement readback")).length).toBe(1);
   const deliveredUpdate=await value(admin.from("event_announcements").select("id").eq("event_id",event.id).eq("title","QA update "+run).single(),"Exact update receipt");
@@ -501,7 +501,7 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   const conflict=await owner.api.rpc("invite_my_event_judge",{p_event:judged.id,p_email:a.email});
   expect(conflict.error?.message).toMatch(/unavailable/i);
   for(const judge of [outsider,operator]){
-   await owner.page.getByLabel("Existing Hyfe account email").fill(judge.email);
+   await owner.page.getByLabel("Existing Hyfe account email",{exact:true}).fill(judge.email);
    await owner.page.getByRole("button",{name:"Invite judge",exact:true}).click();
    await expect(owner.page.getByText(judge.name,{exact:true})).toBeVisible();
    await judge.page.goto(origin+"/app/judging");
@@ -534,7 +534,7 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   expect(privateScores.data).toEqual([]);
   await judgeScore(outsider,[100,60],true);
   await owner.page.goto(origin+"/organize/events/"+judged.id+"/outcomes");
-  await owner.page.getByLabel("Public correction reason").fill("Synthetic score correction");
+  await owner.page.getByLabel("Public correction reason",{exact:true}).fill("Synthetic score correction");
   await owner.page.getByRole("button",{name:"Publish correction"}).click();
   await expect(owner.page.getByText("85.00",{exact:true})).toBeVisible();
   await publicPage.reload();
@@ -551,9 +551,9 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await outsider.page.goto(origin+"/app/events/"+judged.id+"/judging");
   expect(await outsider.page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await outsider.page.screenshot({path:testInfo.outputPath("judge-assessment-mobile.png"),fullPage:true});
-  await outsider.page.getByLabel("Impact · 60%").focus();
+  await outsider.page.getByLabel("Impact · 60%",{exact:true}).focus();
   await outsider.page.keyboard.press("Tab");
-  await expect(outsider.page.getByLabel("Execution · 40%")).toBeFocused();
+  await expect(outsider.page.getByLabel("Execution · 40%",{exact:true})).toBeFocused();
   const judgeAxe=await new AxeBuilder({page:outsider.page}).withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze();
   expect(judgeAxe.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))).toEqual([]);
   await owner.page.goto(origin+"/organize/events/"+judged.id+"/judging");
@@ -620,7 +620,7 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
    await operator.page.goto(origin+"/app/settings/approvals");
    const req=operator.page.locator(".carbon-review-list > li").filter({has:operator.page.getByRole("heading",{name:who.name,exact:true})});
    await req.getByText("Review request",{exact:true}).click();
-   await req.getByLabel("Decision reason").fill("Synthetic isolated role qualification");
+   await req.getByLabel("Decision reason",{exact:true}).fill("Synthetic isolated role qualification");
    await req.getByRole("button",{name:"Approve access"}).click();
    await expect(req.getByText("Approved",{exact:true})).toBeVisible();
    await expect(req.getByText(mode,{exact:true})).toBeVisible();
@@ -629,10 +629,10 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   }
   for(const [who,mode,path,table] of [[recruiter,"recruiter","/recruiter/profile","recruiter_profiles"],[sponsor,"sponsor","/sponsor/profile","sponsors"]] as const){
    await who.page.goto(origin+path);
-   await who.page.getByLabel("Company name").fill("Synthetic "+mode+" "+run);
-   await who.page.getByLabel("Website").fill("https://example.test");
-   await who.page.getByLabel("Company size").fill("1–10");
-   await who.page.getByLabel("Industry").fill("Technology");
+   await who.page.getByLabel("Company name",{exact:true}).fill("Synthetic "+mode+" "+run);
+   await who.page.getByLabel("Website",{exact:true}).fill("https://example.test");
+   await who.page.getByLabel("Company size",{exact:true}).fill("1–10");
+   await who.page.getByLabel("Industry",{exact:true}).fill("Technology");
    await who.page.getByRole("button",{name:"Create profile"}).click();
    await expect(who.page.getByRole("button",{name:"Save changes"})).toBeVisible();
    const profile=await value(admin.from(table).select("company_name,verified").eq("user_id",who.id).single(),"Professional profile persisted");
@@ -668,7 +668,7 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   expect(unauthorizedPause.error).toBeTruthy();
   await operator.page.goto(origin+"/app/settings/approvals");
   await operator.page.getByText("Pause new publications",{exact:true}).click();
-  await operator.page.getByLabel("Incident reason").fill("Synthetic publication pause drill");
+  await operator.page.getByLabel("Incident reason",{exact:true}).fill("Synthetic publication pause drill");
   await operator.page.getByRole("button",{name:"Confirm pause"}).click();
   await expect(operator.page.getByText("New event publication paused",{exact:true})).toBeVisible();
   console.log("STAGE_A_INCIDENT_PAUSED: operator action persisted");
@@ -678,7 +678,7 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   expect((await owner.api.rpc("change_my_event",{p_event:pausedEvent.id,p_version:1,p_action:"publish",p_draft:null})).error?.message).toMatch(/temporarily paused/);
   expect((await publicApi.from("events").select("id").eq("id",event.id)).data).toEqual([{id:event.id}]);
   if(!await operator.page.getByRole("button",{name:"Confirm resume"}).isVisible())await operator.page.getByText("Resume new publications",{exact:true}).click();
-  await operator.page.getByLabel("Incident reason").fill("Synthetic incident resolved");
+  await operator.page.getByLabel("Incident reason",{exact:true}).fill("Synthetic incident resolved");
   await operator.page.getByRole("button",{name:"Confirm resume"}).click();
   await expect(operator.page.getByText("New event publication enabled",{exact:true})).toBeVisible();
   await owner.page.reload();await publish(owner,pausedEvent.id);
@@ -690,7 +690,7 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await b.page.goto(origin+threadPath);
   const messageCard=b.page.locator(".conversation-message").filter({hasText:"Ready to build "+run});
   await messageCard.getByText("Safety options",{exact:true}).click();
-  await messageCard.getByLabel("Report this message privately").fill("Synthetic contextual safety report "+run);
+  await messageCard.getByLabel("Report this message privately",{exact:true}).fill("Synthetic contextual safety report "+run);
   await messageCard.getByRole("button",{name:"Send safety report"}).click();
   await expect(b.page).toHaveURL(/\/support$/);
   await expect(b.page.getByText("Synthetic contextual safety report "+run,{exact:true})).toBeVisible();
@@ -703,7 +703,7 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   const incidentPanel=operator.page.locator(".carbon-support-ticket").filter({hasText:"Synthetic contextual safety report "+run});
   await incidentPanel.getByRole("link",{name:"Review reported account"}).click();
   await expect(operator.page.getByRole("heading",{name:a.name,exact:true})).toBeVisible();
-  await operator.page.getByLabel("Reason for decision").fill("Synthetic review restriction");
+  await operator.page.getByLabel("Reason for decision",{exact:true}).fill("Synthetic review restriction");
   await operator.page.getByRole("button",{name:"Restrict account interactions"}).click();
   await expect(operator.page.getByText("Account interactions restricted.",{exact:true})).toBeVisible();
   await a.page.goto(origin+threadPath);
@@ -715,15 +715,15 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   expect((await a.api.rpc("register_my_event",{p_event_id:pausedEvent.id})).error?.message).toMatch(/Account interactions are restricted/);
   expect((await a.api.rpc("create_my_team_task",{p_team:teamId,p_key:randomUUID(),p_title:"Restricted task",p_assignee:null})).error?.message).toMatch(/Account interactions are restricted/);
   await a.page.goto(origin+"/support");
-  await a.page.getByLabel("What is this about?").selectOption("access");
-  await a.page.getByLabel("Describe the issue").fill("Synthetic appeal "+run);
+  await a.page.getByLabel("What is this about?",{exact:true}).selectOption("access");
+  await a.page.getByLabel("Describe the issue",{exact:true}).fill("Synthetic appeal "+run);
   await a.page.getByRole("button",{name:"Send request"}).click();
   await expect(a.page.getByText("Synthetic appeal "+run,{exact:true})).toBeVisible();
   await operator.page.goto(origin+"/app/settings/approvals");
-  await operator.page.getByLabel("Exact account email").fill(a.email);
+  await operator.page.getByLabel("Exact account email",{exact:true}).fill(a.email);
   await operator.page.getByRole("button",{name:"Find account"}).click();
   await expect(operator.page.getByText(/Interactions restricted/)).toBeVisible();
-  await operator.page.getByLabel("Reason for decision").fill("Synthetic appeal reviewed");
+  await operator.page.getByLabel("Reason for decision",{exact:true}).fill("Synthetic appeal reviewed");
   await operator.page.getByRole("button",{name:"Restore account interactions"}).click();
   await expect(operator.page.getByText("Account interactions restored.",{exact:true})).toBeVisible();
   await register(a,pausedEvent.slug);
@@ -779,10 +779,10 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
     w.hyfeMaxDiscoveryForms=0;sample();w.hyfeDiscoveryObserver=new MutationObserver(sample);w.hyfeDiscoveryObserver.observe(document.body,{childList:true,subtree:true});
   });
   await b.page.route(url=>url.pathname==="/events.data",async route=>{await new Promise(resolve=>setTimeout(resolve,300));await route.continue();});
-  await b.page.getByLabel("Search events").fill("QA Discovery "+run);
-  await b.page.getByLabel("Location").fill("Synthetic Discovery");
-  await b.page.getByLabel("Format").selectOption("online");
-  await b.page.getByLabel("When").selectOption("open");
+  await b.page.getByLabel("Search events",{exact:true}).fill("QA Discovery "+run);
+  await b.page.getByLabel("Location",{exact:true}).fill("Synthetic Discovery");
+  await b.page.getByLabel("Format",{exact:true}).selectOption("online");
+  await b.page.getByLabel("When",{exact:true}).selectOption("open");
   await b.page.getByRole("button",{name:"Find events",exact:true}).click();
   // The pre-search catalogue can also contain 20 items and an enabled search
   // button. Wait for the exact applied URL and filtered heading, not the old count.
@@ -799,7 +799,7 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await expect(b.page.getByText("Showing 21–22",{exact:true})).toBeVisible();
   const secondPage=await b.page.getByRole("list",{name:"Published events",exact:true}).getByRole("link").allTextContents();
   expect(secondPage.length).toBe(2);expect(secondPage.every(t=>!firstPage.includes(t))).toBeTruthy();
-  await expect(b.page.getByLabel("Search events")).toHaveValue("QA Discovery "+run);
+  await expect(b.page.getByLabel("Search events",{exact:true})).toHaveValue("QA Discovery "+run);
   await b.page.getByRole("link",{name:"Previous",exact:true}).click();
   await expect(b.page).toHaveURL(url=>!url.searchParams.has("page")&&url.searchParams.get("q")==="QA Discovery "+run);
   await expect(b.page.getByText("Showing 1–20 · more available",{exact:true})).toBeVisible();
@@ -877,17 +877,17 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
     w.hyfeMaxDiscoveryForms=0;sample();w.hyfeDiscoveryObserver=new MutationObserver(sample);w.hyfeDiscoveryObserver.observe(document.body,{childList:true,subtree:true});
   });
   await publicPage.route(url=>url.pathname==="/events.data",async route=>{await new Promise(resolve=>setTimeout(resolve,300));await route.continue();});
-  await publicPage.getByLabel("Format").selectOption("online");
-  await publicPage.getByLabel("When").selectOption("upcoming");
+  await publicPage.getByLabel("Format",{exact:true}).selectOption("online");
+  await publicPage.getByLabel("When",{exact:true}).selectOption("upcoming");
   await publicPage.getByRole("button",{name:"Find events",exact:true}).click();
   await expect(publicPage).toHaveURL(/mode=online.*window=upcoming/);
   await expect(publicPage.getByRole("button",{name:"Find events",exact:true})).toBeEnabled();
   await expect(publicPage.locator("form.discovery-search-filters")).toHaveCount(1);
-  await expect(publicPage.getByLabel("Format")).toHaveValue("online");
-  await expect(publicPage.getByLabel("When")).toHaveValue("upcoming");
+  await expect(publicPage.getByLabel("Format",{exact:true})).toHaveValue("online");
+  await expect(publicPage.getByLabel("When",{exact:true})).toHaveValue("upcoming");
   await publicPage.locator("form.discovery-search-filters").getByRole("link",{name:"Clear filters",exact:true}).click();
-  await expect(publicPage.getByLabel("Format")).toHaveValue("");
-  await expect(publicPage.getByLabel("When")).toHaveValue("");
+  await expect(publicPage.getByLabel("Format",{exact:true})).toHaveValue("");
+  await expect(publicPage.getByLabel("When",{exact:true})).toHaveValue("");
   await expect(publicPage.locator("form.discovery-search-filters")).toHaveCount(1);
   const maxPublicForms=await publicPage.evaluate(()=>{const w=window as Window & {hyfeMaxDiscoveryForms?:number;hyfeDiscoveryObserver?:MutationObserver};w.hyfeDiscoveryObserver?.disconnect();return w.hyfeMaxDiscoveryForms;});
   expect(maxPublicForms).toBe(1);
@@ -913,7 +913,7 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await expect(owner.page.getByRole("heading",{name:"People",exact:true})).toBeVisible();
   await expect(owner.page.getByText(a.name,{exact:true})).toBeVisible();
   await expect(owner.page.getByText(b.name,{exact:true})).toBeVisible();
-  await owner.page.getByLabel("Find participant").fill(a.name);
+  await owner.page.getByLabel("Find participant",{exact:true}).fill(a.name);
   await owner.page.getByRole("button",{name:"Apply filters"}).click();
   await expect(owner.page).toHaveURL(url=>url.searchParams.get("q")===a.name);
   await expect(owner.page.getByRole("table",{name:"Event participants"}).locator("tbody tr")).toHaveCount(1);
@@ -921,10 +921,10 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await owner.page.getByRole("link",{name:"View team",exact:true}).click();
   await expect(owner.page).toHaveURL(/workspace=organizer/);
   await expect(owner.page.getByText(a.name,{exact:true})).toBeVisible();
-  await expect(owner.page.getByRole("button",{name:"Invite",exact:true})).toHaveCount(0);await expect(owner.page.getByLabel("Registered participant")).toHaveCount(0);
+  await expect(owner.page.getByRole("button",{name:"Invite",exact:true})).toHaveCount(0);await expect(owner.page.getByLabel("Registered participant",{exact:true})).toHaveCount(0);
   await owner.page.getByRole("navigation",{name:"Event navigation"}).getByRole("link",{name:"Projects",exact:true}).click();
   await expect(owner.page.getByRole("heading",{name:"Event projects",exact:true})).toBeVisible();
-  await owner.page.getByLabel("Status").selectOption("submitted");
+  await owner.page.getByLabel("Status",{exact:true}).selectOption("submitted");
   await owner.page.getByRole("button",{name:"Apply filters"}).click();
   await expect(owner.page).toHaveURL(url=>url.searchParams.get("status")==="submitted"&&url.searchParams.get("event")===event.id);
   const submittedProject=owner.page.getByRole("list",{name:"Event projects"}).getByRole("link");
@@ -937,7 +937,7 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   const cancelled=Array.from({length:30},()=>({event_id:event.id,user_id:outsider.id,status:"cancelled",cancelled_at:new Date().toISOString()}));
   await value(admin.from("registrations").insert(cancelled),"Disposable historical roster records");
   await owner.page.goto(origin+"/organize/events/"+event.id+"/people");
-  await owner.page.getByLabel("Status").selectOption("cancelled");
+  await owner.page.getByLabel("Status",{exact:true}).selectOption("cancelled");
   await owner.page.getByRole("button",{name:"Apply filters"}).click();
   await expect(owner.page).toHaveURL(url=>url.searchParams.get("status")==="cancelled");
   await expect(owner.page.getByText("1–25 of 30",{exact:true})).toBeVisible();
@@ -947,9 +947,9 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await expect(owner.page.getByText("26–30 of 30",{exact:true})).toBeVisible();
   await expect(owner.page.getByRole("table",{name:"Event participants"}).locator("tbody tr")).toHaveCount(5);
   await owner.page.getByRole("link",{name:"Clear filters",exact:true}).click();
-  await expect(owner.page.getByLabel("Status")).toHaveValue("registered");
+  await expect(owner.page.getByLabel("Status",{exact:true})).toHaveValue("registered");
   await expect(owner.page.getByText("1–2 of 2",{exact:true})).toBeVisible();
-  await owner.page.getByLabel("Status").selectOption("all");await owner.page.getByRole("button",{name:"Apply filters"}).click();
+  await owner.page.getByLabel("Status",{exact:true}).selectOption("all");await owner.page.getByRole("button",{name:"Apply filters"}).click();
   await expect(owner.page.getByText("1–25 of 32",{exact:true})).toBeVisible();
   await owner.page.screenshot({path:testInfo.outputPath("organizer-real-roster.png"),fullPage:false});
   console.log("STAGE_A_ORGANIZER: exact owner event progress; scoped people/team/project navigation; roster literal filters and paging; independent organizer and participant API denial.");
@@ -962,7 +962,7 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   for(const who of [a,b,collabGuest])await register(who,collaboration.slug);
   const collabTeam=await value(a.api.rpc("create_event_team",{p_event_id:collaboration.id,p_name:"Collaboration team "+run}),"Collaboration team");
   await a.page.goto(origin+"/teams/"+collabTeam);
-  await a.page.getByLabel("Registered participant").selectOption({label:b.name});
+  await a.page.getByLabel("Registered participant",{exact:true}).selectOption({label:b.name});
   await a.page.getByRole("button",{name:"Invite",exact:true}).click();
   await expect.poll(async()=>(await value(admin.from("team_invites").select("id").eq("team_id",collabTeam).eq("invitee_id",b.id).eq("status","pending"),"Collaboration invite committed")).length).toBe(1);
   const notificationInvite=await value(admin.from("team_invites").select("id").eq("team_id",collabTeam).eq("invitee_id",b.id).eq("status","pending").single(),"Exact invitation notification");
@@ -979,7 +979,7 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await expect(b.page).toHaveURL(new RegExp("/teams/"+collabTeam+"$"));
   await a.page.goto(origin+"/teams/"+collabTeam);
   await a.page.getByRole("textbox",{name:"New task"}).fill("Assigned through UI "+run);
-  await a.page.getByLabel("Assign to").selectOption({label:b.name});
+  await a.page.getByLabel("Assign to",{exact:true}).selectOption({label:b.name});
   await a.page.getByRole("button",{name:"Add",exact:true}).click();
   await expect(a.page.getByText("Assigned through UI "+run,{exact:true})).toBeVisible();
   const assignedUi=await value(admin.from("team_tasks").select("id,assignee_id,completed_at").eq("team_id",collabTeam).eq("title","Assigned through UI "+run).single(),"Actual UI assignment");
@@ -988,7 +988,7 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await b.page.goto(origin+"/teams/"+collabTeam);
   await b.page.getByRole("button",{name:"Complete Assigned through UI "+run}).click();
   await expect.poll(async()=>(await value(admin.from("team_tasks").select("completed_at").eq("id",assignedUi.id).single(),"Assigned completion")).completed_at).not.toBeNull();
-  await b.page.getByLabel("Registered participant").selectOption({label:collabGuest.name});
+  await b.page.getByLabel("Registered participant",{exact:true}).selectOption({label:collabGuest.name});
   await b.page.getByRole("button",{name:"Invite",exact:true}).click();
   await expect.poll(async()=>(await value(admin.from("team_invites").select("id").eq("team_id",collabTeam).eq("invitee_id",collabGuest.id).eq("status","pending"),"Delegated invite committed")).length).toBe(1);
   const delegated=await value(admin.from("team_invites").select("id,version").eq("team_id",collabTeam).eq("invitee_id",collabGuest.id).eq("status","pending").single(),"Other member invitation");
@@ -1002,7 +1002,7 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await expect(a.page.getByText("Withdrawn",{exact:true})).toBeVisible();
   expect((await value(admin.from("team_invites").select("status,decided_by").eq("id",delegated.id).single(),"Creator withdrawal")).decided_by).toBe(a.id);
   await b.page.goto(origin+"/teams/"+collabTeam);
-  await b.page.getByLabel("Registered participant").selectOption({label:collabGuest.name});
+  await b.page.getByLabel("Registered participant",{exact:true}).selectOption({label:collabGuest.name});
   await b.page.getByRole("button",{name:"Invite",exact:true}).click();
   await expect.poll(async()=>(await value(admin.from("team_invites").select("id").eq("team_id",collabTeam).eq("invitee_id",collabGuest.id).eq("status","pending"),"Expiry invite committed")).length).toBe(1);
   const delayed=await value(admin.from("team_invites").select("id,version").eq("team_id",collabTeam).eq("invitee_id",collabGuest.id).eq("status","pending").single(),"Expiry invitation");

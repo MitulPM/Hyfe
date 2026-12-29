@@ -24,7 +24,7 @@ export async function qualifySponsorPass2({origin,admin,owner,sponsor,otherOwner
  await expect(sponsor.page.getByRole("heading",{name:title,exact:true})).toBeVisible();
  expect(await sponsor.page.getByRole("button",{name:"Report delivered"}).count()).toBe(0);
  await block.getByText("Update deliverable",{exact:true}).click();
- await block.getByLabel("Organizer update").fill(note);
+ await block.getByLabel("Organizer update",{exact:true}).fill(note);
  await block.getByRole("button",{name:"Report delivered"}).click();
  await expect(block.locator(".carbon-status").getByText("Reported delivered",{exact:true})).toBeVisible();
  const row=await admin.from("sponsorship_deliverables").select("id,interest_id,status,version").eq("interest_id",interestId).eq("title",title).single();
