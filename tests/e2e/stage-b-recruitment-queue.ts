@@ -14,7 +14,7 @@ export async function assertInterviewQueueBrowser({origin,page,role,view,request
   await expect(row).toBeVisible();
   const exact=row.locator('a[href*="focus='+requestId+'"]');
   await expect(exact).toBeVisible();await exact.click();
-  expect(new URL(page.url()).searchParams.get("focus")).toBe(requestId);
+  await expect(page).toHaveURL(url=>url.pathname===base&&url.searchParams.get("focus")===requestId);
   const detail=page.locator('article[data-interview-id="'+requestId+'"]');
   await expect(detail).toBeVisible();await expect(detail.getByRole("link",{name:"Back to interviews"})).toBeVisible();
   if(view==="history"){await detail.getByText("Activity and safety",{exact:true}).click();await expect(detail.locator("ol li").first()).toBeVisible();}
