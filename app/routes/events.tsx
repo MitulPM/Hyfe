@@ -7,9 +7,14 @@ import {modeHref} from "../domain/workspace-mode";
 export const links=()=>[{rel:"preload",as:"image",href:"/hyfe-discovery.svg",fetchPriority:"high" as const}];
 export const meta=()=>[{title:"Discover hackathons | Hyfe"},{name:"description",content:"Browse published hackathons by location, format and registration window."}];
 export async function loader({request}:{request:Request}){
- const filters=parseDiscovery(new URL(request.url).searchParams);
+ const url=new URL(request.url),filters=parseDiscovery(url.searchParams);
  const pending=listPublishedEvents(request,{q:filters.q||undefined,city:filters.city||undefined,mode:filters.mode||undefined,window:filters.window,page:filters.page,limit:discoveryPageSize});
- const results=request.headers.get("Cookie")?.includes("auth-token")?await pending:pending;
+ // Defer only the untouched public document. On search/clear/paging, commit
+ // the new query result atomically rather than retaining a suspended route.
+ const isDocument=request.headers.get("Sec-Fetch-Dest")==="document";
+ const isUntouched=!url.searchParams.has("q")&&!url.searchParams.has("city")&&!url.searchParams.has("mode")&&!url.searchParams.has("window")&&!url.searchParams.has("page");
+ const canStream=isDocument&&isUntouched&&!request.headers.get("Cookie")?.includes("auth-token");
+ const results=canStream?pending:await pending;
  return {results,filters,now:Date.now()};
 }
 export default function Events(){
