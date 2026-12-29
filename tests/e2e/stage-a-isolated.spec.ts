@@ -450,6 +450,62 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   const controlHistory=await value(admin.from("hyfe_platform_control_history").select("event_publishing_enabled").order("version"),"Control audit");
   expect(controlHistory.map(x=>x.event_publishing_enabled)).toEqual([false,true]);
   console.log("STAGE_A_INCIDENT: independent operator pause and resume; no owner bypass, existing event retained, preserved draft publishable after recovery");
+  // Contextual report is evidence, not an automatic sanction. Exercise the
+  // normal operator UI and participant feedback after the rest of the journey.
+  await b.page.goto(origin+threadPath);
+  const messageCard=b.page.locator(".conversation-message").filter({hasText:"Ready to build "+run});
+  await messageCard.getByText("Safety options",{exact:true}).click();
+  await messageCard.getByLabel("Report this message privately").fill("Synthetic contextual safety report "+run);
+  await messageCard.getByRole("button",{name:"Send safety report"}).click();
+  await expect(b.page).toHaveURL(/\/support$/);
+  await expect(b.page.getByText("Synthetic contextual safety report "+run,{exact:true})).toBeVisible();
+  const report=await value(admin.from("support_requests").select("id").eq("reporter_id",b.id).eq("body","Synthetic contextual safety report "+run).single(),"Contextual report receipt");
+  expect((await value(admin.from("moderation_reports").select("reported_user_id,message_excerpt").eq("request_id",report.id).single(),"Scoped report evidence")).reported_user_id).toBe(a.id);
+  expect((await a.api.from("moderation_reports").select("request_id").eq("request_id",report.id)).data??[]).toEqual([]);
+  expect((await a.api.from("account_suspensions").select("suspended").eq("user_id",a.id)).data??[]).toEqual([]);
+  expect((await b.api.rpc("set_account_suspension",{p_user:a.id,p_version:0,p_suspended:true,p_reason:"Unprivileged"})).error).toBeTruthy();
+  await operator.page.goto(origin+"/support");
+  const incidentPanel=operator.page.locator(".dash-panel").filter({hasText:"Synthetic contextual safety report "+run});
+  await incidentPanel.getByRole("link",{name:"Review reported account"}).click();
+  await expect(operator.page.getByRole("heading",{name:a.name,exact:true})).toBeVisible();
+  await operator.page.getByLabel("Reason for decision").fill("Synthetic review restriction");
+  await operator.page.getByRole("button",{name:"Restrict account interactions"}).click();
+  await expect(operator.page.getByText("Account interactions restricted.",{exact:true})).toBeVisible();
+  await a.page.goto(origin+threadPath);
+  await expect(a.page.getByText("Account interactions restricted",{exact:true})).toBeVisible();
+  await expect(a.page.getByText("Ready to build "+run,{exact:true})).toBeVisible();
+  await a.page.getByRole("textbox",{name:"Message"}).fill("Restricted send "+run);
+  await a.page.getByRole("button",{name:"Send",exact:true}).click();
+  await expect(a.page.getByText(/Account interactions are restricted/)).toBeVisible();
+  expect((await a.api.rpc("register_my_event",{p_event_id:pausedEvent.id})).error?.message).toMatch(/Account interactions are restricted/);
+  expect((await a.api.rpc("create_my_team_task",{p_team:teamId,p_key:randomUUID(),p_title:"Restricted task",p_assignee:null})).error?.message).toMatch(/Account interactions are restricted/);
+  await a.page.goto(origin+"/support");
+  await a.page.getByLabel("What is this about?").selectOption("access");
+  await a.page.getByLabel("Describe the issue").fill("Synthetic appeal "+run);
+  await a.page.getByRole("button",{name:"Send request"}).click();
+  await expect(a.page.getByText("Synthetic appeal "+run,{exact:true})).toBeVisible();
+  await operator.page.goto(origin+"/app/settings/approvals");
+  await operator.page.getByLabel("Exact account email").fill(a.email);
+  await operator.page.getByRole("button",{name:"Find account"}).click();
+  await expect(operator.page.getByText(/Interactions restricted/)).toBeVisible();
+  await operator.page.getByLabel("Reason for decision").fill("Synthetic appeal reviewed");
+  await operator.page.getByRole("button",{name:"Restore account interactions"}).click();
+  await expect(operator.page.getByText("Account interactions restored.",{exact:true})).toBeVisible();
+  await register(a,pausedEvent.slug);
+  const soloTeam=await value(a.api.rpc("create_event_team",{p_event_id:pausedEvent.id,p_name:"Solo team "+run}),"Solo team");
+  await a.page.goto(origin+"/teams/"+soloTeam);
+  await a.page.getByText("Leave team",{exact:true}).click();
+  await a.page.getByRole("button",{name:"Confirm leave team"}).click();
+  await expect(a.page).toHaveURL(/\/teams$/);
+  expect((await value(admin.from("teams").select("archived_at,updated_at").eq("id",soloTeam).single(),"Last member archived")).archived_at).not.toBeNull();
+  await a.page.goto(origin+threadPath);
+  await a.page.getByRole("textbox",{name:"Message"}).fill("Restored send "+run);
+  await a.page.getByRole("button",{name:"Send",exact:true}).click();
+  await expect(a.page.getByText("Restored send "+run,{exact:true})).toBeVisible();
+  const safetyHistory=await value(admin.from("account_suspension_history").select("suspended").eq("user_id",a.id).order("version"),"Restriction audit");
+  expect(safetyHistory.map(r=>r.suspended)).toEqual([true,false]);
+  console.log("STAGE_A_MODERATION: contextual private report, independent review, restriction and restore, preserved messages/support, last-member archive.");
+
 
 
 

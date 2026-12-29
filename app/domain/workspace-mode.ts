@@ -12,7 +12,7 @@ export const modeInfo={
 export function parseMode(value:unknown):WorkspaceMode|null{return typeof value==="string"&&workspaceModes.includes(value as WorkspaceMode)?value as WorkspaceMode:null;}
 export function initialKind(mode:WorkspaceMode):Exclude<IdentityKind,"organizer"> {return mode==="recruiter"||mode==="sponsor"?mode:"student";}
 export function isStudent(kind:unknown){return kind==="student"||kind==="organizer";}
-export type ModeAccount={name:string;roles:string[];identityKind:IdentityKind|null;adultAttested?:boolean};
+export type ModeAccount={name:string;roles:string[];identityKind:IdentityKind|null;adultAttested?:boolean;restricted?:boolean};
 export function mayUseMode(account:ModeAccount,mode:WorkspaceMode){
  if(mode==="participant")return isStudent(account.identityKind);
  if(mode==="organizer")return isStudent(account.identityKind)&&account.roles.includes("organizer");
