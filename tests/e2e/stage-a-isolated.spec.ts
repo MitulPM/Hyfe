@@ -536,6 +536,14 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   const listing=Array.from({length:22},(_,i)=>({...reference,owner_id:owner.id,slug:"qa-discover-"+run+"-"+i,title:"QA Discovery "+run+" "+i,summary:"Disposable catalogue",city:"Synthetic Discovery",mode:"online",capacity:8,published_at:new Date().toISOString()}));
   await value(admin.from("events").insert(listing),"Disposable published catalogue");
   await b.page.goto(origin+"/events");
+  // Observe the live mounted form continuously across client navigations,
+  // including a delayed network response; not just a settled screenshot.
+  await b.page.evaluate(()=>{
+    const w=window as Window & {hyfeMaxDiscoveryForms?:number;hyfeDiscoveryObserver?:MutationObserver};
+    const sample=()=>{w.hyfeMaxDiscoveryForms=Math.max(w.hyfeMaxDiscoveryForms??0,document.querySelectorAll("form.discovery-search-filters").length);};
+    w.hyfeMaxDiscoveryForms=0;sample();w.hyfeDiscoveryObserver=new MutationObserver(sample);w.hyfeDiscoveryObserver.observe(document.body,{childList:true,subtree:true});
+  });
+  await b.page.route(url=>url.pathname==="/events.data",async route=>{await new Promise(resolve=>setTimeout(resolve,300));await route.continue();});
   await b.page.getByLabel("Search events").fill("QA Discovery "+run);
   await b.page.getByLabel("Location").fill("Synthetic Discovery");
   await b.page.getByLabel("Format").selectOption("online");
@@ -550,6 +558,12 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await expect(b.page.getByLabel("Search events")).toHaveValue("QA Discovery "+run);
   await b.page.getByRole("link",{name:"Previous",exact:true}).click();
   await expect(b.page.getByText("Showing 1–20 · more available",{exact:true})).toBeVisible();
+  await expect(b.page.locator("form.discovery-search-filters")).toHaveCount(1);
+  await expect(b.page.getByRole("button",{name:"Find events",exact:true})).toBeEnabled();
+  await expect(b.page.locator(".event-discovery-card")).toHaveCount(20);
+  const maxForms=await b.page.evaluate(()=>{const w=window as Window & {hyfeMaxDiscoveryForms?:number;hyfeDiscoveryObserver?:MutationObserver};w.hyfeDiscoveryObserver?.disconnect();return w.hyfeMaxDiscoveryForms;});
+  expect(maxForms).toBe(1);
+  await b.page.unrouteAll({behavior:"wait"});
   await b.page.screenshot({path:testInfo.outputPath("discovery-populated-mobile.png"),fullPage:false});
   console.log("STAGE_A_ATTENTION: scoped immutable inbox receipts, mixed-owner denial, unread pagination, stable discovery paging and compound filters.");
   const tied=await draft(owner,"QA Tied Project Outcomes "+run,10,true);await publish(owner,tied.id);
@@ -608,6 +622,33 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await expect(publicPage.getByText("70.00",{exact:true})).toBeVisible();
   await publicPage.screenshot({path:testInfo.outputPath("real-multi-project-tie.png"),fullPage:true});
   console.log("STAGE_A_COCKPIT: exact project receipt links and schedule, three real submitted projects, tied ranking, revoked judge denied, historical assessments retained, eligible provenance only.");
+  // Anonymous production streaming is distinct from the signed-in loader.
+  // Match the reported real user search: Format Online, When Upcoming.
+  await publicPage.goto(origin+"/events");
+  await expect(publicPage.locator("form.discovery-search-filters")).toHaveCount(1);
+  await publicPage.evaluate(()=>{
+    const w=window as Window & {hyfeMaxDiscoveryForms?:number;hyfeDiscoveryObserver?:MutationObserver};
+    const sample=()=>{w.hyfeMaxDiscoveryForms=Math.max(w.hyfeMaxDiscoveryForms??0,document.querySelectorAll("form.discovery-search-filters").length);};
+    w.hyfeMaxDiscoveryForms=0;sample();w.hyfeDiscoveryObserver=new MutationObserver(sample);w.hyfeDiscoveryObserver.observe(document.body,{childList:true,subtree:true});
+  });
+  await publicPage.route(url=>url.pathname==="/events.data",async route=>{await new Promise(resolve=>setTimeout(resolve,300));await route.continue();});
+  await publicPage.getByLabel("Format").selectOption("online");
+  await publicPage.getByLabel("When").selectOption("upcoming");
+  await publicPage.getByRole("button",{name:"Find events",exact:true}).click();
+  await expect(publicPage).toHaveURL(/mode=online.*window=upcoming/);
+  await expect(publicPage.getByRole("button",{name:"Find events",exact:true})).toBeEnabled();
+  await expect(publicPage.locator("form.discovery-search-filters")).toHaveCount(1);
+  await expect(publicPage.getByLabel("Format")).toHaveValue("online");
+  await expect(publicPage.getByLabel("When")).toHaveValue("upcoming");
+  await publicPage.getByRole("link",{name:"Clear filters",exact:true}).click();
+  await expect(publicPage.getByLabel("Format")).toHaveValue("");
+  await expect(publicPage.getByLabel("When")).toHaveValue("");
+  await expect(publicPage.locator("form.discovery-search-filters")).toHaveCount(1);
+  const maxPublicForms=await publicPage.evaluate(()=>{const w=window as Window & {hyfeMaxDiscoveryForms?:number;hyfeDiscoveryObserver?:MutationObserver};w.hyfeDiscoveryObserver?.disconnect();return w.hyfeMaxDiscoveryForms;});
+  expect(maxPublicForms).toBe(1);
+  await publicPage.unrouteAll({behavior:"wait"});
+  console.log("STAGE_A_SINGLE_SEARCH: one form throughout delayed signed-in and anonymous client navigation, filter selection and clear.");
+
 
 
 
