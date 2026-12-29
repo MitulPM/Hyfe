@@ -25,7 +25,7 @@ export async function qualifyReviewedEvidenceBrowser({origin,admin,owner,candida
   const ready=candidate.page.locator('article[data-submission-id="'+submissionId+'"]');
   await expect(ready.getByRole("heading",{name:privateTitle,exact:true})).toBeVisible();await ready.getByRole("button",{name:"Share project evidence"}).click();
   const share=candidate.page.getByRole("dialog",{name:"Share project evidence"});await expect(share).toBeVisible();
-  const form=share.locator("form").filter({has:share.locator('input[name="submission"][value="'+submissionId+'"]')});
+  const form=share.locator("form");await expect(form).toHaveCount(1);await expect(form.locator('input[name="submission"]')).toHaveValue(submissionId);
   await form.getByLabel("Public-safe project label",{exact:true}).fill(label);await form.getByRole("checkbox").check();await form.getByRole("button",{name:"Request review"}).click();await expect(candidate.page.getByText("Evidence sent to your event organizer for review.")).toBeVisible();await expect(share).toHaveCount(0);
   const evidence=await value(admin.from("reviewed_talent_evidence").select("id,state,submission_version,outcome_id").eq("candidate_id",candidate.id).eq("submission_id",submissionId).single(),"Persisted participant request");expect(evidence.state).toBe("pending");
   await assertOwnerEvidenceReceiptBrowser({origin,page:owner.page,eventId,label});
