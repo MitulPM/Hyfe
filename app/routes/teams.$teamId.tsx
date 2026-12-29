@@ -12,6 +12,7 @@ import { inviteToTeam, createTeamTask, completeTeamTask } from "../server/comman
 import {inviteHref} from "../domain/team-invitations";
 import {EventNavigation} from "../components/event-navigation";
 import {useReceiptForm} from "../components/use-receipt-form";
+import {useServerClock} from "../components/use-server-clock";
 import { requireAuth,hasRole } from "../server/auth";
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "../components/ui/card";
@@ -24,11 +25,11 @@ export const loader = async ({ request, params }: { request: Request; params: Re
 	const auth=await requireAuth(request);
 	const { team, error } = await getTeamById(request, params.teamId!);
 	if (error || !team) {
-		return { team: null, error: error || "Team not found" };
+		return { team: null, error: error || "Team not found", now:Date.now() };
 	}
 	const {data,error:candidateError}=await createClient(request).rpc("list_team_invite_candidates",{p_team_id:params.teamId!});
 	const owner=team.events?.owner_id===auth.user!.id&&hasRole(auth.profile,"organizer");
- return {team,owner,error:null,userId:auth.user!.id,candidates:data??[],candidateError:candidateError?.message??null,taskKey:crypto.randomUUID()};
+ return {team,owner,error:null,userId:auth.user!.id,candidates:data??[],candidateError:candidateError?.message??null,taskKey:crypto.randomUUID(),now:Date.now()};
 };
 
 export const action = async ({ request, params }: ActionFunctionArgs) => {
@@ -71,12 +72,13 @@ export const action = async ({ request, params }: ActionFunctionArgs) => {
 };
 
 export default function TeamDetail() {
-	const { team, owner, error, candidates, candidateError, userId,taskKey } = useLoaderData() as {
+	const { team, owner, error, candidates, candidateError, userId,taskKey,now:serverNow } = useLoaderData() as {
 		team: any;
-		error: string | null; candidates?:{user_id:string;display_name:string}[]; candidateError?:string|null;userId?:string;taskKey?:string;owner?:boolean;
+		error: string | null; candidates?:{user_id:string;display_name:string}[]; candidateError?:string|null;userId?:string;taskKey?:string;owner?:boolean;now:number;
 	};
 	const actionData = useActionData() as { error?: string } | undefined;
  const taskForm=useReceiptForm(taskKey,actionData?.error);
+ const now=useServerClock(serverNow,[team?.events?.ends_at]);
 
 	if (error || !team) {
 		return (
@@ -98,7 +100,7 @@ export default function TeamDetail() {
  const myMembership=members.find((m:{user_id:string;id:string})=>m.user_id===userId); const isMember=!!myMembership;
 	const event = team.events as { slug: string; title: string; judging_enabled?:boolean;cancelled_at?:string|null;ends_at?:string|null } | undefined;
 
-	const canWork=isMember&&!event?.cancelled_at,canInvite=canWork&&!team.archived_at&&(!event?.ends_at||Date.parse(event.ends_at)>Date.now());
+	const canWork=isMember&&!event?.cancelled_at,canInvite=canWork&&!team.archived_at&&(!event?.ends_at||Date.parse(event.ends_at)>now);
 	return (
 		<div className="min-h-screen flex flex-col">
 

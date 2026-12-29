@@ -5,7 +5,7 @@ import SponsorInterests from "../routes/stage-b-sponsor-interests";
 import SponsorRoom from "../routes/stage-b-sponsor-room";
 import SponsorOwner from "../routes/stage-b-sponsor-owner";
 import SponsorReport from "../routes/stage-b-sponsor-report";
-import {amount,currency,version,uuid,note,roomLink,type Entry,type Package,type Interest,type Room,type Status,type Total,type Report,type Deliverable,type Deliverables} from "../domain/stage-b-sponsor";
+import {amount,currency,version,uuid,note,roomLink,type Entry,type Package,type Interest,type Room,type Status,type Total,type Report,type Deliverable,type Deliverables,queueFor,queueView,pageCursor,type PackageInterests} from "../domain/stage-b-sponsor";
 import type {WorkspaceMode} from "../domain/workspace-mode";
 import {labId,labNow,notice,personas,type LabEvent,type LabState} from "./state";
 
@@ -48,7 +48,9 @@ export function sponsorshipLabRoutes(state:LabState,mode:WorkspaceMode):RouteObj
   lab.receipts.set(mode+":"+str(form,"request_key"),{input:JSON.stringify([scope,Object.fromEntries(form)]),destination});return redirect(destination);
  }
  const packages=(id:string)=>lab.packages.filter(p=>p.event_id===id);
- const interestList=(request:Request,id?:string)=>{const after=new URL(request.url).searchParams.get("after");return lab.rooms.filter(r=>(!id||r.interest.event_id===id)&&(!after||r.interest.id>after)).map(project).sort((a,b)=>a.id.localeCompare(b.id)).slice(0,26)};
+ const interests=(id?:string)=>lab.rooms.filter(r=>!id||r.interest.event_id===id).map(project);
+ const queue=(request:Request,id?:string)=>{const search=new URL(request.url).searchParams;return queueFor(interests(id),queueView(search),pageCursor(search,"interest"));};
+ const ledgerPage=(request:Request,entries:LedgerEntry[])=>{const cursor=pageCursor(new URL(request.url).searchParams,"ledger");return entries.filter(e=>!cursor||e.created_at<cursor.before||e.created_at===cursor.before&&e.id<cursor.beforeId).sort((a,b)=>b.created_at.localeCompare(a.created_at)||b.id.localeCompare(a.id)).slice(0,26);};
  const roomLoader=({request,params}:LoaderFunctionArgs)=>{
   const locationOwner=new URL(request.url).pathname.startsWith("/organize/");if(locationOwner!==owner)throw missing();
   const r=selectRoom(params.interestId,params.eventId),i=project(r),e=event(i.event_id);
@@ -57,7 +59,7 @@ export function sponsorshipLabRoutes(state:LabState,mode:WorkspaceMode):RouteObj
   const messages=r.messages.filter(m=>!before||m.created_at<before||m.created_at===before&&m.id<(beforeId??"")).sort((a,b)=>b.created_at.localeCompare(a.created_at)||b.id.localeCompare(a.id));
   const room:Room={interest:i,direction:owner?"organizer":"sponsor",can_contact,can_decide:can_contact&&activeEvent(e)&&packages(i.event_id).some(p=>p.id===i.package_id&&p.active),history:[...r.history],messages:messages.slice(0,41)};
   const deliverables:Deliverables={can_manage:owner&&i.status==="accepted"&&can_contact,items:[...r.deliverables]};
-  return {room,key:labId(),messageKey:labId(),deliverables,deliveryKey:labId(),deliveryKeys:Object.fromEntries(r.deliverables.map(d=>[d.id,labId()]))};
+  return {room,key:labId(),messageKey:labId(),deliverables,recentEntries:owner?lab.entries.filter(e=>e.interest_id===i.id).slice().reverse().slice(0,26):[],recentEntriesUnavailable:false,deliveryKey:labId(),spendKey:labId(),deliveryKeys:Object.fromEntries(r.deliverables.map(d=>[d.id,labId()]))};
  };
  const roomAction=async({request,params}:ActionFunctionArgs)=>{
   const locationOwner=new URL(request.url).pathname.startsWith("/organize/");if(locationOwner!==owner)throw missing();
@@ -65,7 +67,12 @@ export function sponsorshipLabRoutes(state:LabState,mode:WorkspaceMode):RouteObj
   if(intent==="block"){lab.blocked=true;return redirect(destination);}
   const old=replay(f,i.id);if(old)return old;
   const canContact=!lab.blocked&&!e?.cancelled_at&&!!e?.published_at&&(open(i.status)||i.status==="accepted");
-  if(intent==="deliverable_create"){
+  if(intent==="room_spend"){
+   const a=amount.safeParse(str(f,"amount")),c=currency.safeParse(str(f,"currency")),kind=str(f,"kind"),description=str(f,"description");
+   if(!owner||i.status!=="accepted"||!canContact||!a.success||a.data<=0||!c.success||c.data!==i.package_snapshot.currency||!["planned","spent"].includes(kind)||!description||description.length>500)return err("Invalid relationship amount.");
+   lab.entries.push({id:labId(),event_id:i.event_id,interest_id:i.id,kind:kind as Entry["kind"],amount_minor:a.data,currency:c.data,description,created_at:time()});
+   return remember(f,i.id,destination);
+  }else if(intent==="deliverable_create"){
    const title=str(f,"delivery_title"),description=str(f,"delivery_description"),due=str(f,"delivery_due"),now=time();
    if(!owner||i.status!=="accepted"||!canContact||!title||title.length>120||!description||description.length>500||(due&&!/^\d{4}-\d{2}-\d{2}$/.test(due))||r.deliverables.length>=100)return err("Invalid or unavailable deliverable.");
    r.deliverables.push({id:labId(),title,description,due_on:due||null,status:"planned",version:1,created_at:now,updated_at:now,history:[{version:1,status:"planned",note:"Organizer recorded a planned deliverable",recorded_at:now}]});
@@ -96,7 +103,8 @@ export function sponsorshipLabRoutes(state:LabState,mode:WorkspaceMode):RouteObj
   }},
   {path:"sponsor/events/:eventId",Component:SponsorEvent,loader:({params})=>{
    const e=sponsorEvent(params.eventId),visible=packages(e.id).filter(p=>p.active);
-   return {event:{...e,packages:visible},keys:Object.fromEntries(visible.map(p=>[p.id,labId()]))};
+   const existing:PackageInterests=Object.fromEntries(lab.rooms.filter(r=>r.interest.event_id===e.id&&(open(r.interest.status)||r.interest.status==="accepted")).map(r=>[r.interest.package_id,{interest_id:r.interest.id,status:r.interest.status}]));
+   return {event:{...e,packages:visible},existing,keys:Object.fromEntries(visible.map(p=>[p.id,labId()]))};
   },action:async({request,params})=>{
    const e=sponsorEvent(params.eventId),f=await request.formData(),p=packages(e.id).find(p=>p.id===str(f,"package_id")),v=version.safeParse(str(f,"version")),n=note.safeParse(str(f,"note"));
    const old=replay(f,e.id);if(old)return old;
@@ -106,13 +114,13 @@ export function sponsorshipLabRoutes(state:LabState,mode:WorkspaceMode):RouteObj
    lab.rooms.push({interest,deliverables:[],history:[{version:1,from_status:null,to_status:"pending",reason:"Interest expressed",recorded_at:now,actor:"sponsor"}],messages:[{id:labId(),body:n.data,created_at:now,sender:"sponsor"}]});
    notice(state,"organizer","sponsor_interest","sponsorship_interest",id);return remember(f,e.id,roomLink(id));
   }},
-  {path:"sponsor/interests",Component:SponsorInterests,loader:({request})=>{if(!sponsor)throw missing();return {items:interestList(request)}}},
+  {path:"sponsor/interests",Component:SponsorInterests,loader:({request})=>{if(!sponsor)throw missing();return {queue:queue(request)}}},
   {path:"sponsor/interests/:interestId",Component:SponsorRoom,loader:roomLoader,action:roomAction},
   {path:"organize/events/:eventId/sponsorship/:interestId",Component:SponsorRoom,loader:roomLoader,action:roomAction},
   {path:"organize/sponsorship/:interestId",Component:SponsorRoom,loader:roomLoader,action:roomAction},
   {path:"organize/events/:eventId/sponsorship",Component:SponsorOwner,loader:({request,params})=>{
    const e=ownEvent(params.eventId),entries=lab.entries.filter(x=>x.event_id===e.id);
-   return {view:{event:e,enabled:true,packages:packages(e.id),interests:interestList(request,e.id),totals:sums(entries),entries:[...entries].reverse().slice(0,100)},createKey:labId(),spendKey:labId()};
+   return {view:{event:e,enabled:true,packages:packages(e.id),interests:interests(e.id).slice(0,26),totals:sums(entries),entries:[...entries].reverse().slice(0,100)},queue:queue(request,e.id),ledgerEntries:ledgerPage(request,entries),ledgerUnavailable:false,createKey:labId(),spendKey:labId(),now:Date.now()};
   },action:async({request,params})=>{
    const e=ownEvent(params.eventId),f=await request.formData(),intent=str(f,"intent"),destination=`/organize/events/${e.id}/sponsorship`;
    if(intent==="archive"){
@@ -132,11 +140,11 @@ export function sponsorshipLabRoutes(state:LabState,mode:WorkspaceMode):RouteObj
    }else return err("Invalid action.");
    return remember(f,e.id,destination);
   }},
-  {path:"sponsor/reports/:interestId",Component:SponsorReport,loader:({params})=>{
+  {path:"sponsor/reports/:interestId",Component:SponsorReport,loader:({params,request})=>{
    if(!sponsor)throw missing();const r=selectRoom(params.interestId),i=project(r),e=event(i.event_id),entries=lab.entries.filter(x=>x.event_id===i.event_id&&x.interest_id===i.id);
    let o:Report["published_outcome"]=null;
    if(e?.published_at&&!e.cancelled_at){const j=state.judging[e.id]?.publications[0],s=state.snapshots[e.id];if(e.judging_enabled&&j)o={kind:"judged",version:j.publication_version,published_at:j.published_at,registrations:j.payload.registrations,teams:j.payload.teams,submitted_projects:j.payload.submitted_projects};else if(!e.judging_enabled&&s)o={kind:"unjudged",version:s.event_version,published_at:s.published_at,registrations:s.registrations,teams:s.teams,submitted_projects:s.submitted_projects};}
-   const report:Report={interest:i,published_outcome:o,totals:sums(entries),entries:[...entries].reverse().slice(0,100)};return {...report,deliverables:{can_manage:false,items:[...r.deliverables]}};
+   const report:Report={interest:i,published_outcome:o,totals:sums(entries),entries:ledgerPage(request,entries)};return {...report,ledgerUnavailable:false,deliverables:{can_manage:false,items:[...r.deliverables]}};
   }},
  ];
 }

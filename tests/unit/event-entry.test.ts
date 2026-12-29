@@ -89,7 +89,7 @@ describe("actual event entry UI",()=>{
   expect(html).not.toContain('/login/sponsor?event=');
  });
  const now=Date.now(),event={title:"Synthetic event",id:"event-id",slug,mode:"online",timezone:"UTC",capacity:5,team_min:1,team_max:3,starts_at:new Date(now+60000).toISOString(),ends_at:new Date(now+120000).toISOString(),registration_opens_at:new Date(now-60000).toISOString(),registration_closes_at:new Date(now+30000).toISOString()};
- const data={event,registration:null,error:null,regError:null,signedIn:false,isOwner:false,isSponsor:false,participantEligible:false,needsAdultConfirmation:false,workspace:null};
+ const data={now,event,registration:null,error:null,regError:null,signedIn:false,isOwner:false,isSponsor:false,participantEligible:false,needsAdultConfirmation:false,workspace:null};
  const eventHtml=(x:Record<string,unknown>)=>renderRoute("/events/:slug",EventDetail,"/events/"+slug,{...data,...x});
  it("renders contextual signup only when event registration is open",()=>{
   expect(eventHtml({})).toContain('href="/login/participant?event='+slug+'"');

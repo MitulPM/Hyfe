@@ -5,6 +5,7 @@ import {getWorkspaceData} from "../server/queries/workspace";
 import {requireWorkspaceMode} from "../server/auth/workspace";
 import {Heading,Notice,Row} from "../components/workspace-ui";
 import {submissionWindowAvailable,formatMilestone} from "../domain/event-journey";
+import {useServerClock} from "../components/use-server-clock";
 export async function loader({request}:{request:Request}){
  await requireWorkspaceMode(request,"participant");const data=await getWorkspaceData(request,["teams"]);
  if(!data.teams.length||data.errors.teams)return {teams:data.teams,submissions:[],unavailable:data.errors.teams,history:[],historyError:false,moreHistory:false,now:data.now};
@@ -16,7 +17,7 @@ export async function loader({request}:{request:Request}){
  return {teams:data.teams,submissions:result.data??[],unavailable:!!result.error,history:(history.data??[]).slice(0,50),historyError:!!history.error,moreHistory:(history.data??[]).length>50,now:data.now};
 }
 export default function Projects(){
- const d=useLoaderData<typeof loader>(),now=d.now??Date.now();
+ const d=useLoaderData<typeof loader>(),now=useServerClock(d.now,d.teams.map(t=>t.events?.submission_deadline));
  const active=d.submissions.filter(s=>s.status==="draft"||s.status==="submitted"),history=d.history??d.submissions.filter(s=>s.status==="withdrawn");
  return <section className="dashboard"><Heading title="Your projects" description="Work in progress and submissions from teams you belong to."/>
  <section className="overview-section"><header><h2>Team projects</h2></header><div className="dash-panel">{d.unavailable?<Notice title="Projects couldn’t load" description="Refresh to retrieve your team and project records."/>:!d.teams.length?<Notice title="A project starts with a team" description="Join an event and form or accept a team before starting a submission." href="/events" label="Explore events" icon={Code2}/>:d.teams.map(t=>{

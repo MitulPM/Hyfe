@@ -13,3 +13,13 @@ describe("closed relationship release gate",()=>{
   expect(notificationDestination({type:"sponsor_interest",resource_type:"sponsorship_interest",resource_id:"//bad"},"sponsor").href).toBe(null);
  });
 });
+
+describe("evidence notifications",()=>{
+ const id="00000000-0000-4000-8000-000000000123";
+ it("links to the exact scoped review without adding identities or private labels",()=>{
+  expect(notificationDestination({type:"talent_evidence_requested",resource_type:"talent_evidence_review",resource_id:id},"participant")).toEqual({label:"Project evidence awaiting review",href:`/organize/events/${id}/talent-evidence?view=pending`});
+  expect(notificationDestination({type:"talent_evidence_decided",resource_type:"talent_evidence",resource_id:id},"organizer")).toEqual({label:"Project evidence review updated",href:`/app/talent-evidence?focus=${id}`});
+  expect(notificationDestination({type:"talent_evidence_decided",resource_type:"talent_evidence",resource_id:"//external.example"}).href).toBeNull();
+  expect(notificationDestination({type:"talent_evidence_decided",resource_type:"talent_evidence_review",resource_id:id}).href).toBeNull();
+ });
+});

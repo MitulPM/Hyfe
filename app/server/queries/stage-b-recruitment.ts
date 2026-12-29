@@ -1,5 +1,5 @@
 import {createClient} from "../db/supabase/server";
-import {talentPage,interviewPage,mutationError,safeId,requestIsSameSite} from "../../domain/stage-b-recruitment";
+import {talentPage,interviewQueuePage,parseInterviewQueue,mutationError,safeId,requestIsSameSite} from "../../domain/stage-b-recruitment";
 import {z} from "zod";
 import {getRelationshipCapabilities} from "./relationship-capabilities";
 export async function recruitingEnabled(request:Request){return (await getRelationshipCapabilities(request)).recruiting;}
@@ -11,10 +11,10 @@ export async function loadTalent(request:Request,filters:{query?:string;event?:s
  return {enabled,items:parsed.success?parsed.data.items:[],next_after:parsed.success?parsed.data.next_after:null,error:!error&&parsed.success?null:"Talent is temporarily unavailable."};
 }
 export async function loadInterviews(request:Request){
- const url=new URL(request.url);
- const {data,error}=await createClient(request).rpc("list_my_interview_requests",{p_after:safeId(url.searchParams.get("after")),p_request:safeId(url.searchParams.get("focus")),p_limit:25});
- const parsed=interviewPage.safeParse(data);
- return {items:parsed.success?parsed.data.items:[],next_after:parsed.success?parsed.data.next_after:null,error:!error&&parsed.success?null:"Interview history is temporarily unavailable.",focused:!!url.searchParams.get("focus")};
+ const filters=parseInterviewQueue(new URL(request.url).searchParams);
+ const {data,error}=await createClient(request).rpc("list_my_interview_queue",{p_filter:filters.view,p_after_start:filters.cursor?.start??null,p_after_id:filters.cursor?.id??null,p_request:filters.focus,p_limit:25});
+ const parsed=interviewQueuePage.safeParse(data);
+ return {items:parsed.success?parsed.data.items:[],counts:parsed.success?parsed.data.counts:null,next_after:parsed.success?parsed.data.next_after:null,error:!error&&parsed.success?null:"Interview history is temporarily unavailable.",focused:!!filters.focus,view:filters.view};
 }
 export async function changeInterview(request:Request){
  if(!requestIsSameSite(request))return {error:"Invalid request."};

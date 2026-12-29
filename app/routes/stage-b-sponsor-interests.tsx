@@ -1,7 +1,8 @@
 import {Link,useLoaderData,type LoaderFunctionArgs} from "react-router";
-import {Heading,Notice,Row} from "../components/workspace-ui";
+import {Heading} from "../components/workspace-ui";
+import {SponsorQueue} from "../components/stage-b-sponsor-queue";
 import {sponsorDb,headers,unavailable} from "../server/stage-b-sponsor";
-import {afterCursor,uuid,labelStatus,roomLink,type Interest} from "../domain/stage-b-sponsor";
+import {queueView,pageCursor,cursorQuery,type Queue} from "../domain/stage-b-sponsor";
 export {headers};
-export async function loader({request}:LoaderFunctionArgs){const db=await sponsorDb(request,"sponsor"),after=uuid.safeParse(new URL(request.url).searchParams.get("after"));const {data,error}=await db.rpc("my_sponsorship_interests",{p_after:after.success?after.data:null});if(error)throw unavailable();return {items:(data??[]) as Interest[]};}
-export default function Interests(){const {items}=useLoaderData<typeof loader>();const next=afterCursor(items);return <section className="dashboard"><Heading title="Your sponsorship interests" description="Follow organizer responses, private conversations and reported outcomes." action={<Link className="ButtonTrigger" to="/sponsor/events">Explore events</Link>}/>{items.length?<section className="overview-section"><div className="overview-list">{items.slice(0,25).map(i=><Row key={i.id} title={i.event_title} detail={`${i.package_snapshot.name} · ${labelStatus(i.status)} · ${i.counterpart_name}`} to={roomLink(i.id)}/>)}</div>{next&&<Link className="workspace-secondary" to={`?after=${next}`}>Next interests</Link>}</section>:<Notice title="No interests yet" description="When you express interest in an event package, its private room appears here." href="/sponsor/events" label="Explore opportunities"/>}</section>}
+export async function loader({request}:LoaderFunctionArgs){const db=await sponsorDb(request,"sponsor"),search=new URL(request.url).searchParams;const {data,error}=await db.rpc("my_sponsorship_interest_queue",{p_view:queueView(search),...cursorQuery(pageCursor(search,"interest"))});if(error||!data)throw unavailable();return {queue:data as Queue};}
+export default function Interests(){const {queue}=useLoaderData<typeof loader>();return <section className="dashboard"><Heading title="Your sponsorship interests" description="Review the organizer's response and continue accepted relationships." action={<Link className="ButtonTrigger" to="/sponsor/events">Explore events</Link>}/><section className="overview-section"><SponsorQueue queue={queue}/></section></section>}

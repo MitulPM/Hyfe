@@ -45,6 +45,12 @@ export async function qualifySponsorship(db){
  await actor(4);const other=await val(express(24));await deny(`SELECT public.my_sponsorship_room('${i}')`,/Room unavailable/);
  await actor(2);await deny(`SELECT public.my_sponsorship_report('${i}')`,/Report unavailable/);
  assert.deepEqual(await val("SELECT public.my_sponsorship_interests() v"),[]);
+ await actor(3);
+ const ownExisting=await val(`SELECT public.my_sponsor_package_interests('${uid(10)}') v`);
+ assert.deepEqual(ownExisting[pk],{interest_id:i,status:'pending'});
+ assert.equal((await val("SELECT public.my_sponsorship_interest_queue(NULL,'review') v")).counts.review_count,1);
+ await actor(2);await deny(`SELECT public.my_sponsorship_interest_queue('${uid(10)}')`,/Event unavailable/);
+ await deny(`SELECT public.my_sponsorship_ledger_page('${uid(10)}')`,/Ledger unavailable/);
  await actor(1);let room=await val(`SELECT public.my_sponsorship_room('${i}') v`);assert.equal(room.direction,'organizer');assert.equal(room.messages[0].body,'Interested');assert.equal(room.history.length,1);
  const decision=(id,v,key,status)=>`SELECT public.decide_my_sponsorship_interest('${id}',${v},'${uid(key)}','${status}','Owner reviewed') v`;
  assert.equal(await val(decision(i,1,25,'in_discussion')),2);
@@ -88,7 +94,29 @@ export async function qualifySponsorship(db){
  await deny(send(37),/not enabled/);
  await actor(1);assert.equal((await val(`SELECT public.my_organizer_sponsorship('${uid(10)}') v`)).totals[0].spent_minor,2750);
  await admin();
- console.log("Stage B sponsorship verified: gate, scoped immutable proposal, idempotency, stale decision, private message/block, own relationship reporting, no spend on acceptance; scoped deliverable history and blocked mutation");
+ // Deliberate high-volume disposable records exercise pagination/tie-breakers;
+ // these are fixture rows, not evidence of real customer activity.
+ await db.exec(`INSERT INTO public.spend_ledger_entries(event_id,interest_id,recorded_by,request_key,kind,amount_minor,currency,description,created_at)
+ SELECT '${uid(10)}','${i}','${uid(1)}',gen_random_uuid(),'spent',1,'INR','Paging fixture',TIMESTAMPTZ '2020-01-01' FROM generate_series(1,27)`);
+ await db.exec(`WITH packages AS (
+ INSERT INTO public.sponsorship_packages(event_id,name,description,indicative_amount_minor,currency,created_by,request_key)
+ SELECT '${uid(10)}','Paging package '||n,'Synthetic pagination',100,'INR','${uid(1)}',gen_random_uuid() FROM generate_series(1,27) n RETURNING *
+ ) INSERT INTO public.sponsorship_interests(event_id,package_id,package_version,package_snapshot,sponsor_id,owner_id,request_key,initial_note,updated_at)
+ SELECT event_id,id,version,hyfe_private.sponsorship_package_projection(packages),'${uid(3)}','${uid(1)}',gen_random_uuid(),'Paging fixture',TIMESTAMPTZ '2020-01-01' FROM packages`);
+ await actor(3);
+ const firstQ=await val("SELECT public.my_sponsorship_interest_queue(NULL,'review') v");assert.deepEqual(firstQ.counts,{all_count:28,review_count:27,accepted_count:1,closed_count:0});assert.equal(firstQ.items.length,26);
+ const qLast=firstQ.items[24],secondQ=await val(`SELECT public.my_sponsorship_interest_queue(NULL,'review','${qLast.updated_at}','${qLast.id}') v`);assert.equal(secondQ.items.length,2);
+ assert.equal(new Set([...firstQ.items.slice(0,25),...secondQ.items].map(x=>x.id)).size,27);
+ const ledger=await val(`SELECT public.my_sponsorship_ledger_page('${uid(10)}','${i}') v`);assert.equal(ledger.length,26);assert.ok(ledger.every(x=>x.interest_id===i));
+ const lLast=ledger[24],older=await val(`SELECT public.my_sponsorship_ledger_page('${uid(10)}','${i}','${lLast.created_at}','${lLast.id}') v`);assert.equal(older.length,4);
+ assert.equal(new Set([...ledger.slice(0,25),...older].map(x=>x.id)).size,29);
+ await deny(`SELECT public.my_sponsorship_ledger_page('${uid(10)}')`,/Ledger unavailable/);
+ await deny(`SELECT public.my_sponsorship_ledger_page('${uid(11)}','${i}')`,/Ledger unavailable/);
+ await deny(`SELECT public.my_sponsorship_ledger_page('${uid(10)}','${other}')`,/Ledger unavailable/);
+ await actor(4);assert.equal((await val("SELECT public.my_sponsorship_interest_queue() v")).counts.all_count,1);
+ await actor(1);assert.equal((await val(`SELECT public.my_sponsorship_interest_queue('${uid(10)}','accepted') v`)).items.length,2);
+ await admin();
+ console.log("Stage B sponsorship verified: gate, scoped immutable proposal, idempotency, stale decision, private message/block, own relationship reporting, no spend on acceptance; scoped deliverable history and blocked mutation; exact filtered queue and ledger pagination (timestamp ties), gate-closed history");
 }
 async function standalone(){
  const db=new PGlite({extensions:{uuid_ossp}});
