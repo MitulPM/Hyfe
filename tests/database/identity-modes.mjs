@@ -4,6 +4,8 @@ import {PGlite} from "@electric-sql/pglite";
 import {uuid_ossp} from "@electric-sql/pglite/contrib/uuid_ossp";
 import fs from "node:fs";
 import assert from "node:assert/strict";
+import {qualifyRecruitment} from "./stage-b-recruitment.mjs";
+import {qualifySponsorship} from "./stage-b-sponsorship.mjs";
 const db=new PGlite({extensions:{uuid_ossp}});
 const dir=new URL("../../supabase/migrations/",import.meta.url);
 await db.exec(`CREATE ROLE authenticated; CREATE ROLE anon; CREATE SCHEMA auth; CREATE TABLE auth.users(id uuid PRIMARY KEY,email text); CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$; GRANT USAGE ON SCHEMA auth TO authenticated,anon;`);
@@ -380,4 +382,18 @@ assert.equal((await q("SELECT count(*)::int AS n FROM pg_policies WHERE schemana
 await actor(2);assert.equal((await q(`SELECT id FROM public.profiles WHERE id='${uid(5)}'`)).length,0);
 await actor(5);assert.equal((await q(`SELECT id FROM public.profiles WHERE id='${uid(5)}'`)).length,1);
 console.log("PASS: row-independent RLS initplans preserve actor-only profile visibility; obsolete sponsor policies absent.");
+await admin();await db.exec("SET request.jwt.claim.sub=''");
+await db.exec(fs.readFileSync(new URL("042_stage_b_relationship_gate.sql",dir),"utf8"));console.log("Exact migration: 042_stage_b_relationship_gate.sql");
+await db.exec("SET ROLE anon");
+assert.deepEqual((await q("SELECT recruiting_enabled,sponsorship_enabled FROM public.hyfe_relationship_controls"))[0],{recruiting_enabled:false,sponsorship_enabled:false});
+await assert.rejects(()=>db.exec("UPDATE public.hyfe_relationship_controls SET recruiting_enabled=true"),/permission denied/);
+await actor(3);await assert.rejects(()=>db.exec("SELECT hyfe_private.require_stage_b('recruiting')"),/permission denied/);await assert.rejects(()=>db.exec("UPDATE public.hyfe_relationship_controls SET sponsorship_enabled=true"),/permission denied/);
+await admin();await db.exec("SET request.jwt.claim.sub=''");assert.equal((await q("SELECT hyfe_private.stage_b_enabled('recruiting') AS enabled"))[0].enabled,false);await assert.rejects(()=>db.exec("SELECT hyfe_private.require_stage_b('recruiting')"),/not enabled/);
+console.log("PASS: Stage B controls default false; client cannot enable or invoke private gate helper.");
+await db.exec(fs.readFileSync(new URL("043_stage_b_recruitment.sql",dir),"utf8"));console.log("Exact migration: 043_stage_b_recruitment.sql");
+await db.exec(fs.readFileSync(new URL("044_stage_b_sponsorship.sql",dir),"utf8"));console.log("Exact migration: 044_stage_b_sponsorship.sql");
+await qualifyRecruitment(db);await qualifySponsorship(db);
+await admin();await db.exec("SET request.jwt.claim.sub=''");
+assert.deepEqual((await q("SELECT recruiting_enabled,sponsorship_enabled FROM public.hyfe_relationship_controls"))[0],{recruiting_enabled:false,sponsorship_enabled:false});
+
 await db.close();console.log("PASS: legacy direct functions hidden; participant privacy and team eligibility enforced.");console.log("PASS: scoped owner/operator name projections without widening profile visibility.");console.log("PASS: independent operator grant, revoke and audit with no self approval.");console.log("PASS: immutable non-judged outcome snapshot, exact counts, repeat publication and role denial.");console.log("PASS: authorized update, replay-safe delivery and outsider denial.");console.log("PASS: actual submission revision, stale-version denial, outsider isolation, owner visibility, withdrawal.");console.log("PASS: registration window, publication validation, locked occupancy, replay, cancellation and role denies.");console.log("PASS: exact replay; identity immutable; adult consent, approval, tenant separation, revocation, retired permissions.");
