@@ -71,8 +71,21 @@ jobs:
         run: |
           test "$VITE_SUPABASE_URL" = "http://127.0.0.1:54321"
           env -u HYFE_LOCAL_SERVICE_ROLE_KEY pnpm run build
+      - name: Restore exact Playwright browser cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
       - name: Browser setup
-        run: pnpm exec playwright install --with-deps chromium
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          pnpm exec playwright install chromium
+          launch='import {chromium} from "@playwright/test"; const browser=await chromium.launch({headless:true}); await browser.close();'
+          if ! node --input-type=module -e "$launch"; then
+            pnpm exec playwright install --with-deps chromium
+            node --input-type=module -e "$launch"
+          fi
       - name: Authenticated cross-account product journey
         run: pnpm exec playwright test --config playwright.stage-a.config.ts
       - name: Recover application and auth records into isolated sibling database
