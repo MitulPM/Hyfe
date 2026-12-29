@@ -20,6 +20,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "24"}
       - name: Wait for exact Cloudflare production commit
         if: github.ref == 'refs/heads/main'
         env:
@@ -34,6 +37,8 @@ jobs:
             sleep 12
           done
           echo "Production deployment could not be verified for this exact commit"; exit 1
+      - name: Confirm coherent production documents and versioned assets
+        run: node tests/performance/verify-live-assets.mjs
   lighthouse:
     needs: production-ready
     runs-on: ubuntu-latest

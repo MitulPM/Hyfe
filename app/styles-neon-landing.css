@@ -168,3 +168,7 @@
  .neon-landing[data-paused=yes] .neon-fallback-layer>span,.neon-landing[data-paused=yes] .neon-fallback-ribbon:after,.neon-landing[data-paused=yes] .neon-fallback-core,
  .neon-landing .neon-scene[data-visible=no] .neon-fallback-layer>span,.neon-landing .neon-scene[data-visible=no] .neon-fallback-ribbon:after,.neon-landing .neon-scene[data-visible=no] .neon-fallback-core{animation-play-state:paused!important}
 }
+
+/* Keep the actual dark CTA surface if a shared stylesheet is delayed. */
+.neon-motion-toggle,.neon-landing .hx-demo-top button,.neon-landing .hx-demo-steps button:not(.is-active){background-color:transparent}
+.neon-landing .hx-demo-top button:hover{background-color:#26341b}.neon-landing .hx-demo-steps button:not(.is-active):hover{background-color:#202a19}

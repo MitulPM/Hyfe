@@ -70,7 +70,10 @@ export default [
 	route("sponsor/leads", "routes/legacy-workspace.tsx", {id:"legacy-leads"}),
 	route("sponsor/roi", "routes/legacy-workspace.tsx", {id:"legacy-roi"}),
 	]),
-	route("privacy", "routes/privacy.tsx"),
+	route("events/:slug/outcome-download","routes/outcome-download.ts",{id:"public-outcome-download"}),
+ route("organize/events/:eventId/outcome-download","routes/outcome-download.ts",{id:"owner-outcome-download"}),
+ route("app/account-summary-download","routes/account-summary-download.ts"),
+ route("privacy", "routes/privacy.tsx"),
 	route("terms", "routes/terms.tsx"),
 	route("support", "routes/support.tsx"),
 ] satisfies RouteConfig;

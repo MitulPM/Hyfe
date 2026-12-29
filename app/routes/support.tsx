@@ -14,14 +14,15 @@ type Ticket=z.infer<typeof ticketSchema>;
 type Block={user_id:string;display_name:string;created_at:string};
 const categories={event:"Event or team issue",safety:"Safety or abuse",access:"Account or access",privacy:"Privacy or data request",other:"Something else"};
 export async function loader({request}:ActionFunctionArgs){
+ const selectedCategory=new URL(request.url).searchParams.get("category")==="privacy"?"privacy":"event";
  const auth=await getCurrentUser(request);
- if(!auth.user||!auth.profile)return {signedIn:false,settingsHref:"/",operator:false,tickets:[] as Ticket[],queue:[] as Ticket[],blocks:[] as Block[],blockError:false,error:false,requestKey:crypto.randomUUID()};
+ if(!auth.user||!auth.profile)return {selectedCategory,signedIn:false,settingsHref:"/",operator:false,tickets:[] as Ticket[],queue:[] as Ticket[],blocks:[] as Block[],blockError:false,error:false,requestKey:crypto.randomUUID()};
  const db=createClient(request),operator=hasRole(auth.profile,"operator");
  const base=()=>db.from("support_requests").select("id,category,body,state,created_at,reporter_id,support_resolutions(response),moderation_reports(message_excerpt)");
  const [mine,blocks]=await Promise.all([base().eq("reporter_id",auth.user.id).order("created_at",{ascending:false}).limit(50),db.rpc("list_my_blocked_users")]);
  const queue=operator?await base().neq("reporter_id",auth.user.id).eq("state","open").order("created_at").limit(50):{data:[],error:null};
  const tickets=z.array(ticketSchema).safeParse(mine.data??[]),pending=z.array(ticketSchema).safeParse(queue.data??[]);
- return {signedIn:true,settingsHref:modeHref("/app/settings",auth.profile.identity_kind==="recruiter"?"recruiter":auth.profile.identity_kind==="sponsor"?"sponsor":"participant"),operator,blocks:(blocks.data??[]) as Block[],blockError:!!blocks.error,tickets:tickets.success?tickets.data:[],queue:pending.success?pending.data:[],error:!!(mine.error||queue.error||!tickets.success||!pending.success),requestKey:crypto.randomUUID()};
+ return {selectedCategory,signedIn:true,settingsHref:modeHref("/app/settings",auth.profile.identity_kind==="recruiter"?"recruiter":auth.profile.identity_kind==="sponsor"?"sponsor":"participant"),operator,blocks:(blocks.data??[]) as Block[],blockError:!!blocks.error,tickets:tickets.success?tickets.data:[],queue:pending.success?pending.data:[],error:!!(mine.error||queue.error||!tickets.success||!pending.success),requestKey:crypto.randomUUID()};
 }
 export async function action({request}:ActionFunctionArgs){
  const auth=await getCurrentUser(request);if(!auth.user||!auth.profile)throw redirect("/login");
@@ -51,7 +52,7 @@ export default function Support(){
  {a?.error&&<p role="alert" className="settings-error">{a.error}</p>}
  {!d.signedIn?<Notice title="Sign in to send a request" description="You can check your request and any response here." href="/login" label="Sign in"/>:<>
  <section className="dash-panel mb-6"><h2>New request</h2><Form method="post" {...supportForm} className="settings-form">
- <input type="hidden" name="request_key" value={d.requestKey}/><label htmlFor="category">What is this about?</label><select name="category" id="category" required>{Object.entries(categories).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select>
+ <input type="hidden" name="request_key" value={d.requestKey}/><label htmlFor="category">What is this about?</label><select name="category" id="category" defaultValue={d.selectedCategory} required>{Object.entries(categories).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select>
  <label htmlFor="body">Describe the issue</label><textarea name="body" id="body" rows={4} required maxLength={2000} placeholder="Include relevant event details; avoid passwords or sensitive documents."/><button className="ButtonTrigger" disabled={busy}>Send request</button></Form></section>
  <section className="dash-panel mb-6"><h2>Blocked accounts</h2><p className="settings-caption">These accounts cannot start new interactions with you. Unblocking restores the ability to interact, not any previous permissions.</p>{d.blockError?<p role="alert">Unable to load blocks.</p>:!d.blocks.length?<p className="settings-caption">No blocked accounts.</p>:d.blocks.map(b=><div key={b.user_id} className="border-t border-border py-3 flex flex-wrap items-center justify-between gap-2"><b>{b.display_name}</b><Form method="post"><input type="hidden" name="intent" value="unblock"/><input type="hidden" name="target" value={b.user_id}/><button className="workspace-secondary" disabled={busy}>Unblock {b.display_name}</button></Form></div>)}</section>
  <h2 className="text-lg font-semibold mb-3">Your requests</h2>{d.error?<Notice title="Requests unavailable" description="Refresh to retry."/>:!d.tickets.length?<Notice title="No requests yet" description="Your submitted requests and responses will appear here."/>:d.tickets.map(t=><section className="dash-panel mb-3" key={t.id}><p className="feature-caption">{t.state} · {categories[t.category as keyof typeof categories]}</p><p className="whitespace-pre-wrap break-words">{t.body}</p>{t.moderation_reports&&<p className="settings-caption">Reported message: {t.moderation_reports.message_excerpt}</p>}{t.support_resolutions&&<p className="mt-3 border-t border-border pt-3 whitespace-pre-wrap">{t.support_resolutions.response}</p>}</section>)}
