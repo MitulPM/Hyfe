@@ -13,6 +13,7 @@ import { sendMessage } from "../server/commands";
 import { createClient } from "../server/db/supabase/server";
 import { requireAuth } from "../server/auth";
 import {z} from "zod";
+import {modeHref,parseMode,type WorkspaceMode} from "../domain/workspace-mode";
 import {useReceiptForm} from "../components/use-receipt-form";
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "../components/ui/card";
@@ -24,16 +25,16 @@ export const loader = async ({ request, params }: { request: Request; params: Re
 	const auth=await requireAuth(request);
 	const {data:thread,error:threadError}=await createClient(request).from("conversations").select("id").eq("id",params.conversationId!).maybeSingle();
  if(threadError||!thread)throw new Response("Conversation unavailable",{status:404});
- const before=z.string().uuid().safeParse(new URL(request.url).searchParams.get("before"));
+ const search=new URL(request.url).searchParams,before=z.string().uuid().safeParse(search.get("before")),mode=parseMode(search.get("workspace"))??"participant";
  const db=createClient(request),[page,blocks]=await Promise.all([db.rpc("my_thread_message_page",{p_thread:params.conversationId!,p_before:before.success?before.data:null}),db.rpc("list_my_blocked_users")]);
  const parsed=threadPage.safeParse(page.data),data=parsed.success&&!page.error?parsed.data:null;
  const messages=(data?.messages??[]).map(m=>({...m,profiles:{display_name:m.display_name}}));
- return {messages,error:data?null:"Message history could not be loaded.",history:data,before:before.success?before.data:null,reportKeys:Object.fromEntries(messages.map(m=>[m.id,crypto.randomUUID()])), conversationId:params.conversationId,requestKey:crypto.randomUUID(),userId:auth.user!.id,blocked:(blocks.data??[]).map((b:{user_id:string})=>b.user_id) };
+ return {mode,messages,error:data?null:"Message history could not be loaded.",history:data,before:before.success?before.data:null,reportKeys:Object.fromEntries(messages.map(m=>[m.id,crypto.randomUUID()])), conversationId:params.conversationId,requestKey:crypto.randomUUID(),userId:auth.user!.id,blocked:(blocks.data??[]).map((b:{user_id:string})=>b.user_id) };
 };
 
 export const action = async ({ request, params }: ActionFunctionArgs) => {
 	await requireAuth(request);
- const form=await request.formData();
+ const form=await request.formData(),mode=parseMode(new URL(request.url).searchParams.get("workspace"))??"participant";
  if(form.get("action")==="report"){
  const v=z.object({message_id:z.string().uuid(),report_key:z.string().uuid(),reason:z.string().trim().min(1).max(2000)}).safeParse(Object.fromEntries(form));
  if(!v.success)return Response.json({error:"Describe the safety issue."},{status:400});
@@ -44,23 +45,23 @@ export const action = async ({ request, params }: ActionFunctionArgs) => {
  if(form.get("action")==="block"){
  const {error}=await createClient(request).rpc("block_my_thread_member",{p_thread:params.conversationId!,p_target:String(form.get("target")??"")});
  if(error)return Response.json({error:error.message},{status:400});
- return redirect(`/conversations/${params.conversationId}`);
+ return redirect(modeHref(`/conversations/${params.conversationId}`,mode));
  }
  if(form.get("action")==="mark_read"){
  const {error}=await createClient(request).rpc("mark_my_thread_read",{p_thread:params.conversationId!,p_message:String(form.get("message_id")??"")});
  if(error)return Response.json({error:error.message},{status:400});
- return redirect(`/conversations/${params.conversationId}`);
+ return redirect(modeHref(`/conversations/${params.conversationId}`,mode));
  }
  form.set("conversation_id",params.conversationId!);
  const result = await sendMessage(request, form);
 	if (result.error) {
 		return Response.json({ error: result.error }, { status: 400 });
 	}
-	return redirect(`/conversations/${params.conversationId}`);
+	return redirect(modeHref(`/conversations/${params.conversationId}`,mode));
 };
 
 export default function ConversationDetail() {
-	const { messages, error, conversationId,requestKey,userId,blocked,reportKeys,history,before } = useLoaderData<typeof loader>() as {
+	const { messages, error, conversationId,requestKey,userId,blocked,reportKeys,history,before,mode } = useLoaderData<typeof loader>() as {
 		messages: Array<{
 			id: string;
 			body: string;
@@ -68,7 +69,7 @@ export default function ConversationDetail() {
 			sender_id: string;
 			profiles?: { display_name: string };
 		}>;
-		error: string | null;history:import("zod").infer<typeof threadPage>|null;before:string|null;
+		error: string | null;history:import("zod").infer<typeof threadPage>|null;before:string|null;mode:WorkspaceMode;
 		conversationId: string;requestKey:string;userId:string;blocked:string[];reportKeys:Record<string,string>;
 	};
 	const pending=useNavigation().state!=="idle";
@@ -98,11 +99,11 @@ export default function ConversationDetail() {
 				)}
 
 				<div className="mb-6">
-					<Link to="/conversations" className="workspace-back"><ArrowLeft size={16}/> Messages</Link><Heading title={history?.team_name??"Conversation"} description={history?.event_title??"Your team messages"}/>
+					<Link to={modeHref("/conversations",mode)} className="workspace-back"><ArrowLeft size={16}/> Messages</Link><Heading title={history?.team_name??"Conversation"} description={history?.event_title??"Your team messages"}/>
 					{history?.read_only&&<p role="status" className="settings-caption">This conversation is closed. Existing messages remain available.</p>}
 				</div>
 
-				<nav className="thread-history-nav" aria-label="Message history">{history?.older&&<Link className="workspace-secondary" to={historyHref(conversationId,history.older)}><ArrowUp size={16}/> Older messages</Link>}{before&&<Link className="workspace-secondary" to={historyHref(conversationId,null)}>Latest messages</Link>}</nav>
+				<nav className="thread-history-nav" aria-label="Message history">{history?.older&&<Link className="workspace-secondary" to={modeHref(historyHref(conversationId,history.older),mode)}><ArrowUp size={16}/> Older messages</Link>}{before&&<Link className="workspace-secondary" to={modeHref(historyHref(conversationId,null),mode)}>Latest messages</Link>}</nav>
  <div className="thread-message-list" aria-label="Messages">
 					{messages && messages.length > 0 ? (
 						messages.map((m) => (

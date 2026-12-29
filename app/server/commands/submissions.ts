@@ -3,7 +3,8 @@
 // Validation happens here; RLS is the final authorization backstop.
 
 import { redirect } from "react-router";
-import { createClient } from "../db/supabase/server";
+import { createClient,getVerifiedUser } from "../db/supabase/server";
+import {safeProjectLink} from "../../domain/submission-history";
 import { z } from "zod";
 
 // ---------------------------------------------------------------------------
@@ -12,10 +13,10 @@ import { z } from "zod";
 export const createSubmissionSchema = z.object({
 	event_id: z.string().uuid(),
 	team_id: z.string().uuid(),
-	title: z.string().min(1, "Title is required").max(200),
+	title: z.string().trim().min(1, "Title is required").max(200),
 	description: z.string().max(5000).default(""),
-	repo_url: z.string().url("Invalid URL").optional().or(z.literal("")).default(""),
-	demo_url: z.string().url("Invalid URL").optional().or(z.literal("")).default(""),
+	repo_url: z.string().trim().max(2048).refine(v=>!v||!!safeProjectLink(v),"Enter a valid HTTP or HTTPS link.").default(""),
+	demo_url: z.string().trim().max(2048).refine(v=>!v||!!safeProjectLink(v),"Enter a valid HTTP or HTTPS link.").default(""),
 });
 
 export const submitSubmissionSchema = z.object({
@@ -52,7 +53,7 @@ export async function createSubmission(request: Request, formData: FormData) {
 	const {
 		data: { user },
 		error: authError,
-	} = await supabase.auth.getUser();
+	} = await getVerifiedUser(request,supabase);
 	if (authError || !user) {
 		return { error: "not_authenticated" };
 	}

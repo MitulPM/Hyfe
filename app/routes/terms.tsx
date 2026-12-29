@@ -1,22 +1,17 @@
-export default function Terms() {
-	return (
-		<div className="min-h-screen flex flex-col">
-			<header className="border-b border-border bg-raised-surface/95 backdrop-blur sticky top-0 z-10">
-				<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-					<a href="/" className="flex items-center gap-2">
-						<span className="font-semibold text-primary-text tracking-tight">Hyfe</span>
-					</a>
-				</div>
-			</header>
-
-			<div className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-				<h1 className="text-2xl font-bold text-primary-text mb-6">Terms of Service</h1>
-				<div className="prose text-muted-text max-w-none">
-					<p>Hyfe 2.0 is in beta. Terms will be published before processing real user data.</p>
-					<p>Hyfe does not process payments, issue verified badges, or guarantee organizer legitimacy.</p>
-					<p>Registrations are not attendance. Accepted sponsorship is not money movement.</p>
-				</div>
-			</div>
-		</div>
-	);
+import {Link} from "react-router";
+import {BetaInformation} from "../components/beta-information";
+export const meta=()=>[{title:"Beta use information | Hyfe"},{name:"description",content:"Learn what the restricted Hyfe beta supports and which workflows are not yet available."}];
+export default function Terms(){
+ return <BetaInformation title="Using the restricted beta.">
+  <p>The following explains current beta functionality; final production terms remain subject to owner review.</p>
+  <h2>Account and event access</h2>
+  <p>The initial beta requires adult self-confirmation. Organizer, recruiter and sponsor capabilities require independently approved access. Hyfe does not independently verify organizer legitimacy or attendance.</p>
+  <h2>Participation and results</h2>
+  <p>Event organizers publish event details, coordinate participation and review recorded outcomes. Registrations are not attendance; scores use the event's reviewed judging rubric where judging is enabled.</p>
+  <h2>Available capabilities</h2>
+  <p>Recruiter and sponsorship relationship workflows are held until the initial event pilot is qualified. Hyfe does not currently process payments or move sponsorship funds.</p>
+  <h2>Questions or concerns</h2>
+  <p>Use private support to report problems, ask about access or raise a safety concern. This restricted beta is not a staffed emergency service.</p>
+  <Link className="workspace-secondary" to="/support">Contact support</Link>
+ </BetaInformation>
 }

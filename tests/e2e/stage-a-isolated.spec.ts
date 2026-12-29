@@ -410,9 +410,17 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await outsider.page.getByText("Cancel registration",{exact:true}).click();
   await outsider.page.getByRole("button",{name:"Confirm cancellation"}).click();
   await expect(outsider.page.getByRole("button",{name:"Register for event"})).toBeVisible();
+  await outsider.page.getByRole("button",{name:"Register for event",exact:true}).click();
+  await expect(outsider.page.getByText("Registration confirmed",{exact:true})).toBeVisible();
+  const rejoin=await value(admin.from("registrations").select("id,status").eq("event_id",teamRace.id).eq("user_id",outsider.id),"Registration rejoin");
+  expect(rejoin.filter(r=>r.status==="registered")).toHaveLength(1);expect(rejoin.filter(r=>r.status==="cancelled")).toHaveLength(1);
+  await outsider.page.getByText("Cancel registration",{exact:true}).click();await outsider.page.getByRole("button",{name:"Confirm cancellation"}).click();await expect(outsider.page.getByRole("button",{name:"Register for event"})).toBeVisible();
   const cancelledVersion=(await value(admin.from("events").select("version").eq("id",teamRace.id).single(),"Cancellation revision")).version;
   await value(owner.api.rpc("change_my_event",{p_event:teamRace.id,p_version:cancelledVersion,p_action:"cancel",p_draft:null}),"Event cancellation");
   expect((await publicApi.from("events").select("id").eq("id",teamRace.id)).data).toEqual([]);
+  const delayedDraft=await value(admin.from("submissions").select("id,version").eq("team_id",lonelyId).single(),"Cancelled draft evidence");
+  expect((await lonely.api.rpc("change_my_submission",{p_id:delayedDraft.id,p_expected_version:delayedDraft.version,p_action:"save",p_title:"Late edit",p_description:"No new changes permitted",p_repo:"https://example.test/late",p_demo:null})).error?.message).toMatch(/window closed|unavailable/i);
+
   console.log("STAGE_A_TEAM_EDGES: one competing accept, explicit supersession history, minimum team enforcement, voluntary leave and cancellation; anonymous draft/roster/cancel denial");
   const [recruiter,sponsor,otherOwner]=await Promise.all([make("QA Recruiter "+run,"recruiter"),make("QA Sponsor "+run,"sponsor",true),make("QA Other organizer "+run,"organizer")]);
   for(const [who,mode,home] of [[recruiter,"recruiter","/recruit"],[sponsor,"sponsor","/sponsor"],[otherOwner,"organizer","/organize"]] as const){
@@ -800,10 +808,12 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await a.page.locator('[name="team_id"]').selectOption(collabTeam);
   await a.page.locator('[name="title"]').fill("Protected team project "+run);
   await a.page.locator('textarea[name="description"]').fill("Synthetic submitted membership witness");
-  await a.page.locator('[name="repo_url"]').fill("https://example.test/protected-project");
   await a.page.getByRole("button",{name:"Create draft"}).click();
   await expect(a.page).toHaveURL(/\/submissions\/[0-9a-f-]{36}$/);
   const protectedId=new URL(a.page.url()).pathname.split("/").at(-1)!;
+  await a.page.getByRole("button",{name:"Submit saved project"}).click();
+  await expect(a.page.getByText(/Add a description and at least one project URL before submitting/)).toBeVisible();
+  await a.page.getByLabel("Repository URL",{exact:true}).fill("https://example.test/protected-project");
   await a.page.getByLabel("Title",{exact:true}).fill("Revised protected project "+run);
   await a.page.getByRole("button",{name:"Save draft",exact:true}).click();
   await expect(a.page.getByRole("heading",{name:"Revised protected project "+run,exact:true})).toBeVisible();
@@ -868,6 +878,37 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await value(owner.api.rpc("publish_my_event_update",{p_event:event.id,p_request:randomUUID(),p_title:focusTitle,p_body:"A new committed update without manual page navigation."}),"New focus-refresh notification");
   await expect.poll(async()=>{await b.page.evaluate(()=>window.dispatchEvent(new Event("focus")));return await b.page.getByRole("link",{name:focusTitle,exact:true}).count();},{timeout:10000,intervals:[300,500,1000]}).toBe(1);
   console.log("STAGE_A_ACTIVE_REFRESH: actual persisted notification arrives after focus event without a user-initiated page reload.");
+  // Cross-surface accessibility is measured on ordinary populated product
+  // routes, never on a fixture alone. Preserve the exact failure rule IDs.
+  const checks=[
+   {who:b,url:"/notifications",name:"mobile-notifications"},
+   {who:b,url:"/conversations",name:"mobile-conversations"},
+   {who:b,url:threadPath,name:"mobile-thread"},
+   {who:collabGuest,url:"/invites?view=history",name:"mobile-invitation-history"},
+   {who:b,url:"/app/events/"+collaboration.id,name:"mobile-cancelled-event"},
+   {who:owner,url:"/organize/events/"+event.id+"/people",name:"organizer-roster"},
+   {who:a,url:"/app/me",name:"participant-account"},
+   {who:b,url:"/support?category=privacy",name:"mobile-privacy-support"}
+  ];
+  for(const check of checks){
+   await check.who.page.goto(origin+check.url);
+   const audit=await new AxeBuilder({page:check.who.page}).withTags(["wcag2a","wcag2aa","wcag21aa","wcag22aa"]).analyze();
+   const violations=audit.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}));
+   expect(violations,check.name).toEqual([]);
+   expect(await check.who.page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),check.name+" no page-width overflow").toBe(true);
+  }
+  await owner.page.goto(origin+"/organize/events/"+event.id+"/people");
+  const command=owner.page.getByRole("button",{name:"Find a workspace page"});
+  await command.focus();await owner.page.keyboard.press("Control+k");await expect(owner.page.getByRole("dialog")).toBeVisible();await expect(owner.page.getByRole("textbox",{name:"Filter workspace pages"})).toBeFocused();
+  await owner.page.keyboard.press("Escape");await expect(command).toBeFocused();
+  await b.page.setViewportSize({width:375,height:812});await b.page.goto(origin+threadPath);
+  const composer=b.page.getByRole("textbox",{name:"Message"});await composer.focus();await b.page.keyboard.press("Tab");await expect(b.page.getByRole("button",{name:"Send",exact:true})).toBeFocused();
+  await b.page.screenshot({path:testInfo.outputPath("mobile-375-thread-keyboard.png"),fullPage:false});
+  await owner.page.setViewportSize({width:768,height:1024});await owner.page.goto(origin+"/organize/events/"+event.id+"/people");
+  expect(await owner.page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2)).toBe(true);
+  await owner.page.screenshot({path:testInfo.outputPath("tablet-768-roster.png"),fullPage:false});
+  console.log("STAGE_A_ACCESSIBILITY: eight populated ordinary surfaces, WCAG tagged axe and width checks, native keyboard dialog restoration and composer focus, tablet and 375px layouts.");
+
 
 
 

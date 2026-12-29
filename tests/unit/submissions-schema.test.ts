@@ -164,3 +164,12 @@ describe("markNotificationReadSchema", () => {
 		expect(result.success).toBe(false);
 	});
 });
+
+describe("project links",()=>{
+ it("rejects non-web URL schemes and whitespace-only titles",()=>{
+ const common={event_id:"00000000-0000-4000-8000-000000000001",team_id:"00000000-0000-4000-8000-000000000002",title:"A project"};
+ expect(createSubmissionSchema.safeParse({...common,repo_url:"javascript:alert(1)"}).success).toBe(false);
+ expect(createSubmissionSchema.safeParse({...common,title:"  "}).success).toBe(false);
+ expect(createSubmissionSchema.safeParse({...common,repo_url:"https://example.test/project"}).success).toBe(true);
+ });
+});
