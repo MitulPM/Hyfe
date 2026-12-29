@@ -14,6 +14,7 @@ export interface Team {
 	created_at: string;
 	archived_at: string | null;
 	_member_count?: number;
+ events?:{slug:string;title:string;owner_id?:string;judging_enabled?:boolean}|null;
 }
 
 export interface TeamMember {

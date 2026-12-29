@@ -26,7 +26,7 @@ export const loader = async ({ request, params }: { request: Request; params: Re
 		return { team: null, error: error || "Team not found" };
 	}
 	const {data,error:candidateError}=await createClient(request).rpc("list_team_invite_candidates",{p_team_id:params.teamId!});
-	const owner=(team.events as unknown as {owner_id?:string}|null)?.owner_id===auth.user!.id&&hasRole(auth.profile,"organizer");
+	const owner=team.events?.owner_id===auth.user!.id&&hasRole(auth.profile,"organizer");
  return {team,owner,error:null,userId:auth.user!.id,candidates:data??[],candidateError:candidateError?.message??null,taskKey:crypto.randomUUID()};
 };
 
