@@ -86,7 +86,7 @@ async function readCurrentUser(request: Request,initialMode?:WorkspaceMode) {
 	// A verified Auth identity may predate its application profile. Match the
 	// actual grantee FK, and distinguish a missing row from a failed query.
 	const readProfile = () => supabase.from("profiles")
-		.select("*, role_grants!role_grants_user_id_fkey(role, revoked_at), privacy_settings(talent_visible, recruiter_contact_consent), adult_attestations(adult_confirmed,policy_version,attested_at), workspace_role_requests!workspace_role_requests_user_id_fkey(requested_role,requested_at,state)")
+		.select("*, role_grants!role_grants_user_id_fkey(role, revoked_at), privacy_settings(talent_visible, recruiter_contact_consent), adult_attestations(adult_confirmed,policy_version,attested_at), workspace_role_requests!workspace_role_requests_user_id_fkey(requested_role,requested_at,state), account_suspensions(suspended)")
 		.eq("id", user.id)
 		.maybeSingle();
 	let { data: profile, error: profileError } = await readProfile();

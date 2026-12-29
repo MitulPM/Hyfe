@@ -6,7 +6,7 @@ export function accountFromProfile(profile:any):ModeAccount {
  const roles=((profile?.role_grants??[]) as {role:string;revoked_at:string|null}[]).filter(g=>g.revoked_at===null).map(g=>g.role);
  const kind=profile?.identity_kind;const identityKind:IdentityKind|null=["student","organizer","recruiter","sponsor"].includes(kind)?kind:null;
  const raw=profile?.adult_attestations;const attestation=Array.isArray(raw)?raw[0]:raw;
- return {name:String(profile?.display_name??"Hyfe member"),roles,identityKind,adultAttested:!!attestation?.adult_confirmed&&attestation.policy_version==="adult-18-v1"};
+ return {name:String(profile?.display_name??"Hyfe member"),roles,identityKind,adultAttested:!!attestation?.adult_confirmed&&attestation.policy_version==="adult-18-v1",restricted:(Array.isArray(profile?.account_suspensions)?profile.account_suspensions[0]:profile?.account_suspensions)?.suspended===true};
 }
 export async function requireAccount(request:Request,mode?:WorkspaceMode){
  const url=new URL(request.url);const requested=mode??modeForLocation(url.pathname.replace(/\.data$/,""),url.search);
