@@ -1,0 +1,18 @@
+# First hosted Stage A promotion — 2026-12-29
+**Verified live increment, not acceptance of the hosted E2E pilot.**
+
+- Source tested: `c2e5cfa`; all four CI workflows passed (including [isolated Auth, database recovery and incident controls](https://github.com/MitulPM/Hyfe/actions/runs/52474582697)).
+- Main merge: [5ecb9a3](https://github.com/MitulPM/Hyfe/commit/5ecb9a3973045ad1b037ee91550e87b0621552ed), same tree as the tested source. [PR #3](https://github.com/MitulPM/Hyfe/pull/3) merged.
+- Hosted migration: `20261229074704_hyfe_stage_a_015_034_c2e5cfa` (one guarded atomic promotion of exact source migrations 015–034). Existing database matched the historical 001–014 catalog plus manual 015 role-policy correction.
+- Before promotion: encrypted logical snapshot of all existing application-table rows and schema catalog, functions, constraints and policies. Local decryption checksum verified. Recreated original public schema and exact application rows in a disposable database using Auth-ID placeholders, then applied all 20 forward changes atomically. Existing application rows stayed exact. This was an application recovery witness; it did not export real Auth passwords or tokens. The earlier native isolated PostgreSQL recovery included synthetic Auth data.
+- During promotion: locked existing public tables for the transaction and checked pre/post exact record fingerprints, existing table counts and Auth identity IDs. All invariants passed. No privilege granted or adult consent invented. All 53 public tables now have RLS enabled.
+- Actual Worker smoke: [support](https://hyfe.mitul-kumar.workers.dev/support) displayed the new support flow, [discovery](https://hyfe.mitul-kumar.workers.dev/events) returned an honest empty state, and [organizer](https://hyfe.mitul-kumar.workers.dev/login/organizer) and [recruiter](https://hyfe.mitul-kumar.workers.dev/login/recruiter) displayed distinct role entries. Verified after Cloudflare rollout.
+- Data protection: no hosted test events or accounts created; no Auth data changed. No production credential or backup included in this repository.
+
+## Remaining gates
+- Owner must personally complete actual OAuth and truthful eligibility confirmation. Initial operator grant requires explicit owner approval for that account. Do not infer grants or fabricate consent.
+- Hosted isolated multi-account proof, named support/incident owner, reviewed privacy/terms, backup scope for future Auth/Storage recovery and actual event pilot remain open.
+- Supabase advisor warnings remain: deactivated legacy routines with mutable search paths, intentional authenticated-only definer RPCs, platform `rls_auto_enable` event trigger, leaked-password protection. Reviewed legacy RPCs were not executable by anonymous or ordinary authenticated roles; do not claim zero warnings. See [search-path warning](https://supabase.com/docs/guides/database/database-linter?lint=0011_function_search_path_mutable), [authenticated definer warning](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable), and [password protection](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection).
+- Recruitment/sponsorship substantive workflows remain gated on Stage A actual pilot. This release is a beta increment, not an announcement of production readiness.
+
+For subsequent promotions, follow [HOSTED_PROMOTION.md](HOSTED_PROMOTION.md), inventory current schema and compare migration history: the above bundled migration represents numbered 015–034, which must not be replayed on the hosted database.
