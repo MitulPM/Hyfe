@@ -1,3 +1,4 @@
+import {qualifyCarbonRoleFocus} from "./carbon-role-focus";
 import {qualifyRelationshipSummaryUI} from "./relationship-activity-summary";
 import {qualifyReviewedEvidenceBrowser} from "./stage-b-reviewed-evidence";
 import {qualifyOperatorQueueUI} from "./operator-review-queue";
@@ -104,6 +105,10 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await expect(operator.page.getByText("Admin test workspace",{exact:true})).toBeVisible();
   await expect(operator.page.getByRole("heading",{name:"Welcome, Alex.",exact:true})).toBeVisible({timeout:15000});
   const lab=operator.page.locator(".lab-preview");
+  await qualifyCarbonRoleFocus(operator.page,lab,testInfo);
+  await operator.page.getByRole("button",{name:"Participant",exact:true}).click();
+  console.log("CARBON_ROLE_FOCUS: protected role preview renders neutral black and one neon primary, four distinct role navigations, automated accessibility.");
+
   await operator.page.getByRole("button",{name:"Organizer",exact:true}).click();
   await lab.getByRole("link",{name:"Create event",exact:true}).first().click();
   await lab.getByLabel("Event title",{exact:true}).fill("Lab generated event");

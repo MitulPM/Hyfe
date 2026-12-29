@@ -1,4 +1,5 @@
 import {test,expect} from "@playwright/test";
+import {qualifyCarbonRoleFocus} from "./carbon-role-focus";
 import {qualifyStageBLab} from "./stage-b-lab-journeys";
 /** Fast local synthetic UI feedback; actual authorization and data integrity
  * remain covered by Stage A's isolated real Auth/Worker qualification. */
@@ -33,4 +34,10 @@ test("Carbon mobile inbox shortcuts and settings anchors remain role-aware",asyn
  await expect(inbox.getByRole("link",{name:"Messages"})).toHaveAttribute("aria-current","page");
  await page.setViewportSize({width:1280,height:900});
  await expect(inbox).toBeHidden();
+});
+
+test("all four role previews use neutral black and distinct work navigation",async({page},testInfo)=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto("/tests/fixtures/workspace/carbon-lab.html");
+ await qualifyCarbonRoleFocus(page,page.getByLabel("Isolated role experience"),testInfo);
 });
