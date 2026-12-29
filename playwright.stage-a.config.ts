@@ -3,6 +3,6 @@ if(process.env.VITE_SUPABASE_URL!=="http://127.0.0.1:54321"||!process.env.VITE_S
 export default defineConfig({
  testDir:"./tests/e2e",testMatch:"stage-a-isolated.spec.ts",workers:1,timeout:240000,retries:0,reporter:"line",
  projects:[{name:"chromium",use:{...devices["Desktop Chrome"]}}],
- use:{baseURL:"http://127.0.0.1:5173",screenshot:"off",trace:"off",video:"off"},
+ use:{actionTimeout:10000,navigationTimeout:20000,baseURL:"http://127.0.0.1:5173",screenshot:"off",trace:"off",video:"off"},
  webServer:{command:"pnpm exec wrangler dev --config build/server/wrangler.json --local --ip 127.0.0.1 --port 5173",url:"http://127.0.0.1:5173",reuseExistingServer:false,timeout:120000}
 });

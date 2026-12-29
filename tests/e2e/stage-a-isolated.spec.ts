@@ -436,11 +436,13 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await operator.page.getByLabel("Incident reason").fill("Synthetic publication pause drill");
   await operator.page.getByRole("button",{name:"Confirm pause"}).click();
   await expect(operator.page.getByText("New event publication paused",{exact:true})).toBeVisible();
+  console.log("STAGE_A_INCIDENT_PAUSED: operator action persisted");
   const pausedEvent=await draft(owner,"QA Paused "+run,8);
   await expect(owner.page.getByRole("button",{name:"Publish event",exact:true})).toBeDisabled();
+  console.log("STAGE_A_INCIDENT_DRAFT: owner draft created without publication");
   expect((await owner.api.rpc("change_my_event",{p_event:pausedEvent.id,p_version:1,p_action:"publish",p_draft:null})).error?.message).toMatch(/temporarily paused/);
   expect((await publicApi.from("events").select("id").eq("id",event.id)).data).toEqual([{id:event.id}]);
-  await operator.page.getByText("Resume new publications",{exact:true}).click();
+  if(!await operator.page.getByRole("button",{name:"Confirm resume"}).isVisible())await operator.page.getByText("Resume new publications",{exact:true}).click();
   await operator.page.getByLabel("Incident reason").fill("Synthetic incident resolved");
   await operator.page.getByRole("button",{name:"Confirm resume"}).click();
   await expect(operator.page.getByText("New event publication enabled",{exact:true})).toBeVisible();
