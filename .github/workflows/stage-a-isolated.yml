@@ -25,8 +25,10 @@ jobs:
       CI: 'true'
       WRANGLER_LOG_LEVEL: warn
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
       - run: npm install -g pnpm@11.25.0
@@ -37,7 +39,7 @@ jobs:
           VITE_SUPABASE_ANON_KEY: 'local-placeholder-test-key'
           HYFE_LOCAL_SERVICE_ROLE_KEY: 'local-placeholder-service-key'
         run: pnpm exec playwright test --config playwright.stage-a.config.ts --list
-      - uses: supabase/setup-cli@v3
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3
         with:
           version: '2.122.0'
       - name: Start only isolated local services
@@ -77,7 +79,7 @@ jobs:
         run: bash tests/database/qualify-local-restore.sh
       - name: Preserve synthetic UI evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: stage-a-synthetic-ui
           path: |

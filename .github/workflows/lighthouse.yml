@@ -21,8 +21,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: {node-version: "24"}
       - name: Wait for exact Cloudflare production commit
         if: github.ref == 'refs/heads/main'
@@ -50,8 +52,10 @@ jobs:
         page: [landing, login, events]
         form: [mobile, desktop]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: {node-version: "24"}
       - name: Install pinned Lighthouse
         run: npm install --no-save --prefix /tmp/hyfe-lighthouse lighthouse@13.9.1
@@ -71,7 +75,7 @@ jobs:
             /tmp/hyfe-lighthouse/node_modules/.bin/lighthouse "$target" "${preset[@]}" --chrome-path="$(command -v google-chrome)" --chrome-flags="--headless --disable-dev-shm-usage" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="lighthouse-results/$AUDIT_PAGE-$AUDIT_FORM-$run.json" --quiet
           done
           node tests/performance/report-lighthouse.mjs lighthouse-results/*.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: lighthouse-${{ matrix.page }}-${{ matrix.form }}
@@ -83,8 +87,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: {node-version: "24"}
       - run: npm install -g pnpm@11.25.0
       - run: pnpm install --frozen-lockfile

@@ -49,6 +49,9 @@ jobs:
       - name: Lint
         run: pnpm run lint
 
+      - name: Oxlint static correctness (existing repository rules)
+        run: pnpm exec oxlint app tests
+
       - name: Unit tests
         run: pnpm run test
 
@@ -60,6 +63,9 @@ jobs:
 
       - name: Build
         run: pnpm run build
+
+      - name: Validate frontend artifact budgets with Size Limit
+        run: pnpm exec size-limit
 
       - name: Wrangler deploy dry-run
         run: pnpm exec wrangler deploy --dry-run
