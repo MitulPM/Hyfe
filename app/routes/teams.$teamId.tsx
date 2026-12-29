@@ -9,7 +9,9 @@ import {
 import { createClient } from "../server/db/supabase/server";
 import { getTeamById } from "../server/queries";
 import { inviteToTeam, createTeamTask, completeTeamTask } from "../server/commands";
-import { requireAuth } from "../server/auth";
+import {EventNavigation} from "../components/event-navigation";
+import {useReceiptForm} from "../components/use-receipt-form";
+import { requireAuth,hasRole } from "../server/auth";
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "../components/ui/card";
 import { Button } from "../components/ui/button";
@@ -24,7 +26,8 @@ export const loader = async ({ request, params }: { request: Request; params: Re
 		return { team: null, error: error || "Team not found" };
 	}
 	const {data,error:candidateError}=await createClient(request).rpc("list_team_invite_candidates",{p_team_id:params.teamId!});
-	return {team,error:null,userId:auth.user!.id,candidates:data??[],candidateError:candidateError?.message??null,taskKey:crypto.randomUUID()};
+	const owner=team.events?.owner_id===auth.user!.id&&hasRole(auth.profile,"organizer");
+ return {team,owner,error:null,userId:auth.user!.id,candidates:data??[],candidateError:candidateError?.message??null,taskKey:crypto.randomUUID()};
 };
 
 export const action = async ({ request, params }: ActionFunctionArgs) => {
@@ -67,11 +70,12 @@ export const action = async ({ request, params }: ActionFunctionArgs) => {
 };
 
 export default function TeamDetail() {
-	const { team, error, candidates, candidateError, userId,taskKey } = useLoaderData() as {
+	const { team, owner, error, candidates, candidateError, userId,taskKey } = useLoaderData() as {
 		team: any;
-		error: string | null; candidates?:{user_id:string;display_name:string}[]; candidateError?:string|null;userId?:string;taskKey?:string;
+		error: string | null; candidates?:{user_id:string;display_name:string}[]; candidateError?:string|null;userId?:string;taskKey?:string;owner?:boolean;
 	};
 	const actionData = useActionData() as { error?: string } | undefined;
+ const taskForm=useReceiptForm(taskKey,actionData?.error);
 
 	if (error || !team) {
 		return (
@@ -91,12 +95,12 @@ export default function TeamDetail() {
 	const members = team.team_members ?? [];
 	const tasks = team.team_tasks ?? [];
  const myMembership=members.find((m:{user_id:string;id:string})=>m.user_id===userId); const isMember=!!myMembership;
-	const event = team.events as { slug: string; title: string } | undefined;
+	const event = team.events as { slug: string; title: string; judging_enabled?:boolean } | undefined;
 
 	return (
 		<div className="min-h-screen flex flex-col">
 
-			<div className="flex-1 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+			<div className="flex-1 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8"><EventNavigation eventId={team.event_id} owner={!!owner} judging={event?.judging_enabled} active="teams"/>
 				{actionData?.error && (
 					<div className="mb-6 p-4 rounded-lg border border-destructive-dark bg-destructive-dark/10 text-destructive-dark text-sm">
 						{actionData.error}
@@ -108,7 +112,7 @@ export default function TeamDetail() {
 						<div>
 							<CardTitle>{team.name}</CardTitle>
 							<CardDescription>
-								{event?.title} · {event?.slug}
+								{event?.title}
 							</CardDescription>
 						</div>
 						<CardFooter className="flex items-center gap-3">
@@ -194,7 +198,7 @@ export default function TeamDetail() {
 									)}
 								</div>
 
-								{isMember&&<RouteForm method="post" key={taskKey} className="mt-6">
+								{isMember&&<RouteForm method="post" {...taskForm} className="mt-6">
 									<input type="hidden" name="action" value="create_task" />
 									<input type="hidden" name="team_id" value={team.id} />
  <input type="hidden" name="request_key" value={taskKey}/>

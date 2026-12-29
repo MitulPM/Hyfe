@@ -10,6 +10,7 @@ import { sendMessage } from "../server/commands";
 import { createClient } from "../server/db/supabase/server";
 import { requireAuth } from "../server/auth";
 import {z} from "zod";
+import {useReceiptForm} from "../components/use-receipt-form";
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "../components/ui/card";
 import { Button } from "../components/ui/button";
@@ -67,6 +68,7 @@ export default function ConversationDetail() {
 	};
 	const pending=useNavigation().state!=="idle";
 	const actionData = useActionData() as { error?: string } | undefined;
+ const composer=useReceiptForm(requestKey,actionData?.error);
 
 	if (error) {
 		return (
@@ -116,7 +118,7 @@ export default function ConversationDetail() {
 				</div>
 
 				{messages.length>0&&<Form method="post" className="mt-3"><input type="hidden" name="message_id" value={messages.at(-1)!.id}/><Button type="submit" name="action" value="mark_read" variant="outline" disabled={pending}>Mark read</Button></Form>}
- <Form key={requestKey} method="post" className="mt-4">
+ <Form {...composer} method="post" className="mt-4">
  <input type="hidden" name="request_key" value={requestKey}/>
 					<Card className="p-0 border-0 shadow-none">
 						<CardContent className="p-3">

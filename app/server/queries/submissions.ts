@@ -1,3 +1,5 @@
+import {literalLike} from "../../domain/discovery";
+import {type ScopedFilters,rosterPageSize} from "../../domain/event-operations";
 // Hyfe 2.0 — Submissions & Communications queries (P4)
 // Server-side reads for submissions, announcements, notifications, conversations, messages.
 
@@ -74,27 +76,14 @@ export async function getMyTeamSubmission(request:Request,eventId:string){
 // ---------------------------------------------------------------------------
 // List submissions for an event (owner only — RLS enforces)
 // ---------------------------------------------------------------------------
-export async function listEventSubmissions(request: Request, eventId: string) {
-	const supabase = createClient(request);
-
-	const { data, error } = await supabase
-		.from("submissions")
-		.select(
-			`
-			id, team_id, title, description, repo_url, demo_url, status,
-			submitted_at, version, created_at, updated_at,
-			teams (name)
-		`)
-		.eq("event_id", eventId)
-		.order("created_at", { ascending: false });
-
-	if (error) {
-		return { submissions: [], error: error.message };
-	}
-
-	return { submissions: (data ?? []) as unknown as Submission[], error: null };
+export async function listEventSubmissions(request:Request,eventId:string,filters:ScopedFilters={q:"",status:"all",page:1}){
+ const db=createClient(request),from=(filters.page-1)*rosterPageSize;
+ let query=db.from("submissions").select("id,team_id,title,status,submitted_at,updated_at,teams(name)").eq("event_id",eventId);
+ if(filters.q)query=query.ilike("title",literalLike(filters.q));
+ if(filters.status!=="all")query=query.eq("status",filters.status);
+ const {data,error}=await query.order("created_at",{ascending:false}).order("id",{ascending:false}).range(from,from+rosterPageSize);
+ return {submissions:(data??[]).slice(0,rosterPageSize),error:error?.message??null,hasNext:(data??[]).length>rosterPageSize};
 }
-
 // ---------------------------------------------------------------------------
 // List announcements for an event
 // ---------------------------------------------------------------------------

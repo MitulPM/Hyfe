@@ -53,3 +53,8 @@ No historical/user data deletion, production migration, new live operator grant,
 - Candidate 036 replaces client timestamps with atomic immutable recipient acknowledgments; discovery and notification pagination preserve actual filters and role context. Qualification pending.
 - PR #5 complete local discovery/inbox qualification and guarded hosted 036. Cross-recipient receipt denial and immutable server clocks now explicitly verified; 22-record paginated search/inbox exercised through actual browser.
 - Next cockpit candidate selects nearest eligible event deadline, scopes membership and active project to exact event/team, displays real milestone times, and extends independent judging to three submitted projects, exact ties and revocation history. Acceptance remains pending combined verification.
+
+### Organizer operations candidate
+- Shared event navigation and exact current operational metrics, owner-only paged people/name/status/unteamed filters, and scoped team/project lists. Do not infer attendance or widen profile access. Event context persists across real organizer routes.
+- Stable receipt forms replace route-remounted keyed forms in organizer updates, support, team tasks and messages; the originating form resets only after its own new receipt. Failed or unrelated revalidation retains drafts. Discovery duplicate-search regression is verified in PR #7 including live search.
+- Migration 037 and whole-workflow qualification pending; do not count this candidate as hosted acceptance until verified.
