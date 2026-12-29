@@ -14,7 +14,7 @@ export interface Team {
 	created_at: string;
 	archived_at: string | null;
 	_member_count?: number;
- events?:{slug:string;title:string;owner_id?:string;judging_enabled?:boolean}|null;
+ events?:{slug:string;title:string;owner_id?:string;judging_enabled?:boolean;cancelled_at?:string|null;ends_at?:string|null}|null;
 }
 
 export interface TeamMember {
@@ -36,7 +36,7 @@ export interface TeamInvite {
 	team_id: string;
 	inviter_id: string;
 	invitee_id: string;
-	status: "pending" | "accepted" | "declined" | "expired" | "revoked";
+	status: "pending" | "accepted" | "declined" | "expired" | "revoked" | "superseded";
 	idempotency_key: string;
 	created_at: string;
 	decided_at: string | null;
@@ -78,7 +78,7 @@ export async function getTeamById(request: Request, teamId: string) {
 		.select(
 			`
 			id, event_id, name, created_by, created_at, archived_at,
-			events!teams_event_id_fkey (slug, title, mode, city, starts_at, ends_at,owner_id,judging_enabled),
+			events!teams_event_id_fkey (slug, title, mode, city, starts_at, ends_at,owner_id,judging_enabled,cancelled_at),
 			team_tasks (id, title, assignee_id, completed_at, created_at)
 		`
 		)
@@ -108,26 +108,9 @@ export async function listMyInvites(request:Request){
 // ---------------------------------------------------------------------------
 // List invites sent by the current user
 // ---------------------------------------------------------------------------
-export async function listSentInvites(request: Request) {
-	const supabase = createClient(request);
-
-	const { data, error } = await supabase
-		.from("team_invites")
-		.select(
-			`
-			id, event_id, team_id, inviter_id, invitee_id, status,
-			idempotency_key, created_at, decided_at, decided_by, version,
-			teams (name, event_id),
-			profiles!team_invites_invitee_id_fkey (display_name),
-			events (title, slug)
-		`
-		)
-		.eq("inviter_id", (supabase as any).auth?.getUser?.())
-		.order("created_at", { ascending: false });
-
-	if (error) {
-		return { invites: [], error: error.message };
-	}
-
-	return { invites: (data ?? []) as unknown as TeamInvite[], error: null };
+export async function listSentInvites(request:Request){
+ const db=createClient(request);const {data:{user}}=await getVerifiedUser(request,db);
+ if(!user)return {invites:[],error:"not_authenticated"};
+ const {data,error}=await db.from("team_invites").select("id,event_id,team_id,inviter_id,invitee_id,status,idempotency_key,created_at,decided_at,decided_by,version,teams(name,event_id),profiles!team_invites_invitee_id_fkey(display_name),events(title,slug)").eq("inviter_id",user.id).order("created_at",{ascending:false}).limit(100);
+ return {invites:(data??[]) as unknown as TeamInvite[],error:error?.message??null};
 }

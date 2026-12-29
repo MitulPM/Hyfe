@@ -58,3 +58,6 @@ No historical/user data deletion, production migration, new live operator grant,
 - Shared event navigation and exact current operational metrics, owner-only paged people/name/status/unteamed filters, and scoped team/project lists. Do not infer attendance or widen profile access. Event context persists across real organizer routes.
 - Stable receipt forms replace route-remounted keyed forms in organizer updates, support, team tasks and messages; the originating form resets only after its own new receipt. Failed or unrelated revalidation retains drafts. Discovery duplicate-search regression is verified in PR #7 including live search.
 - Migration 037 and whole-workflow qualification pending; do not count this candidate as hosted acceptance until verified.
+
+### Participant collaboration candidate
+Blueprint §02 team invitations specify recipient-only decisions, owner/inviter withdrawal, deadline/eligibility expiry, exact retry and supersession. This candidate preserves the legacy revoked status as withdrawal, adds exact revision-bound commands and effective status history, renders expired records without pretending they are actionable, and exposes ordinary task assignment. Cancellation retains historical project, message and team records; withdrawal remains available where authorized. Real verification and hosted promotion pending.

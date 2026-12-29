@@ -9,6 +9,7 @@ import {
 import { createClient } from "../server/db/supabase/server";
 import { getTeamById } from "../server/queries";
 import { inviteToTeam, createTeamTask, completeTeamTask } from "../server/commands";
+import {inviteHref} from "../domain/team-invitations";
 import {EventNavigation} from "../components/event-navigation";
 import {useReceiptForm} from "../components/use-receipt-form";
 import { requireAuth,hasRole } from "../server/auth";
@@ -95,8 +96,9 @@ export default function TeamDetail() {
 	const members = team.team_members ?? [];
 	const tasks = team.team_tasks ?? [];
  const myMembership=members.find((m:{user_id:string;id:string})=>m.user_id===userId); const isMember=!!myMembership;
-	const event = team.events as { slug: string; title: string; judging_enabled?:boolean } | undefined;
+	const event = team.events as { slug: string; title: string; judging_enabled?:boolean;cancelled_at?:string|null;ends_at?:string|null } | undefined;
 
+	const canWork=isMember&&!event?.cancelled_at,canInvite=canWork&&!team.archived_at&&(!event?.ends_at||Date.parse(event.ends_at)>Date.now());
 	return (
 		<div className="min-h-screen flex flex-col">
 
@@ -107,7 +109,7 @@ export default function TeamDetail() {
 					</div>
 				)}
 
-				<Card>
+				{event?.cancelled_at&&<p role="status" className="settings-caption mb-4">This event is cancelled. Team records remain available; new work is paused.</p>}<Card>
 					<CardHeader className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
 						<div>
 							<CardTitle>{team.name}</CardTitle>
@@ -148,8 +150,8 @@ export default function TeamDetail() {
 								</div>
 							</section>
 
-							{isMember&&<section className="mt-8">
-								<h2 className="text-lg font-semibold text-primary-text mb-4">Invite member</h2>
+							{isMember&&!canInvite&&<Link className="workspace-secondary" to={inviteHref("history",1,team.id)}>Invitation history</Link>}{canInvite&&<section className="mt-8">
+								<div className="flex flex-wrap justify-between items-center gap-2 mb-4"><h2 className="text-lg font-semibold text-primary-text">Invite member</h2><Link className="workspace-secondary" to={inviteHref("sent",1,team.id)}>Sent invitations</Link></div>
 								<p className="text-sm text-muted-text mb-4">
 									Invite a registered participant to join this team.
 								</p>
@@ -164,7 +166,7 @@ export default function TeamDetail() {
 									<input type="hidden" name="team_id" value={team.id} />
 									<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 										<div>
-											<Label htmlFor="invitee_id">Registered participant</Label><select id="invitee_id" name="invitee_id" required className="w-full mt-2" defaultValue=""><option value="" disabled>Select a participant</option>{(candidates??[]).map(c=><option key={c.user_id} value={c.user_id}>{c.display_name}</option>)}</select>{candidateError&&<p className="text-sm text-muted-text mt-2">Participant list unavailable. Refresh to try again.</p>}
+											<Label htmlFor="invitee_id">Registered participant</Label><select id="invitee_id" name="invitee_id" required className="w-full mt-2" defaultValue=""><option value="" disabled>Select a participant</option>{(candidates??[]).map(c=><option key={c.user_id} value={c.user_id}>{c.display_name}</option>)}</select>{candidateError?<p className="text-sm text-muted-text mt-2">Participant list unavailable. Refresh to try again.</p>:!candidates?.length?<p className="settings-caption">No eligible participants to invite right now.</p>:null}
 										</div>
 										<div className="flex items-end">
 											<Button type="submit" disabled={!candidates?.length}>Invite</Button>
@@ -180,7 +182,7 @@ export default function TeamDetail() {
 								<div className="space-y-3">
 									{tasks.map((t: any) => (
 										<div key={t.id} className="flex items-start gap-3 p-3 rounded-lg border border-border bg-muted-surface/50">
-{t.completed_at?<span aria-label="Completed">✓</span>:isMember&&(!t.assignee_id||t.assignee_id===userId)?<RouteForm method="post"><input type="hidden" name="action" value="complete_task"/><input type="hidden" name="task_id" value={t.id}/><button type="submit" className="rounded border border-border p-1" aria-label={`Complete ${t.title}`}>✓</button></RouteForm>:<span aria-label="Open task">○</span>}
+{t.completed_at?<span aria-label="Completed">✓</span>:canWork&&(!t.assignee_id||t.assignee_id===userId)?<RouteForm method="post"><input type="hidden" name="action" value="complete_task"/><input type="hidden" name="task_id" value={t.id}/><button type="submit" className="rounded border border-border p-1" aria-label={`Complete ${t.title}`}>✓</button></RouteForm>:<span aria-label="Open task">○</span>}
 											<div className="flex-1">
 												<p className={`text-sm text-primary-text ${t.completed_at?"line-through":""}`}>
 													{t.title}
@@ -198,17 +200,11 @@ export default function TeamDetail() {
 									)}
 								</div>
 
-								{isMember&&<RouteForm method="post" {...taskForm} className="mt-6">
+								{canWork&&<RouteForm method="post" {...taskForm} className="mt-6">
 									<input type="hidden" name="action" value="create_task" />
 									<input type="hidden" name="team_id" value={team.id} />
  <input type="hidden" name="request_key" value={taskKey}/>
-									<div className="flex gap-2">
-										<Input name="title" aria-label="New task" placeholder="New task..." required />
-										<Button type="submit" className="px-4">
-											Add
-										</Button>
-									</div>
-								</RouteForm>}
+									<div className="settings-form"><label htmlFor="new-team-task">Task</label><Input id="new-team-task" name="title" aria-label="New task" placeholder="What needs to get done?" required/><label htmlFor="task-assignee">Assign to</label><select name="assignee_id" id="task-assignee" defaultValue=""><option value="">Anyone on the team</option>{members.map((m:any)=><option key={m.user_id} value={m.user_id}>{m.user_id===userId?"Me":m.profiles?.display_name??"Team member"}</option>)}</select><Button type="submit">Add</Button></div></RouteForm>}
 							</section>
 						</div>
 					</CardContent>
