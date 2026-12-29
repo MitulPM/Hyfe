@@ -47,3 +47,7 @@ Evidence: [Recovery and expanded role/task qualification, dfe8a02](https://githu
 5. Only then enable recruitment and sponsorship with consent and independent approval; no marketplace or inferred hiring/attendance/sponsor revenue.
 
 No historical/user data deletion, production migration, new live operator grant, merge, deployment or pilot is implied by this ledger.
+
+### Stage A follow-up evidence
+- PR #4 qualified report evidence, independent operator restriction/restore, privacy withdrawal and appeal, last-member archive and native recovery. Hosted migration 035 preserved existing data and no permissions were expanded.
+- Candidate 036 replaces client timestamps with atomic immutable recipient acknowledgments; discovery and notification pagination preserve actual filters and role context. Qualification pending.

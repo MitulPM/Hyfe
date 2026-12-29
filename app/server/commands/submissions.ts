@@ -494,52 +494,8 @@ export async function sendMessage(request: Request, formData: FormData) {
 // Mark notification as read (self only)
 // ---------------------------------------------------------------------------
 export async function markNotificationRead(request: Request, formData: FormData) {
-	const supabase = createClient(request);
-
-	const {
-		data: { user },
-		error: authError,
-	} = await supabase.auth.getUser();
-	if (authError || !user) {
-		return { error: "not_authenticated" };
-	}
-
-	const parsed = markNotificationReadSchema.safeParse(Object.fromEntries(formData.entries()));
-	if (!parsed.success) {
-		return { error: "validation_failed", issues: parsed.error.flatten() };
-	}
-
-	const { notification_id } = parsed.data;
-
-	// Verify ownership
-	const { data: notification, error: fetchError } = await supabase
-		.from("notifications")
-		.select("id, user_id, read_at")
-		.eq("id", notification_id)
-		.single();
-
-	if (fetchError || !notification) {
-		return { error: "notification_not_found" };
-	}
-
-	if (notification.user_id !== user.id) {
-		return { error: "not_owner" };
-	}
-
-	if (notification.read_at) {
-		return { error: "already_read" };
-	}
-
-	const { data: updated, error } = await supabase
-		.from("notifications")
-		.update({ read_at: new Date().toISOString() })
-		.eq("id", notification_id)
-		.select()
-		.single();
-
-	if (error) {
-		return { error: error.message };
-	}
-
-	return { notification: updated, error: null };
+ const parsed=markNotificationReadSchema.safeParse(Object.fromEntries(formData.entries()));
+ if(!parsed.success)return {error:"validation_failed",issues:parsed.error.flatten()};
+ const {data,error}=await createClient(request).rpc("acknowledge_my_notifications",{p_ids:[parsed.data.notification_id]});
+ return error?{error:error.message}:{notification:{id:parsed.data.notification_id,changed:data},error:null};
 }

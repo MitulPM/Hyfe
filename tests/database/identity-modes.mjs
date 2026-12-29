@@ -282,4 +282,18 @@ await actor(5);await db.exec(`SELECT public.invite_event_team_member('${limitTea
 console.log("PASS: registration and invitation rate limits count recent attempts and recover outside the rolling window.");
 
 console.log("PASS: private contextual moderation, no automatic sanction, exact operator lookup, revision-bound restriction/restore, direct mutation denial, consent withdrawal, support appeal, last-member archive.");
+await admin();await db.exec("SET request.jwt.claim.sub=''");
+await db.exec(fs.readFileSync(new URL("036_notification_receipts.sql",dir),"utf8"));console.log("Exact migration: 036_notification_receipts.sql");
+const ownNotice=(await q(`INSERT INTO public.notifications(user_id,type,resource_type,resource_id,dedupe_key) VALUES('${uid(5)}','announcement','announcement','${uid(11)}','receipt-synthetic') RETURNING id`))[0].id;
+const foreignNotice=(await q(`INSERT INTO public.notifications(user_id,type,resource_type,resource_id,dedupe_key) VALUES('${uid(1)}','announcement','announcement','${uid(11)}','foreign-receipt-synthetic') RETURNING id`))[0].id;
+await actor(5);
+await assert.rejects(()=>db.exec(`UPDATE public.notifications SET read_at=now() WHERE id='${ownNotice}'`),/permission denied/);
+await assert.rejects(()=>db.exec(`SELECT public.acknowledge_my_notifications(ARRAY['${ownNotice}','${foreignNotice}']::uuid[])`),/Notification unavailable/);
+assert.equal((await q(`SELECT read_at FROM public.notifications WHERE id='${ownNotice}'`))[0].read_at,null);
+assert.equal((await q(`SELECT public.acknowledge_my_notifications(ARRAY['${ownNotice}']::uuid[]) n`))[0].n,1);
+const viewed=(await q(`SELECT read_at::text AS read_at FROM public.notifications WHERE id='${ownNotice}'`))[0].read_at;
+assert.equal((await q(`SELECT public.acknowledge_my_notifications(ARRAY['${ownNotice}']::uuid[]) n`))[0].n,0);
+assert.equal((await q(`SELECT read_at::text AS read_at FROM public.notifications WHERE id='${ownNotice}'`))[0].read_at,viewed);
+await actor(1);assert.equal((await q(`SELECT read_at FROM public.notifications WHERE id='${foreignNotice}'`))[0].read_at,null);
+console.log("PASS: atomic own-recipient acknowledgment, mixed-ownership denial, immutable server receipt and replay.");
 await db.close();console.log("PASS: legacy direct functions hidden; participant privacy and team eligibility enforced.");console.log("PASS: scoped owner/operator name projections without widening profile visibility.");console.log("PASS: independent operator grant, revoke and audit with no self approval.");console.log("PASS: immutable non-judged outcome snapshot, exact counts, repeat publication and role denial.");console.log("PASS: authorized update, replay-safe delivery and outsider denial.");console.log("PASS: actual submission revision, stale-version denial, outsider isolation, owner visibility, withdrawal.");console.log("PASS: registration window, publication validation, locked occupancy, replay, cancellation and role denies.");console.log("PASS: exact replay; identity immutable; adult consent, approval, tenant separation, revocation, retired permissions.");
