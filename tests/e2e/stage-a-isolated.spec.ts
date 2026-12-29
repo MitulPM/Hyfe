@@ -327,6 +327,33 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await b.page.reload();
   await expect(b.page.getByText("Synthetic operator response "+run,{exact:true})).toBeVisible();
   console.log("STAGE_A_SUPPORT: private request and independent operator response; outsider denied");
+  // Seed only disposable history beyond one page, with exact equal timestamps
+  // to exercise composite-key ordering. Ordinary writes remain rate limited.
+  const queueClock=new Date(Date.now()-86400000).toISOString();
+  const queueSeeds=Array.from({length:17},(_,i)=>({id:randomUUID(),reporter_id:b.id,request_key:randomUUID(),category:"privacy",body:`QA queue page ${i} ${run}`,created_at:queueClock}));
+  const inserted=await admin.from("support_requests").insert(queueSeeds);expect(inserted.error).toBeNull();
+  await operator.page.getByRole("link",{name:"Privacy or data request",exact:true}).click();
+  const queue=operator.page.locator("#operator-queue");
+  await expect(queue.getByRole("button",{name:"Resolve request"})).toHaveCount(15);
+  const firstPage=await queue.locator(".dash-panel > p.whitespace-pre-wrap").allTextContents();
+  await queue.getByRole("link",{name:"More requests",exact:true}).click();
+  await expect(queue.getByRole("button",{name:"Resolve request"})).toHaveCount(2);
+  const secondPage=await queue.locator(".dash-panel > p.whitespace-pre-wrap").allTextContents();
+  expect(new Set([...firstPage,...secondPage]).size).toBe(17);
+  await outsider.page.goto(origin+new URL(operator.page.url()).pathname+new URL(operator.page.url()).search);
+  await expect(outsider.page.getByRole("heading",{name:"Operator queue"})).toHaveCount(0);
+  await expect(outsider.page.getByText(/QA queue page/)).toHaveCount(0);
+  await b.page.goto(origin+"/support");
+  await expect(b.page.getByRole("link",{name:"Older requests"})).toBeVisible();
+  await b.page.getByRole("link",{name:"Older requests"}).click();
+  await expect(b.page.getByText(/QA queue page/)).toHaveCount(3);
+  await queue.getByRole("link",{name:"Resolved",exact:true}).click();
+  await expect(queue.getByRole("button",{name:"Resolve request"})).toHaveCount(0);
+  await queue.getByRole("link",{name:"All categories"}).click();
+  await expect(queue.getByText("Synthetic operator response "+run,{exact:true})).toBeVisible();
+  const removed=await admin.from("support_requests").delete().in("id",queueSeeds.map(x=>x.id));expect(removed.error).toBeNull();
+  console.log("STAGE_A_SUPPORT_PAGES: 17 same-timestamp requests, no duplicate or omission, private history cursor, nonoperator forged queue denied, retained resolution read-only");
+
   await outsider.page.goto(origin+"/teams/"+teamId);
   await expect(outsider.page.getByRole("heading",{name:"Proof team "+run,exact:true})).toHaveCount(0);
   await a.page.goto(origin+"/submissions/create?event="+event.id+"&team="+teamId);
