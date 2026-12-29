@@ -69,13 +69,15 @@ jobs:
       - name: Recover application and auth records into isolated sibling database
         run: bash tests/database/qualify-local-restore.sh
       - name: Preserve synthetic UI evidence
-        if: success()
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: stage-a-synthetic-ui
-          path: test-results/**/*.png
+          path: |
+            test-results/**/*.png
+            test-results/**/error-context.md
           retention-days: 7
-          if-no-files-found: error
+          if-no-files-found: warn
       - name: Tear down isolated local containers
         if: always()
         run: |
