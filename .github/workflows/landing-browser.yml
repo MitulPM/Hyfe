@@ -12,6 +12,7 @@ on:
       - "playwright.landing.config.ts"
       - "package.json"
       - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
       - ".github/workflows/landing-browser.yml"
   pull_request:
     branches: [main]
@@ -19,6 +20,9 @@ on:
       - "app/**"
       - "tests/e2e/landing-motion.spec.ts"
       - "playwright.landing.config.ts"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
       - ".github/workflows/landing-browser.yml"
 permissions:
   contents: read

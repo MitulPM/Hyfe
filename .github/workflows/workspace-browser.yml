@@ -2,10 +2,10 @@ name: Workspace browser qualification
 on:
   pull_request:
     branches: [main]
-    paths: ["app/**", "tests/fixtures/workspace/**", "tests/e2e/workspace-design.spec.ts", "vite.workspace.config.ts", "playwright.workspace.config.ts", ".github/workflows/workspace-browser.yml"]
+    paths: ["app/**", "tests/fixtures/workspace/**", "tests/e2e/workspace-design.spec.ts", "vite.workspace.config.ts", "playwright.workspace.config.ts", "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", ".github/workflows/workspace-browser.yml"]
   push:
     branches: [main]
-    paths: ["app/**", "tests/fixtures/workspace/**", "tests/e2e/workspace-design.spec.ts", "vite.workspace.config.ts", "playwright.workspace.config.ts", ".github/workflows/workspace-browser.yml"]
+    paths: ["app/**", "tests/fixtures/workspace/**", "tests/e2e/workspace-design.spec.ts", "vite.workspace.config.ts", "playwright.workspace.config.ts", "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", ".github/workflows/workspace-browser.yml"]
 permissions:
   contents: read
 jobs:

@@ -10,6 +10,7 @@ on:
       - 'playwright.stage-a.config.ts'
       - 'package.json'
       - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
       - '.github/workflows/stage-a-isolated.yml'
 permissions:
   contents: read
