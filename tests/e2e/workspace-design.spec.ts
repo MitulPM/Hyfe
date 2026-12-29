@@ -2,7 +2,7 @@ import {test,expect} from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 function url(path="/app",state="populated"){return `/tests/fixtures/workspace/?path=${encodeURIComponent(path)}&state=${state}`}
 test("populated workspace, real components, task navigation and keyboard search",async({page},testInfo)=>{
- await page.goto(url());await expect(page.getByRole("heading",{name:"Welcome, Alex."})).toBeVisible();await expect(page.getByRole("heading",{name:"Signal / Build Weekend"})).toBeVisible();await expect(page.getByRole("link",{name:"Organizer",exact:true})).toBeVisible();await expect(page.getByRole("link",{name:"Recruiter",exact:true})).toHaveCount(0);
+ await page.goto(url());await expect(page.getByRole("heading",{name:"Welcome, Alex."})).toBeVisible();await expect(page.getByRole("heading",{name:"Signal / Build Weekend"})).toBeVisible();await page.getByLabel("Account and workspace").click();await expect(page.getByRole("link",{name:"Request organizer access",exact:true})).toBeVisible();await expect(page.getByRole("link",{name:/Recruiter/i})).toHaveCount(0);await page.keyboard.press("Escape");await expect(page.getByLabel("Account and workspace")).toBeFocused();
  await page.screenshot({path:testInfo.outputPath("01-dashboard.png"),fullPage:true}); if(testInfo.project.name==="chromium") console.log("HYFE_WORKSPACE_DESKTOP "+(await page.screenshot({type:"jpeg",quality:55})).toString("base64"));
  await page.getByRole("button",{name:"Find a workspace page"}).click();await expect(page.getByRole("dialog")).toBeVisible();await page.getByRole("textbox",{name:"Filter workspace pages"}).fill("messages");await expect(page.getByRole("dialog").getByRole("link",{name:"Messages"})).toBeVisible();await expect(page.getByRole("dialog").getByRole("link",{name:"Teams"})).toHaveCount(0);await page.keyboard.press("Escape");await expect(page.getByRole("dialog")).toHaveCount(0);await expect(page.getByRole("button",{name:"Find a workspace page"})).toBeFocused();await page.keyboard.press("Control+k");await page.getByRole("textbox",{name:"Filter workspace pages"}).fill("my events");await page.getByRole("dialog").getByRole("link",{name:"My events"}).click();await expect(page.getByRole("heading",{name:"My events",exact:true})).toBeVisible();await expect(page.getByRole("dialog")).toHaveCount(0);
 });
@@ -34,4 +34,25 @@ test("Stage A production components show editable project, scoped update and hon
  await expect(page.getByText("Recorded registrations are not attendance.",{exact:false})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
  await page.screenshot({path:testInfo.outputPath("14-mobile-outcomes.png"),fullPage:true});
+});
+
+test("Carbon Glass contact-origin light, quiet fallback, review and error states",async({page},testInfo)=>{
+ await page.goto("/tests/fixtures/workspace/carbon-catalogue.html");
+ const primary=page.getByRole("button",{name:"Open workspace",exact:true});
+ await expect(primary).toBeVisible();
+ const box=await primary.boundingBox();if(!box)throw new Error("Primary action has no layout box");
+ await page.mouse.move(box.x+box.width*.2,box.y+box.height*.7);await page.mouse.down();
+ const press=await primary.evaluate(el=>({state:el.getAttribute("data-carbon-press-state"),x:parseFloat((el as HTMLElement).style.getPropertyValue("--carbon-press-x")),y:parseFloat((el as HTMLElement).style.getPropertyValue("--carbon-press-y")),animation:getComputedStyle(el,"::after").animationName}));
+ expect(["a","b"]).toContain(press.state);expect(press.x).toBeGreaterThan(12);expect(press.x).toBeLessThan(28);expect(press.y).toBeGreaterThan(61);expect(press.y).toBeLessThan(79);expect(press.animation).toMatch(/carbon-press-[ab]/);
+ await page.mouse.up();await expect(page.getByText("Sample action: Team formation. No data was saved.")).toBeVisible();
+ await expect(primary).not.toHaveAttribute("data-carbon-press-state",/./);
+ await page.emulateMedia({reducedMotion:"reduce"});await primary.focus();await page.keyboard.down("Space");
+ await expect(primary).toHaveAttribute("data-carbon-press-state","quiet");expect(await primary.evaluate(el=>getComputedStyle(el,"::after").animationName)).toBe("none");await page.keyboard.up("Space");
+ await expect(primary).not.toHaveAttribute("data-carbon-press-state",/./);
+ await page.getByRole("button",{name:"Queue and inspector"}).click();await expect(page.getByRole("button",{name:"Queue and inspector"})).toHaveAttribute("aria-pressed","true");
+ await page.getByRole("button",{name:/Project submission/}).click();await expect(page.getByRole("heading",{name:"Project submission",exact:true})).toBeVisible();
+ await page.getByRole("button",{name:"Review draft"}).click();await expect(page.getByRole("textbox",{name:"Project title"})).toHaveAttribute("aria-invalid","true");
+ const inspect=page.getByRole("button",{name:"Inspect saved version"});await inspect.click();await expect(page.getByRole("dialog",{name:"Saved project · v3"})).toBeVisible();await page.keyboard.press("Escape");await expect(inspect).toBeFocused();
+ await page.screenshot({path:testInfo.outputPath("15-carbon-catalogue.png"),fullPage:true});
+ await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);await page.screenshot({path:testInfo.outputPath("16-carbon-catalogue-mobile.png"),fullPage:true});
 });

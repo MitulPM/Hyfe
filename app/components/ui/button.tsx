@@ -1,6 +1,5 @@
 import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
-import { cva, type VariantProps } from "class-variance-authority";
+import { cva } from "class-variance-authority";
 import { cn } from "../../lib/utils";
 
 const buttonVariants = cva(
@@ -39,8 +38,10 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(({ className, va
 	return (
 		<button
 			ref={ref}
-			className={cn(buttonVariants({ variant, size, className }))}
 			{...props}
+			className={cn(buttonVariants({ variant, size, className }), "carbon-button")}
+			data-carbon-variant={variant ?? "default"}
+			data-carbon-size={size ?? "default"}
 		/>
 	);
 });

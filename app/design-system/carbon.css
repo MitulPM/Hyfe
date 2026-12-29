@@ -1,0 +1,195 @@
+@import "./button.css";
+
+/* Hyfe Carbon Glass: private workspace and explicitly themed portal/catalogue
+   roots only. Primitive values -> semantic aliases -> component recipes.
+   Never attach this class to guest, marketing or native sign-in shells. */
+.hyfe-carbon,
+.hyfe-product-theme.hyfe-carbon {
+  color-scheme: dark;
+  /* primitive palette */
+  --carbon-p-canvas: #0d100f;
+  --carbon-p-nav: #101411;
+  --carbon-p-surface: #151a16;
+  --carbon-p-raised: #1a211b;
+  --carbon-p-hover: #1e281e;
+  --carbon-p-selected: #253323;
+  --carbon-p-text: #f2f5ec;
+  --carbon-p-text-secondary: #b8c4b5;
+  --carbon-p-muted: #9aa899;
+  --carbon-p-line: #30372e;
+  --carbon-p-control: #69796a;
+  --carbon-p-lime: #d4fa79;
+  --carbon-p-ink: #14200d;
+  --carbon-p-success: #a5dbaf;
+  --carbon-p-warning: #f5cd82;
+  --carbon-p-danger: #ffb4a9;
+  --carbon-p-info: #a6c9f2;
+  --carbon-p-success-surface: #1a2a20;
+  --carbon-p-warning-surface: #302719;
+  --carbon-p-danger-surface: #321e1c;
+  --carbon-p-info-surface: #1b2b39;
+  --carbon-p-action-hover: #e0ff9f;
+  --carbon-p-action-pressed: #c3e86f;
+  --carbon-p-specular: #ffffff;
+  /* semantic colors */
+  --carbon-canvas: var(--carbon-p-canvas);
+  --carbon-nav: var(--carbon-p-nav);
+  --carbon-surface: var(--carbon-p-surface);
+  --carbon-raised: var(--carbon-p-raised);
+  --carbon-hover: var(--carbon-p-hover);
+  --carbon-selected: var(--carbon-p-selected);
+  --carbon-text: var(--carbon-p-text);
+  --carbon-text-secondary: var(--carbon-p-text-secondary);
+  --carbon-muted: var(--carbon-p-muted);
+  --carbon-border: var(--carbon-p-line);
+  --carbon-control-border: var(--carbon-p-control);
+  --carbon-action: var(--carbon-p-lime);
+  --carbon-action-fg: var(--carbon-p-ink);
+  --carbon-action-hover: var(--carbon-p-action-hover);
+  --carbon-action-pressed: var(--carbon-p-action-pressed);
+  --carbon-focus: var(--carbon-p-lime);
+  --carbon-success: var(--carbon-p-success);
+  --carbon-warning: var(--carbon-p-warning);
+  --carbon-danger: var(--carbon-p-danger);
+  --carbon-info: var(--carbon-p-info);
+  --carbon-success-surface: var(--carbon-p-success-surface);
+  --carbon-warning-surface: var(--carbon-p-warning-surface);
+  --carbon-danger-surface: var(--carbon-p-danger-surface);
+  --carbon-info-surface: var(--carbon-p-info-surface);
+  --carbon-disabled-surface: var(--carbon-p-raised);
+  --carbon-disabled-fg: var(--carbon-p-muted);
+  --carbon-specular: var(--carbon-p-specular);
+  --carbon-opacity-disabled: .55;
+  --carbon-opacity-specular: .28;
+  /* rhythm, typography, geometry */
+  --carbon-space-1: 4px;
+  --carbon-space-2: 8px;
+  --carbon-space-3: 12px;
+  --carbon-space-4: 16px;
+  --carbon-space-5: 20px;
+  --carbon-space-6: 24px;
+  --carbon-space-8: 32px;
+  --carbon-space-10: 40px;
+  --carbon-space-12: 48px;
+  --carbon-type-meta: 12px;
+  --carbon-type-label: 13px;
+  --carbon-type-body: 14px;
+  --carbon-type-body-lg: 16px;
+  --carbon-type-h3: 18px;
+  --carbon-type-h2: 22px;
+  --carbon-type-h1: clamp(24px, 2.2vw, 34px);
+  --carbon-line-body: 1.5;
+  --carbon-line-meta: 1.45;
+  --carbon-line-heading: 1.16;
+  --carbon-weight-body: 450;
+  --carbon-weight-action: 550;
+  --carbon-weight-heading: 650;
+  --carbon-radius-sm: 6px;
+  --carbon-radius: 10px;
+  --carbon-radius-overlay: 14px;
+  --carbon-target-compact: 36px;
+  --carbon-target: 40px;
+  --carbon-target-touch: 44px;
+  --carbon-z-nav: 10;
+  --carbon-z-overlay: 60;
+  --carbon-z-dialog: 70;
+  --carbon-z-notice: 80;
+  --carbon-shadow-overlay: 0 18px 46px rgb(0 0 0 / .32);
+  --carbon-shadow-none: none;
+  --carbon-focus-width: 2px;
+  --carbon-focus-offset: 3px;
+  /* motion: acknowledgement, surface, reveal, signature */
+  --carbon-motion-fast: 100ms;
+  --carbon-motion-standard: 160ms;
+  --carbon-motion-reveal: 220ms;
+  --carbon-motion-press: 280ms;
+  --carbon-motion-quiet: 80ms;
+  --carbon-ease-arrive: cubic-bezier(.22, .68, .24, 1);
+  --carbon-ease-exit: cubic-bezier(.4, 0, 1, 1);
+  /* Legacy aliases during staged migration. Tailwind-generated variables
+     resolve these inside the private scope without a global @theme reset. */
+  --work-bg: var(--carbon-canvas);
+  --work-sidebar: var(--carbon-nav);
+  --work-surface: var(--carbon-surface);
+  --work-hover: var(--carbon-hover);
+  --work-line: var(--carbon-border);
+  --work-text: var(--carbon-text);
+  --work-quiet: var(--carbon-muted);
+  --work-accent: var(--carbon-action);
+  --work-accent-ink: var(--carbon-action-fg);
+  --workspace-muted: var(--carbon-muted);
+  --color-primary-text: var(--carbon-text);
+  --color-muted-text: var(--carbon-muted);
+  --color-background: var(--carbon-canvas);
+  --color-raised-surface: var(--carbon-raised);
+  --color-muted-surface: var(--carbon-hover);
+  --color-border: var(--carbon-border);
+  --color-input: var(--carbon-control-border);
+  --color-accent: var(--carbon-action);
+  --color-accent-text: var(--carbon-action-fg);
+  --color-secondary: var(--carbon-selected);
+  --color-secondary-foreground: var(--carbon-text);
+  --color-ring: var(--carbon-focus);
+  --color-destructive: var(--carbon-danger);
+  --color-destructive-dark: var(--carbon-danger);
+  --color-bg-page: var(--carbon-canvas);
+  --color-bg-elevated: var(--carbon-raised);
+  --color-bg-muted: var(--carbon-hover);
+  --color-text-primary: var(--carbon-text);
+  --color-text-secondary: var(--carbon-text-secondary);
+  --color-text-muted: var(--carbon-muted);
+  --color-accent-solid: var(--carbon-action);
+  --color-accent-on-solid: var(--carbon-action-fg);
+  background-color: var(--carbon-canvas);
+  color: var(--carbon-text);
+}
+
+.hyfe-carbon[data-carbon-motion="quiet"],
+.hyfe-carbon [data-carbon-motion="quiet"] {
+  --carbon-motion-fast: 0ms;
+  --carbon-motion-standard: 0ms;
+  --carbon-motion-reveal: 0ms;
+  --carbon-motion-press: 0ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hyfe-carbon,
+  .hyfe-product-theme.hyfe-carbon {
+    --carbon-motion-fast: 0ms;
+    --carbon-motion-standard: 0ms;
+    --carbon-motion-reveal: 0ms;
+    --carbon-motion-press: 0ms;
+  }
+}
+/* Explicit system colors replace decorative materials, not semantics. */
+@media (forced-colors: active) {
+  .hyfe-carbon,
+  .hyfe-product-theme.hyfe-carbon {
+    --carbon-canvas: Canvas;
+    --carbon-nav: Canvas;
+    --carbon-surface: Canvas;
+    --carbon-raised: Canvas;
+    --carbon-hover: ButtonFace;
+    --carbon-selected: Highlight;
+    --carbon-text: CanvasText;
+    --carbon-text-secondary: CanvasText;
+    --carbon-muted: CanvasText;
+    --carbon-border: GrayText;
+    --carbon-control-border: ButtonText;
+    --carbon-action: Highlight;
+    --carbon-action-fg: HighlightText;
+    --carbon-action-hover: Highlight;
+    --carbon-action-pressed: Highlight;
+    --carbon-focus: Highlight;
+    --carbon-success: CanvasText;
+    --carbon-warning: CanvasText;
+    --carbon-danger: CanvasText;
+    --carbon-info: CanvasText;
+    --carbon-success-surface: Canvas;
+    --carbon-warning-surface: Canvas;
+    --carbon-danger-surface: Canvas;
+    --carbon-info-surface: Canvas;
+    --carbon-disabled-surface: ButtonFace;
+    --carbon-disabled-fg: GrayText;
+    --carbon-shadow-overlay: none;
+  }
+}

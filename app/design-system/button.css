@@ -1,0 +1,170 @@
+/* Private, progressively enhanced button recipe. Legacy ButtonTrigger and
+   source-owned Button share material without changing their native element. */
+:is(.hyfe-carbon, .hyfe-product-theme.hyfe-carbon) :is(.carbon-button, .ButtonTrigger) {
+  --carbon-button-bg: var(--carbon-action);
+  --carbon-button-fg: var(--carbon-action-fg);
+  --carbon-button-line: var(--carbon-action);
+  --carbon-button-hover: var(--carbon-action-hover);
+  --carbon-button-active: var(--carbon-action-pressed);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--carbon-space-2);
+  min-block-size: var(--carbon-target);
+  border: 1px solid var(--carbon-button-line);
+  border-radius: var(--carbon-radius-sm);
+  padding-inline: var(--carbon-space-4);
+  background: var(--carbon-button-bg);
+  color: var(--carbon-button-fg);
+  font-size: var(--carbon-type-body);
+  font-weight: var(--carbon-weight-action);
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
+  transition: background-color var(--carbon-motion-standard) var(--carbon-ease-arrive),
+              border-color var(--carbon-motion-standard) var(--carbon-ease-arrive),
+              color var(--carbon-motion-standard) var(--carbon-ease-arrive);
+  cursor: pointer;
+  isolation: isolate;
+}
+:is(.hyfe-carbon, .hyfe-product-theme.hyfe-carbon) .carbon-button[data-carbon-size="sm"] {
+  min-block-size: var(--carbon-target-compact);
+  padding-inline: var(--carbon-space-3);
+}
+:is(.hyfe-carbon, .hyfe-product-theme.hyfe-carbon) .carbon-button[data-carbon-size="lg"] {
+  min-block-size: var(--carbon-target-touch);
+  padding-inline: var(--carbon-space-6);
+}
+:is(.hyfe-carbon, .hyfe-product-theme.hyfe-carbon) .carbon-button[data-carbon-size="icon"] {
+  min-block-size: var(--carbon-target);
+  min-inline-size: var(--carbon-target);
+  padding: 0;
+}
+:is(.hyfe-carbon, .hyfe-product-theme.hyfe-carbon)
+.carbon-button:is([data-carbon-variant="outline"], [data-carbon-variant="secondary"], [data-carbon-variant="ghost"], [data-carbon-variant="link"]) {
+  --carbon-button-bg: var(--carbon-surface);
+  --carbon-button-fg: var(--carbon-text);
+  --carbon-button-line: var(--carbon-control-border);
+  --carbon-button-hover: var(--carbon-hover);
+  --carbon-button-active: var(--carbon-selected);
+}
+:is(.hyfe-carbon, .hyfe-product-theme.hyfe-carbon) .carbon-button[data-carbon-variant="secondary"] {
+  --carbon-button-bg: var(--carbon-raised);
+}
+:is(.hyfe-carbon, .hyfe-product-theme.hyfe-carbon)
+.carbon-button:is([data-carbon-variant="ghost"], [data-carbon-variant="link"]) {
+  --carbon-button-bg: transparent;
+  --carbon-button-line: transparent;
+}
+:is(.hyfe-carbon, .hyfe-product-theme.hyfe-carbon) .carbon-button[data-carbon-variant="link"] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+:is(.hyfe-carbon, .hyfe-product-theme.hyfe-carbon)
+:is(.carbon-button[data-carbon-variant="destructive"], .ButtonTrigger[data-carbon-variant="destructive"]) {
+  --carbon-button-bg: var(--carbon-danger-surface);
+  --carbon-button-fg: var(--carbon-danger);
+  --carbon-button-line: var(--carbon-danger);
+  --carbon-button-hover: var(--carbon-danger-surface);
+  --carbon-button-active: var(--carbon-danger-surface);
+}
+/* One local material highlight on positive actions, behind readable content.
+   No geometry/animated shadow/blur or effect on other parts of the interface. */
+:is(.hyfe-carbon, .hyfe-product-theme.hyfe-carbon)
+:is(.carbon-button[data-carbon-variant="default"], .ButtonTrigger:not([data-carbon-variant="destructive"])) {
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--carbon-specular) 28%, transparent);
+}
+:is(.hyfe-carbon, .hyfe-product-theme.hyfe-carbon)
+:is(.carbon-button[data-carbon-variant="default"], .ButtonTrigger:not([data-carbon-variant="destructive"]))::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at var(--carbon-press-x, 50%) var(--carbon-press-y, 50%),
+    var(--carbon-specular) 0%, transparent 68%);
+  transform-origin: var(--carbon-press-x, 50%) var(--carbon-press-y, 50%);
+  opacity: 0;
+}
+:is(.hyfe-carbon, .hyfe-product-theme.hyfe-carbon) [data-carbon-press-state="a"]::after {
+  animation: carbon-press-a var(--carbon-motion-press) var(--carbon-ease-arrive) both;
+}
+:is(.hyfe-carbon, .hyfe-product-theme.hyfe-carbon) [data-carbon-press-state="b"]::after {
+  animation: carbon-press-b var(--carbon-motion-press) var(--carbon-ease-arrive) both;
+}
+@keyframes carbon-press-a {
+  0% { transform: scale(.24); opacity: var(--carbon-opacity-specular); }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+@keyframes carbon-press-b {
+  0% { transform: scale(.24); opacity: var(--carbon-opacity-specular); }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+:is(.hyfe-carbon, .hyfe-product-theme.hyfe-carbon) [data-carbon-press-state="quiet"] {
+  background-color: var(--carbon-button-active);
+}
+@media (hover: hover) {
+  :is(.hyfe-carbon, .hyfe-product-theme.hyfe-carbon)
+  :is(.carbon-button, .ButtonTrigger):not(:disabled):not([aria-disabled="true"]):hover {
+    background-color: var(--carbon-button-hover);
+    color: var(--carbon-button-fg);
+  }
+}
+:is(.hyfe-carbon, .hyfe-product-theme.hyfe-carbon)
+:is(.carbon-button, .ButtonTrigger):not(:disabled):not([aria-disabled="true"]):active {
+  background-color: var(--carbon-button-active);
+  color: var(--carbon-button-fg);
+}
+:is(.hyfe-carbon, .hyfe-product-theme.hyfe-carbon)
+:is(.carbon-button, .ButtonTrigger):focus-visible {
+  outline: var(--carbon-focus-width) solid var(--carbon-focus);
+  outline-offset: var(--carbon-focus-offset);
+}
+:is(.hyfe-carbon, .hyfe-product-theme.hyfe-carbon)
+:is(.carbon-button, .ButtonTrigger):is(:disabled,[aria-disabled="true"]) {
+  opacity: 1;
+  background-color: var(--carbon-disabled-surface);
+  color: var(--carbon-disabled-fg);
+  border-color: var(--carbon-border);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+:is(.hyfe-carbon, .hyfe-product-theme.hyfe-carbon)
+:is(.carbon-button, .ButtonTrigger):is(:disabled,[aria-disabled="true"],[data-carbon-press="off"],[data-carbon-variant="destructive"])::after {
+  animation: none;
+  opacity: 0;
+}
+@media (any-pointer: coarse) {
+  :is(.hyfe-carbon, .hyfe-product-theme.hyfe-carbon) :is(.carbon-button,.ButtonTrigger) {
+    min-block-size: var(--carbon-target-touch);
+  }
+  :is(.hyfe-carbon, .hyfe-product-theme.hyfe-carbon) .carbon-button[data-carbon-size="icon"] {
+    min-inline-size: var(--carbon-target-touch);
+  }
+}
+/* Quiet and OS-reduced paths never translate, scale, travel or flash. */
+.hyfe-carbon[data-carbon-motion="quiet"] [data-carbon-press-state]::after,
+.hyfe-carbon [data-carbon-motion="quiet"] [data-carbon-press-state]::after {
+  animation: none;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  :is(.hyfe-carbon, .hyfe-product-theme.hyfe-carbon) [data-carbon-press-state]::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+@media (forced-colors: active) {
+  :is(.hyfe-carbon, .hyfe-product-theme.hyfe-carbon) :is(.carbon-button,.ButtonTrigger) {
+    box-shadow: none;
+    border: 1px solid ButtonText;
+  }
+  :is(.hyfe-carbon, .hyfe-product-theme.hyfe-carbon) :is(.carbon-button,.ButtonTrigger):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+  }
+}

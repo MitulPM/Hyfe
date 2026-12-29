@@ -201,9 +201,9 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   console.log("STAGE_A_ADMIN_LAB: actual protected route; four role previews, synthetic registration/team/project and cross-role owner visibility, editable professional profiles, reset, mobile and unchanged actual database inventory.");
 
   await owner.page.goto(origin+"/organize");
-  await expect(owner.page.getByText("Access requires approval",{exact:true})).toBeVisible();
+  await expect(owner.page.getByRole("heading",{name:"Request organizer access.",exact:true})).toBeVisible();
   await owner.page.getByRole("button",{name:"Request access"}).click();
-  await expect(owner.page.getByText("Approval pending",{exact:true})).toBeVisible();
+  await expect(owner.page.getByRole("heading",{name:"Your organizer request is pending.",exact:true})).toBeVisible();
   await operator.page.goto(origin+"/app/settings/approvals");
   const card=operator.page.locator("section.dash-panel").filter({hasText:owner.name});
   await expect(card).toBeVisible();
@@ -604,16 +604,16 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   const [recruiter,sponsor,otherOwner]=await Promise.all([make("QA Recruiter "+run,"recruiter"),make("QA Sponsor "+run,"sponsor",true),make("QA Other organizer "+run,"organizer")]);
   for(const [who,mode,home] of [[recruiter,"recruiter","/recruit"],[sponsor,"sponsor","/sponsor"],[otherOwner,"organizer","/organize"]] as const){
    await who.page.goto(origin+home);
-   await expect(who.page.getByText("Access requires approval",{exact:true})).toBeVisible();
+   await expect(who.page.getByRole("heading",{name:`Request ${mode} access.`,exact:true})).toBeVisible();
    await who.page.getByRole("button",{name:"Request access"}).click();
-   await expect(who.page.getByText("Approval pending",{exact:true})).toBeVisible();
+   await expect(who.page.getByRole("heading",{name:`Your ${mode} request is pending.`,exact:true})).toBeVisible();
    await operator.page.goto(origin+"/app/settings/approvals");
    const req=operator.page.locator("section.dash-panel").filter({hasText:who.name});
    await req.getByLabel("Decision reason").fill("Synthetic isolated role qualification");
    await req.getByRole("button",{name:"Approve access"}).click();
    await expect(req.getByText(new RegExp("approved · "+mode))).toBeVisible();
    await who.page.goto(origin+home);
-   await expect(who.page.getByText("Approval pending",{exact:true})).toHaveCount(0);
+   await expect(who.page.getByRole("heading",{name:`Your ${mode} request is pending.`,exact:true})).toHaveCount(0);
   }
   for(const [who,mode,path,table] of [[recruiter,"recruiter","/recruiter/profile","recruiter_profiles"],[sponsor,"sponsor","/sponsor/profile","sponsors"]] as const){
    await who.page.goto(origin+path);
