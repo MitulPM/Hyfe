@@ -768,10 +768,11 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await expect(b.page.getByRole("link",{name:"Next",exact:true})).toBeVisible();
   await b.page.getByRole("link",{name:"Next",exact:true}).click();
   await expect(b.page.getByText("Page 2",{exact:true})).toBeVisible();
-  expect(await b.page.locator(".inbox-list li").count()).toBe(2);
+  await expect(b.page.locator(".inbox-list li")).toHaveCount(2);
   await b.page.getByRole("button",{name:"Mark shown as read"}).click();
-  await expect(b.page).not.toHaveURL(/page=2/);
-  expect(await b.page.locator(".inbox-list li").count()).toBe(20);
+  await expect(b.page).toHaveURL(url=>url.pathname==="/notifications"&&url.searchParams.get("filter")==="unread"&&!url.searchParams.has("page"));
+  await expect(b.page.locator(".inbox-list li")).toHaveCount(20);
+  expect((await value(admin.from("notifications").select("id").eq("user_id",b.id).is("read_at",null),"Remaining unread after page two")).length).toBe(20);
   const reference=await value(admin.from("events").select("starts_at,ends_at,registration_opens_at,registration_closes_at,submission_deadline").eq("id",pausedEvent.id).single(),"Discovery schedule");
   const listing=Array.from({length:22},(_,i)=>({...reference,owner_id:owner.id,slug:"qa-discover-"+run+"-"+i,title:"QA Discovery "+run+" "+i,summary:"Disposable catalogue",city:"Synthetic Discovery",mode:"online",capacity:8,published_at:new Date().toISOString()}));
   await value(admin.from("events").insert(listing),"Disposable published catalogue");
