@@ -129,4 +129,18 @@ for(const relation of ["interviews","candidate_pipeline","sponsor_tiers","sponso
 await actor(4);
 for(const relation of ["interviews","candidate_pipeline","sponsor_tiers","sponsor_booths"])await assert.rejects(()=>db.exec(`SELECT * FROM public.${relation}`),/permission denied/);
 console.log("PASS: retired Stage B direct relationships denied to professional actors, historical tables retained.");
+await admin();await db.exec(fs.readFileSync(new URL("028_scoped_team_conversations.sql",dir),"utf8"));console.log("Exact migration: 028_scoped_team_conversations.sql");
+await actor(5);const thread=(await q(`SELECT public.open_my_team_thread('${team}') id`))[0].id;
+const msg=(await q(`SELECT public.send_my_thread_message('${thread}','${uid(60)}','Hello team') id`))[0].id;
+assert.equal((await q(`SELECT public.send_my_thread_message('${thread}','${uid(60)}','Hello team') id`))[0].id,msg);
+await assert.rejects(()=>db.exec(`SELECT public.send_my_thread_message('${thread}','${uid(60)}','Changed')`),/already used/);
+assert.equal((await q(`SELECT * FROM public.list_my_thread_messages('${thread}')`))[0].display_name,"Synthetic 5");
+await assert.rejects(()=>db.exec(`INSERT INTO public.messages(conversation_id,sender_id,body) VALUES('${thread}','${uid(5)}','Bypass')`),/permission denied/);
+await assert.rejects(()=>db.exec(`SELECT public.mark_my_thread_read('${thread}','${uid(61)}')`),/Message unavailable/);
+await db.exec(`SELECT public.mark_my_thread_read('${thread}','${msg}')`);
+await actor(1);assert.equal((await q(`SELECT * FROM public.list_my_thread_messages('${thread}')`)).length,0);
+assert.equal((await q(`SELECT * FROM public.messages WHERE conversation_id='${thread}'`)).length,0);
+await assert.rejects(()=>db.exec(`SELECT public.open_my_team_thread('${team}')`),/Team unavailable/);
+await actor(2);await assert.rejects(()=>db.exec(`SELECT public.send_my_thread_message('${thread}','${uid(61)}','Intrusion')`),/Conversation unavailable/);
+console.log("PASS: member-scoped team message receipt, replay and cross-scope denial.");
 await db.close();console.log("PASS: legacy direct functions hidden; participant privacy and team eligibility enforced.");console.log("PASS: scoped owner/operator name projections without widening profile visibility.");console.log("PASS: independent operator grant, revoke and audit with no self approval.");console.log("PASS: immutable non-judged outcome snapshot, exact counts, repeat publication and role denial.");console.log("PASS: authorized update, replay-safe delivery and outsider denial.");console.log("PASS: actual submission revision, stale-version denial, outsider isolation, owner visibility, withdrawal.");console.log("PASS: registration window, publication validation, locked occupancy, replay, cancellation and role denies.");console.log("PASS: exact replay; identity immutable; adult consent, approval, tenant separation, revocation, retired permissions.");

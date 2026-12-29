@@ -7,6 +7,7 @@ import {
 } from "react-router";
 import { getConversationMessages } from "../server/queries";
 import { sendMessage } from "../server/commands";
+import { createClient } from "../server/db/supabase/server";
 import { requireAuth } from "../server/auth";
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "../components/ui/card";
@@ -16,12 +17,22 @@ import { Label } from "../components/ui/input";
 
 export const loader = async ({ request, params }: { request: Request; params: Record<string, string> }) => {
 	await requireAuth(request);
-	const { messages, error } = await getConversationMessages(request, params.conversationId!);
-	return { messages, error, conversationId: params.conversationId };
+	const {data:thread,error:threadError}=await createClient(request).from("conversations").select("id").eq("id",params.conversationId!).maybeSingle();
+ if(threadError||!thread)throw new Response("Conversation unavailable",{status:404});
+ const { messages, error } = await getConversationMessages(request, params.conversationId!);
+	return { messages, error, conversationId: params.conversationId,requestKey:crypto.randomUUID() };
 };
 
 export const action = async ({ request, params }: ActionFunctionArgs) => {
-	const result = await sendMessage(request, await request.formData());
+	await requireAuth(request);
+ const form=await request.formData();
+ if(form.get("action")==="mark_read"){
+ const {error}=await createClient(request).rpc("mark_my_thread_read",{p_thread:params.conversationId!,p_message:String(form.get("message_id")??"")});
+ if(error)return Response.json({error:error.message},{status:400});
+ return redirect(`/conversations/${params.conversationId}`);
+ }
+ form.set("conversation_id",params.conversationId!);
+ const result = await sendMessage(request, form);
 	if (result.error) {
 		return Response.json({ error: result.error }, { status: 400 });
 	}
@@ -29,7 +40,7 @@ export const action = async ({ request, params }: ActionFunctionArgs) => {
 };
 
 export default function ConversationDetail() {
-	const { messages, error, conversationId } = useLoaderData() as {
+	const { messages, error, conversationId,requestKey } = useLoaderData() as {
 		messages: Array<{
 			id: string;
 			body: string;
@@ -38,7 +49,7 @@ export default function ConversationDetail() {
 			profiles?: { display_name: string };
 		}>;
 		error: string | null;
-		conversationId: string;
+		conversationId: string;requestKey:string;
 	};
 	const pending=useNavigation().state!=="idle";
 	const actionData = useActionData() as { error?: string } | undefined;
@@ -67,7 +78,7 @@ export default function ConversationDetail() {
 				<div className="mb-6">
 					<Link to="/conversations" className="workspace-back">← Messages</Link><h1 className="text-2xl font-bold text-primary-text">Conversation</h1>
 					<p className="text-muted-text mt-2">
-						Send messages to other participants in this conversation.
+						Only current members can access this conversation.
 					</p>
 				</div>
 
@@ -89,7 +100,9 @@ export default function ConversationDetail() {
 					)}
 				</div>
 
-				<Form method="post" className="mt-4">
+				{messages.length>0&&<Form method="post" className="mt-3"><input type="hidden" name="message_id" value={messages.at(-1)!.id}/><Button type="submit" name="action" value="mark_read" variant="outline" disabled={pending}>Mark read</Button></Form>}
+ <Form key={requestKey} method="post" className="mt-4">
+ <input type="hidden" name="request_key" value={requestKey}/>
 					<Card className="p-0 border-0 shadow-none">
 						<CardContent className="p-3">
 							<div className="flex gap-2">

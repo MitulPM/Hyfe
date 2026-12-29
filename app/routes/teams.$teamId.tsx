@@ -31,7 +31,13 @@ export const action = async ({ request, params }: ActionFunctionArgs) => {
 	const formData = await request.formData();
 	const actionType = formData.get("action");
 
-	if (actionType === "invite") {
+	if(actionType==="open_thread"){
+ await requireAuth(request);
+ const {data,error}=await createClient(request).rpc("open_my_team_thread",{p_team:params.teamId!});
+ if(error||!data)return Response.json({error:error?.message??"Conversation unavailable"},{status:400});
+ return redirect(`/conversations/${data}`);
+ }
+ if (actionType === "invite") {
 		const result = await inviteToTeam(request, formData);
 		if (result.error) {
 			return Response.json({ error: result.error }, { status: 400 });
@@ -100,6 +106,7 @@ export default function TeamDetail() {
 						</div>
 						<CardFooter className="flex items-center gap-3">
 							<StatusBadge status="active" />
+ {isMember&&<RouteForm method="post"><Button type="submit" name="action" value="open_thread" variant="outline">Team conversation</Button></RouteForm>}
 						</CardFooter>
 					</CardHeader>
 

@@ -138,51 +138,12 @@ export async function listMyNotifications(request:Request) {
 // List conversations for the current user
 // ---------------------------------------------------------------------------
 export async function listMyConversations(request: Request) {
-	const supabase = createClient(request);
-
-	const { data, error } = await supabase
-		.from("conversations")
-		.select(
-			`
-			id, event_id, type, created_at,
-			events (title, slug),
-			conversation_participants (
-				user_id,
-				profiles (display_name)
-			),
-			messages (
-				id, body, created_at, sender_id
-			)
-		`)
-		.order("created_at", { ascending: false });
-
-	if (error) {
-		return { conversations: [], error: error.message };
-	}
-
-	return { conversations: (data ?? []) as Conversation[], error: null };
+ const {data,error}=await createClient(request).from("conversations")
+ .select("id,event_id,type,created_at,events(title,slug)").order("created_at",{ascending:false}).limit(50);
+ return {conversations:(data??[]) as Conversation[],error:error?.message??null};
 }
 
-// ---------------------------------------------------------------------------
-// Get messages for a conversation (participant only — RLS enforces)
-// ---------------------------------------------------------------------------
 export async function getConversationMessages(request: Request, conversationId: string) {
-	const supabase = createClient(request);
-
-	const { data, error } = await supabase
-		.from("messages")
-		.select(
-			`
-			id, conversation_id, sender_id, body, created_at,
-			profiles (display_name)
-		`
-		)
-		.eq("conversation_id", conversationId)
-		.order("created_at", { ascending: true });
-
-	if (error) {
-		return { messages: [], error: error.message };
-	}
-
-	return { messages: (data ?? []) as unknown as Message[], error: null };
+ const {data,error}=await createClient(request).rpc("list_my_thread_messages",{p_thread:conversationId});
+ return {messages:((data??[]) as (Message & {display_name:string})[]).map(m=>({...m,profiles:{display_name:m.display_name}})),error:error?.message??null};
 }
