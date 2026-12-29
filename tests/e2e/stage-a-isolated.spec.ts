@@ -9,7 +9,7 @@ const anon=process.env.VITE_SUPABASE_ANON_KEY!;
 const service=process.env.HYFE_LOCAL_SERVICE_ROLE_KEY!;
 if(target!=="http://127.0.0.1:54321"||!anon||!service)throw new Error("Refuse non-local Supabase or missing isolated test keys");
 const admin=createClient(target,service,{auth:{persistSession:false,autoRefreshToken:false}});
-type Actor={id:string;name:string;context:BrowserContext;page:Page;api:ReturnType<typeof createServerClient>};
+type Actor={id:string;name:string;email:string;context:BrowserContext;page:Page;api:ReturnType<typeof createServerClient>};
 async function actor(browser:Browser,name:string,mode="participant",mobile=false):Promise<Actor>{
  const email=`${randomUUID()}@hyfe-qa.example.test`,password=randomUUID()+randomUUID();
  const {data,error}=await admin.auth.admin.createUser({email,password,email_confirm:true,user_metadata:{full_name:name}});
@@ -29,13 +29,13 @@ async function actor(browser:Browser,name:string,mode="participant",mobile=false
  await page.getByRole("checkbox",{name:/I confirm/i}).check();
  await page.getByRole("button",{name:/Continue to .* workspace/}).click();
  await expect(page).not.toHaveURL(/\/onboarding/);
- return {id:data.user.id,name,context,page,api};
+ return {id:data.user.id,name,email,context,page,api};
 }
 async function value<T>(result:PromiseLike<{data:T;error:{message:string}|null}>,label:string):Promise<T>{
  const r=await result;if(r.error)throw Error(label+": "+r.error.message);return r.data;
 }
 const utcField=(ms:number)=>new Date(ms).toISOString().slice(0,16);
-async function draft(owner:Actor,title:string,capacity:number){
+async function draft(owner:Actor,title:string,capacity:number,judged=false){
  const page=owner.page,now=Date.now();
  await page.goto(origin+"/organize/events/new");
  await expect(page.getByRole("heading",{name:"Create event"})).toBeVisible();
@@ -51,6 +51,7 @@ async function draft(owner:Actor,title:string,capacity:number){
  await page.locator('[name="capacity"]').fill(String(capacity));
  await page.locator('[name="team_min"]').fill("1");
  await page.locator('[name="team_max"]').fill("4");
+ if(judged)await page.locator('[name="judging_enabled"]').check();
  await page.getByRole("button",{name:"Create draft"}).click();
  await expect(page).toHaveURL(/\/organize\/events\/[0-9a-f-]{36}$/);
  const id=new URL(page.url()).pathname.split("/").at(-1)!;
@@ -196,5 +197,74 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   expect(competed.find(r=>r.error)?.error?.message).toMatch(/capacity/i);
   expect((await value(admin.from("registrations").select("id").eq("event_id",race.id).eq("status","registered"),"Capacity race persisted count")).length).toBe(1);
   console.log("STAGE_A_CAPACITY: actual concurrent PostgREST signed-in clients; exactly one durable registration");
+  const judged=await draft(owner,"QA Judged "+run,8,true);await publish(owner,judged.id);
+  await register(a,judged.slug);
+  await a.page.goto(origin+"/app/events/"+judged.id);
+  await a.page.getByRole("link",{name:/Start a team/}).click();
+  await a.page.locator('[name="event_id"]').selectOption(judged.id);
+  await a.page.locator('[name="name"]').fill("Judged team "+run);
+  await a.page.getByRole("button",{name:"Create team"}).click();
+  await expect(a.page).toHaveURL(/\/teams\/[0-9a-f-]{36}$/);
+  const judgedTeam=new URL(a.page.url()).pathname.split("/").at(-1)!;
+  await a.page.goto(origin+"/submissions/create?event="+judged.id+"&team="+judgedTeam);
+  await a.page.locator('[name="team_id"]').selectOption(judgedTeam);
+  await a.page.locator('[name="title"]').fill("Judged project "+run);
+  await a.page.locator('textarea[name="description"]').fill("Synthetic judged project.");
+  await a.page.locator('[name="repo_url"]').fill("https://example.test/judged");
+  await a.page.getByRole("button",{name:"Create draft"}).click();
+  await expect(a.page).toHaveURL(/\/submissions\/[0-9a-f-]{36}$/);
+  const judgedSub=new URL(a.page.url()).pathname.split("/").at(-1)!;
+  await a.page.getByRole("button",{name:"Submit saved project"}).click();
+  await expect.poll(async()=>(await value(admin.from("submissions").select("status").eq("id",judgedSub).single(),"Judged submission")).status).toBe("submitted");
+  await owner.page.goto(origin+"/organize/events/"+judged.id+"/judging");
+  await expect(owner.page.getByRole("heading",{name:"Judging",exact:true})).toBeVisible();
+  await owner.page.getByRole("button",{name:"Remove criterion 3"}).click();
+  await owner.page.locator('input[name="weight"]').nth(0).fill("60");
+  await owner.page.locator('input[name="weight"]').nth(1).fill("40");
+  await owner.page.getByRole("button",{name:"Save rubric"}).click();
+  await expect.poll(async()=>(await value(admin.from("event_judging_rubrics").select("version").eq("event_id",judged.id).single(),"Rubric readback")).version).toBe(1);
+  const conflict=await owner.api.rpc("invite_my_event_judge",{p_event:judged.id,p_email:a.email});
+  expect(conflict.error?.message).toMatch(/unavailable/i);
+  for(const judge of [outsider,operator]){
+   await owner.page.getByLabel("Existing Hyfe account email").fill(judge.email);
+   await owner.page.getByRole("button",{name:"Invite judge",exact:true}).click();
+   await expect(owner.page.getByText(judge.name,{exact:true})).toBeVisible();
+   await judge.page.goto(origin+"/app/judging");
+   await judge.page.getByRole("link",{name:new RegExp("QA Judged "+run)}).click();
+   await expect(judge.page.getByRole("heading",{name:"Judging invitation"})).toBeVisible();
+   await judge.page.getByRole("button",{name:"Accept assignment"}).click();
+   await expect(judge.page.getByText("Scoring opens after submissions close",{exact:true})).toBeVisible();
+  }
+  const clock=Date.now();
+  await value(admin.from("events").update({registration_opens_at:new Date(clock-7200000).toISOString(),registration_closes_at:new Date(clock-5400000).toISOString(),starts_at:new Date(clock-3600000).toISOString(),submission_deadline:new Date(clock-120000).toISOString(),ends_at:new Date(clock-60000).toISOString()}).eq("id",judged.id),"Synthetic elapsed judged schedule");
+  await owner.page.goto(origin+"/organize/events/"+judged.id+"/outcomes");
+  await owner.page.getByRole("button",{name:"Publish results",exact:true}).click();
+  await expect(owner.page.getByRole("alert")).toContainText("Complete all");
+  const judgeScore=async(judge:Actor,scores:number[],revision=false)=>{
+   await judge.page.goto(origin+"/app/events/"+judged.id+"/judging");
+   await judge.page.locator('[name="score"]').nth(0).fill(String(scores[0]));
+   await judge.page.locator('[name="score"]').nth(1).fill(String(scores[1]));
+   await judge.page.getByRole("button",{name:revision?"Save revised assessment":"Submit complete assessment"}).click();
+   await expect.poll(async()=>(await value(admin.from("judge_assessments").select("revision").eq("event_id",judged.id).eq("judge_id",judge.id).order("revision",{ascending:false}).limit(1),"Assessment readback"))[0]?.revision).toBe(revision?2:1);
+  };
+  await judgeScore(outsider,[90,60]);await judgeScore(operator,[100,65]);
+  await owner.page.goto(origin+"/organize/events/"+judged.id+"/outcomes");
+  await owner.page.getByRole("button",{name:"Publish results",exact:true}).click();
+  await expect(owner.page.getByText("82.00",{exact:true})).toBeVisible();
+  const anonymous=await browser.newContext();contexts.push(anonymous);const publicPage=await anonymous.newPage();
+  await publicPage.goto(origin+"/events/"+judged.slug+"/results");
+  await expect(publicPage.getByText("82.00",{exact:true})).toBeVisible();
+  const privateScores=await a.api.from("judge_assessments").select("id").eq("event_id",judged.id);
+  expect(privateScores.data).toEqual([]);
+  await judgeScore(outsider,[100,60],true);
+  await owner.page.goto(origin+"/organize/events/"+judged.id+"/outcomes");
+  await owner.page.getByLabel("Public correction reason").fill("Synthetic score correction");
+  await owner.page.getByRole("button",{name:"Publish correction"}).click();
+  await expect(owner.page.getByText("85.00",{exact:true})).toBeVisible();
+  await publicPage.reload();
+  await expect(publicPage.getByText("82.00",{exact:true})).toBeVisible();
+  await expect(publicPage.getByText("85.00",{exact:true})).toBeVisible();
+  console.log("STAGE_A_JUDGING: two independent accepted judges; full weighted scores; competitor denied; incomplete publication denied; public immutable versions 82 and 85");
+
  }finally{await Promise.all(contexts.map(x=>x.close()));}
 });

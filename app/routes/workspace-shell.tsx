@@ -8,7 +8,7 @@ import { Brand } from "../components/brand";
 import { getCurrentUser } from "../server/auth";
 import {accountFromProfile} from "../server/auth/workspace";
 import {isStudent,mayUseMode,mayRequestMode,modeForLocation,modeInfo,modeHref,workspaceModes,type ModeAccount,type WorkspaceMode} from "../domain/workspace-mode";
-const isPublic=(path:string)=>path==="/events"||(/^\/events\/[^/]+$/.test(path)&&path!=="/events/create")||path==="/jobs";
+const isPublic=(path:string)=>path==="/events"||(/^\/events\/[^/]+(?:\/results)?$/.test(path)&&path!=="/events/create")||path==="/jobs";
 export async function loader({request}:{request:Request}){
  const url=new URL(request.url),path=url.pathname.replace(/\.data$/,""),mode=modeForLocation(path,url.search);
  const publicPage=isPublic(path);
