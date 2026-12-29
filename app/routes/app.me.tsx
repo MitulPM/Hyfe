@@ -1,23 +1,70 @@
 import {useRelationshipCapabilities} from "../components/relationship-context";
 import { useEffect, useState } from "react";
-import { Form, Link, redirect, useActionData, useLoaderData, useSearchParams, useNavigation, type ActionFunctionArgs } from "react-router";
-import { UserRound, ShieldCheck, LockKeyhole, Check, ArrowUpRight } from "lucide-react";
+import { Form, Link, useActionData, useLoaderData, useNavigation, type ActionFunctionArgs } from "react-router";
+import { UserRound, Download, ArrowUpRight } from "lucide-react";
 import { requireAuth } from "../server/auth";
 import { createClient } from "../server/db/supabase/server";
-import { isStudent,modeHref,modeForLocation,mayUseMode,mayRequestMode,workspaceModes,type ModeAccount } from "../domain/workspace-mode";
-import { Heading } from "../components/workspace-ui";
+import { isStudent,mayUseMode,mayRequestMode,workspaceModes,type ModeAccount } from "../domain/workspace-mode";
+import {PageContainer,PageHeader,Section} from "../components/patterns";
+import {Field,FormActions,FieldGroup} from "../components/ui/field";
+import {Input} from "../components/ui/input";
+import {Button} from "../components/ui/button";
+import {InlineError,Receipt,Status} from "../components/ui/feedback";
+import "../styles-carbon-account.css";
 export const loader=({request}:{request:Request})=>requireAuth(request);
 export async function action({request}:ActionFunctionArgs){
  if(request.headers.get("Origin")!==new URL(request.url).origin)return Response.json({error:"Invalid request origin"},{status:403});
  const auth=await requireAuth(request);const form=await request.formData();const db=createClient(request);
  if(form.get("intent")==="profile"){
   const name=String(form.get("display_name")??"").trim(),headline=String(form.get("headline")??"").trim();if(!name||name.length>120||headline.length>200)return Response.json({error:"Enter a name and a headline of up to 200 characters."},{status:400});
-  const {error}=await db.from("profiles").update({display_name:name,headline}).eq("id",auth.user!.id);if(error)return Response.json({error:error.message},{status:400});
+  const {data,error}=await db.from("profiles").update({display_name:name,headline}).eq("id",auth.user!.id).select("id").maybeSingle();if(error||!data)return Response.json({error:"Profile changes could not be confirmed. Try again."},{status:400});
+  return Response.json({saved:"profile"});
  }else if(form.get("intent")==="privacy"){
   if(!isStudent(auth.profile?.identity_kind))return Response.json({error:"Student consent settings only."},{status:403});
   const visible=form.get("talent_visible")==="on",contact=visible&&form.get("recruiter_contact_consent")==="on";
   const {error}=await db.rpc("set_my_privacy",{p_visible:visible,p_contact:contact});if(error)return Response.json({error:error.code==="PGRST202"?"Privacy choices could not be saved yet. Please contact support.":error.message},{status:400});
+  return Response.json({saved:"privacy"});
  }else return Response.json({error:"Unknown settings action"},{status:400});
- const u=new URL(request.url);return redirect(modeHref("/app/me?saved=1",modeForLocation(u.pathname.replace(/\.data$/,""),u.search)));
 }
-export default function AccountSettings(){const {recruiting}=useRelationshipCapabilities();const {user,profile,error}=useLoaderData<typeof loader>();const [params]=useSearchParams();const pending=useNavigation().state!=="idle";const action=useActionData() as {error?:string}|undefined;const settings=profile?.privacy_settings as {talent_visible:boolean;recruiter_contact_consent:boolean}|null|undefined;const [visible,setVisible]=useState(!!settings?.talent_visible),[contact,setContact]=useState(!!settings?.recruiter_contact_consent);useEffect(()=>{setVisible(!!settings?.talent_visible);setContact(!!settings?.recruiter_contact_consent)},[settings?.talent_visible,settings?.recruiter_contact_consent]);const roles=(profile?.role_grants??[]) as {role:string;revoked_at:string|null}[];const active=roles.filter(r=>r.revoked_at===null).map(r=>r.role);if(error||!user||!profile)return <section className="dashboard"><Heading title="Account settings" description="We couldn’t load your profile."/><p role="alert">{error}</p><Link className="ButtonTrigger" to="/login">Sign in again</Link></section>;return <section className="dashboard"><Heading title="Account settings" description="Manage the information you share and the permissions you hold."/>{params.has("saved")&&!action?.error&&<p role="status" className="settings-success"><Check size={17}/> Changes saved.</p>}{action?.error&&<p role="alert" className="settings-error">{action.error}</p>}<div className="settings-identity"><div className="settings-avatar"><UserRound size={32} strokeWidth={1.5}/></div><div><h2>{profile.display_name}</h2><p>{user.email}</p><span className="settings-role">{active.length?active.join(" · "):isStudent(profile.identity_kind)?"Participant":profile.identity_kind}</span></div><Form method="post" action="/auth/logout"><button className="ButtonTrigger" type="submit">Sign out</button></Form></div><div className="settings-grid"><section className="dash-panel"><h2>Profile</h2><p className="settings-caption">Your display name helps teammates recognize you.</p><Form method="post" className="settings-form"><input type="hidden" name="intent" value="profile"/><label htmlFor="display_name">Display name</label><input id="display_name" name="display_name" defaultValue={profile.display_name} required maxLength={120}/><label htmlFor="headline">Headline <span>Optional</span></label><input id="headline" name="headline" defaultValue={profile.headline??""} placeholder="What are you working on?" maxLength={200}/><button type="submit" className="ButtonTrigger" disabled={pending}>Save profile</button></Form></section><section className="dash-panel"><h2 className="flex items-center gap-2"><ShieldCheck size={23} strokeWidth={1.6}/> Privacy & consent</h2><p className="settings-caption">Your information is private until you explicitly choose otherwise.</p>{isStudent(profile.identity_kind)?<Form method="post" className="settings-form"><input type="hidden" name="intent" value="privacy"/><label className="consent-toggle"><div><strong>Visible to recruiters</strong><span>{recruiting?"Approved recruiters may view your opted-in profile and eligible published project evidence.":"When recruiting launches, approved recruiters may view your opted-in profile and eligible project evidence."}</span></div><input className="hyfe-switch" type="checkbox" name="talent_visible" checked={visible} onChange={e=>{setVisible(e.target.checked);if(!e.target.checked)setContact(false)}}/></label><label className="consent-toggle"><div><strong>Recruiter contact consent</strong><span>{recruiting?"Allow approved recruiters to request an interview while your profile is visible.":"When recruiting launches, allow approved recruiters to request an interview while your profile is visible."}</span></div><input className="hyfe-switch" type="checkbox" name="recruiter_contact_consent" checked={contact&&visible} disabled={!visible} onChange={e=>setContact(e.target.checked)}/></label><div className="settings-privacy-note"><LockKeyhole size={17}/><p>{recruiting?"Withdraw visibility or contact consent anytime. Existing request history is retained; new discovery and contact stop when permission is withdrawn.":"Recruiting is not enabled yet. Your choices are recorded; withdrawing removes permission for future discovery and contact."}</p></div><button type="submit" className="ButtonTrigger" disabled={pending}>Save privacy choices</button>{recruiting&&<Link className="workspace-secondary" to="/app/interviews">Manage skills and interviews</Link>}</Form>:<p className="settings-caption">Participant consent settings are not available for professional accounts.</p>}</section></div><section className="dash-panel mt-6"><h2>Role access</h2>{active.includes("operator")&&<div className="flex flex-wrap gap-3"><Link className="workspace-secondary" to="/app/settings/approvals">Review workspace access</Link><Link className="workspace-secondary" to="/app/admin/preview">Admin test workspace</Link></div>}<p className="settings-caption">Elevated permissions require an operator's approval. Editing your profile does not grant new abilities.</p><div className="role-access-list">{workspaceModes.map(role=>{const account:ModeAccount={name:profile.display_name,roles:active,identityKind:profile.identity_kind};return <div key={role}><span className="capitalize">{role}</span>{mayUseMode(account,role)?<span className="role-approved"><Check size={15}/> Active</span>:<span>{mayRequestMode(account,role)?"Approval required":"Not available to this identity"}</span>}</div>})}</div><Link className="text-sm font-medium underline" to="/support">Contact support <ArrowUpRight size={14} className="inline"/></Link></section><section className="dash-panel mt-6"><h2>Your information</h2><p className="settings-caption">Save a copy of your profile, permissions, recent consent records and your own recent relationship activity where available. For additional data or account deletion requests, use private support.</p><div className="flex flex-wrap gap-3 mt-3"><a className="workspace-secondary" href="/app/account-summary-download" download>Download account summary</a><Link className="workspace-secondary" to="/support?category=privacy">Privacy request</Link></div></section></section>}
+
+export default function AccountSettings(){
+ const {recruiting}=useRelationshipCapabilities(),{user,profile,error}=useLoaderData<typeof loader>();
+ const navigation=useNavigation(),pending=navigation.state!=="idle",action=useActionData() as {error?:string;saved?:"profile"|"privacy"}|undefined;
+ const settings=profile?.privacy_settings as {talent_visible:boolean;recruiter_contact_consent:boolean}|null|undefined;
+ const known=typeof settings?.talent_visible==="boolean"&&typeof settings?.recruiter_contact_consent==="boolean";
+ const [visible,setVisible]=useState(!!settings?.talent_visible),[contact,setContact]=useState(!!settings?.recruiter_contact_consent);
+ useEffect(()=>{setVisible(!!settings?.talent_visible);setContact(!!settings?.recruiter_contact_consent)},[settings?.talent_visible,settings?.recruiter_contact_consent]);
+ if(error||!user||!profile)return <PageContainer measure="form"><PageHeader title="Account settings"/><InlineError title="Profile unavailable" description="Try signing in again." action={<Link className="workspace-secondary" to="/login">Sign in again</Link>}/></PageContainer>;
+ const roles=(profile.role_grants??[]) as {role:string;revoked_at:string|null}[],active=roles.filter(r=>r.revoked_at===null).map(r=>r.role);
+ const account:ModeAccount={name:profile.display_name,roles:active,identityKind:profile.identity_kind};
+ return <PageContainer className="carbon-account" measure="wide">
+  <PageHeader title="Account settings" description="Your profile, sharing choices and workspace permissions."/>
+  {action?.error&&<InlineError title="Changes not confirmed" description={action.error}/>}
+  {action?.saved&&!pending&&<Receipt receipt={{state:"confirmed",result:action.saved==="profile"?"Profile saved":"Privacy choices saved",target:action.saved==="profile"?"Your profile":"Recruiter visibility and contact"}}/>}
+  <div className="carbon-account-identity"><span className="carbon-person-avatar"><UserRound size={26} aria-hidden="true"/></span><div><strong>{profile.display_name}</strong><p>{user.email}</p><span>{profile.identity_kind??"Identity not available"}</span></div></div>
+  <Section title="Profile" description="Help people you work with recognize you.">
+   <Form method="post" className="carbon-account-form"><input type="hidden" name="intent" value="profile"/>
+    <Field label="Display name" id="display_name" required><Input name="display_name" defaultValue={profile.display_name} maxLength={120}/></Field>
+    <Field label="Headline" id="headline" optional><Input name="headline" defaultValue={profile.headline??""} maxLength={200}/></Field>
+    <FormActions><Button type="submit" disabled={pending}>Save profile</Button></FormActions>
+   </Form>
+  </Section>
+  <Section title="Privacy & consent" description="Control your eligibility for recruiter discovery and new interview requests.">
+   {isStudent(profile.identity_kind)?<Form method="post" className="carbon-account-form"><input type="hidden" name="intent" value="privacy"/>
+    {!known&&<InlineError title="Saved choices unavailable" description="These controls show a new choice, not confirmed current preferences. You may explicitly withdraw by saving both unchecked."/>}
+    {!recruiting&&<Status kind="neutral" label="Recruiting not available"/>}
+    <FieldGroup legend="Recruiter access"><label className="carbon-account-toggle"><span><strong>Visible to recruiters</strong><small>Allows eligible profile and reviewed project evidence to appear to approved recruiters when discovery is available.</small></span><input className="hyfe-switch" type="checkbox" name="talent_visible" checked={visible} onChange={e=>{setVisible(e.target.checked);if(!e.target.checked)setContact(false)}}/></label>
+    <label className="carbon-account-toggle"><span><strong>Recruiter contact consent</strong><small>Allows approved recruiters to request interviews while your profile is visible.</small></span><input className="hyfe-switch" type="checkbox" name="recruiter_contact_consent" checked={contact&&visible} disabled={!visible} onChange={e=>setContact(e.target.checked)}/></label></FieldGroup>
+    <p className="carbon-account-caption">Withdraw at any time. Existing request history is retained; new discovery and contact stop when permission is withdrawn.</p>
+    <FormActions><Button type="submit" disabled={pending}>Save privacy choices</Button>{recruiting&&<Link className="workspace-secondary" to="/app/interviews">Skills and interviews</Link>}</FormActions>
+   </Form>:<p className="carbon-account-caption">Participant consent settings are not available for professional accounts.</p>}
+  </Section>
+  <Section title="Workspace access" description="Profile edits do not grant permissions. Elevated access requires approval.">
+   <dl className="carbon-account-list">{workspaceModes.map(role=><div key={role}><dt className="capitalize">{role}</dt><dd>{mayUseMode(account,role)?<Status kind="success" label="Active"/>:mayRequestMode(account,role)?<Status kind="neutral" label={roles.some(r=>r.role===role&&r.revoked_at!==null)?"Revoked":"Approval required"}/>:<Status kind="neutral" label="Not available to this identity"/>}</dd></div>)}</dl>
+   {active.includes("operator")&&<div className="carbon-account-inline"><Status kind="info" label="Operator"/><Link className="workspace-secondary" to="/app/settings/approvals">Review workspace access</Link><Link className="workspace-secondary" to="/app/admin/preview">Admin test workspace</Link></div>}
+  </Section>
+  <Section title="Your information" description="Download a bounded account summary containing your profile, permissions, recent consent records and recent relationship activity where available.">
+   <div className="carbon-account-inline"><a className="workspace-secondary" href="/app/account-summary-download" download><Download size={16}/> Download account summary</a><Link className="workspace-secondary" to="/support?category=privacy">Privacy or deletion request <ArrowUpRight size={14}/></Link></div>
+  </Section>
+ </PageContainer>
+}

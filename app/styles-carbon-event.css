@@ -1,0 +1,48 @@
+/* Carbon F2: focused event work, scoped to signed-in product surfaces. */
+.hyfe-carbon .carbon-event-page {min-width:0;}
+.hyfe-carbon .carbon-event-lead {display:grid;gap:var(--carbon-space-3,12px);padding:var(--carbon-space-5,20px) 0;border-block:1px solid var(--carbon-border,#30372e);}
+.hyfe-carbon .carbon-event-lead h2 {font-size:var(--carbon-type-h2,22px);line-height:1.2;margin:0;overflow-wrap:anywhere;}
+.hyfe-carbon .carbon-event-row {display:grid;grid-template-columns:minmax(0,2fr) minmax(8rem,1fr) auto;align-items:center;gap:var(--carbon-space-3,12px);min-width:0;}
+.hyfe-carbon .carbon-event-row > * {min-width:0;overflow-wrap:anywhere;}
+.hyfe-carbon .carbon-event-row .hyfe-pattern-record-link {font-size:var(--carbon-type-body-lg,16px);}
+.hyfe-carbon .carbon-event-meta {font-size:var(--carbon-type-meta,12px);color:var(--carbon-muted,#9aa899);line-height:1.5;overflow-wrap:anywhere;}
+.hyfe-carbon .carbon-event-actions {display:flex;gap:var(--carbon-space-2,8px);align-items:center;flex-wrap:wrap;}
+.hyfe-carbon .carbon-event-actions a:not(.ButtonTrigger),.hyfe-carbon .carbon-event-textlink {min-height:44px;display:inline-flex;align-items:center;gap:.3rem;font-weight:550;}
+.hyfe-carbon .carbon-event-surface {border:1px solid var(--carbon-border,#30372e);border-radius:var(--carbon-radius,10px);padding:var(--carbon-space-4,16px);background:var(--carbon-surface,#151a16);min-width:0;}
+.hyfe-carbon .carbon-event-surface h3,.hyfe-carbon .carbon-event-surface h4 {margin:0 0 .6rem;line-height:1.35;}
+.hyfe-carbon .carbon-event-context {border-inline-start:1px solid var(--carbon-border,#30372e);padding-inline-start:var(--carbon-space-5,20px);min-width:0;}
+.hyfe-carbon .carbon-event-context dl,.hyfe-carbon .carbon-event-dl {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem .75rem;font-size:var(--carbon-type-body,14px);margin:0;}
+.hyfe-carbon .carbon-event-context dt,.hyfe-carbon .carbon-event-dl dt {color:var(--carbon-muted,#9aa899);overflow-wrap:anywhere;}
+.hyfe-carbon .carbon-event-context dd,.hyfe-carbon .carbon-event-dl dd {margin:0;overflow-wrap:anywhere;text-align:end;}
+.hyfe-carbon .carbon-event-milestones {list-style:none;display:grid;gap:.35rem;padding:0;margin:0;}
+.hyfe-carbon .carbon-event-milestones li {display:flex;gap:.5rem;align-items:flex-start;padding-block:.55rem;border-bottom:1px solid var(--carbon-border,#30372e);}
+.hyfe-carbon .carbon-event-milestones li>div {min-width:0;flex:1;}
+.hyfe-carbon .carbon-event-milestones li:last-child {border-bottom:0;}
+.hyfe-carbon .carbon-event-milestones a {display:inline-flex;align-items:center;min-height:44px;}
+.hyfe-carbon .carbon-event-page .event-summary-strip {margin-block:0 .75rem;}
+.hyfe-carbon .carbon-event-progress {display:grid;gap:var(--carbon-space-4,16px);grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+.hyfe-carbon .carbon-event-progress>div {min-width:0;}
+.hyfe-carbon .carbon-event-progress .event-progress-block {padding:var(--carbon-space-3,12px);margin:0;}
+.hyfe-carbon .carbon-event-page .event-progress-counts {gap:.55rem;}
+.hyfe-carbon .carbon-event-description {max-width:72ch;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;}
+.hyfe-carbon .carbon-event-review {border:1px solid var(--carbon-border,#30372e);padding:var(--carbon-space-4,16px);border-radius:var(--carbon-radius,10px);}
+.hyfe-carbon .carbon-event-review summary {cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;}
+.hyfe-carbon .carbon-event-review summary::before {content:"▸";margin-inline-end:.5rem;}
+.hyfe-carbon .carbon-event-review[open] summary::before {transform:rotate(90deg);}
+.hyfe-carbon .carbon-event-stepnav {display:flex;gap:.5rem;flex-wrap:wrap;border-bottom:1px solid var(--carbon-border,#30372e);padding-block-end:.5rem;}
+.hyfe-carbon .carbon-event-stepnav a {display:inline-flex;align-items:center;min-height:44px;gap:.3rem;text-decoration:underline;text-underline-offset:3px;}
+.hyfe-carbon .carbon-event-wizard section {scroll-margin-top:5rem;}
+.hyfe-carbon .carbon-event-wizard .carbon-form-section {display:grid;gap:var(--carbon-space-4,16px);}
+.hyfe-carbon .carbon-event-draft-warning {color:var(--carbon-warning,#f5cd82);}
+.hyfe-carbon .carbon-event-page .carbon-empty {margin-block:.5rem;}
+.hyfe-carbon .carbon-people-table td,.hyfe-carbon .carbon-people-table th {text-align:start;}
+.hyfe-carbon .carbon-event-filter {display:flex;flex-wrap:wrap;gap:var(--carbon-space-3,12px);align-items:flex-end;}
+.hyfe-carbon .carbon-event-filter > div {min-width:8rem;flex:1 1 10rem;}
+@media(max-width:900px){.hyfe-carbon .carbon-event-row {grid-template-columns:minmax(0,1fr) auto;}.hyfe-carbon .carbon-event-row .carbon-event-meta {grid-column:1/-1;}.hyfe-carbon .carbon-event-context {border-inline-start:0;padding-inline-start:0;}}
+@media(max-width:768px){.hyfe-carbon .carbon-event-progress {grid-template-columns:minmax(0,1fr);}.hyfe-carbon .carbon-event-row {grid-template-columns:minmax(0,1fr);}.hyfe-carbon .carbon-event-lead {padding-block:var(--carbon-space-4,16px);}.hyfe-carbon .carbon-event-context {border-top:1px solid var(--carbon-border,#30372e);padding-block-start:var(--carbon-space-4,16px);}.hyfe-carbon .carbon-event-actions {align-items:stretch;}.hyfe-carbon .carbon-event-actions .ButtonTrigger {width:auto;}}
+/* Signed-in controls deliberately use one flexible form. The guest discovery
+   form keeps its prior grid recipe and rendering unchanged. */
+.hyfe-carbon .carbon-event-page form.discovery-search-filters {display:flex;flex-wrap:wrap;gap:var(--carbon-space-3,12px);align-items:flex-end;}
+.hyfe-carbon .carbon-event-page form.discovery-search-filters .carbon-event-filter {flex:1 1 28rem;min-width:0;}
+.hyfe-carbon .carbon-event-page form.discovery-search-filters .carbon-event-actions {flex:0 1 auto;}
+@media(max-width:570px){.hyfe-carbon .carbon-event-page form.discovery-search-filters .carbon-event-filter {flex-basis:100%;}.hyfe-carbon .carbon-event-page form.discovery-search-filters .carbon-event-filter>div {flex-basis:100%;}.hyfe-carbon .carbon-event-page form.discovery-search-filters .carbon-event-actions {width:100%;}}

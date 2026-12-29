@@ -1,11 +1,15 @@
+import "../styles-carbon-execution.css";
+import {PageHeader} from "../components/patterns";
 import {RouteForm} from "../components/route-form";
-import {type ActionFunctionArgs,redirect,Link,useActionData,useLoaderData,useNavigation} from "react-router";
+import {type ActionFunctionArgs, redirect, Link, useActionData, useLoaderData, useNavigation} from "react-router";
 import {getWorkspaceData} from "../server/queries/workspace";
 import {createTeam} from "../server/commands";
 import {teamFormationAvailable} from "../domain/event-journey";
 import {requireWorkspaceMode} from "../server/auth/workspace";
-import {Heading,Notice} from "../components/workspace-ui";
-import {ArrowLeft,ArrowRight,UsersRound} from "lucide-react";
+import {Notice} from "../components/workspace-ui";
+import {Field} from "../components/ui/field";
+import {Input, Select} from "../components/ui/input";
+import {ArrowLeft, ArrowRight, UsersRound} from "lucide-react";
 export const loader=async({request}:ActionFunctionArgs)=>{
  await requireWorkspaceMode(request,"participant");
  const d=await getWorkspaceData(request,["events","teams"]),now=d.now??Date.now();
@@ -23,14 +27,13 @@ export const action=async({request}:ActionFunctionArgs)=>{
 export default function CreateTeam(){
  const {events,selected,unavailable}=useLoaderData<typeof loader>(),pending=useNavigation().state!=="idle";
  const action=useActionData() as {error?:string;issues?:{fieldErrors?:Record<string,string[]>}}|undefined;
- return <section className="dashboard project-create"><Link to={selected?`/app/events/${selected}`:"/teams"} className="workspace-back"><ArrowLeft size={16}/> {selected?"Event workspace":"Your teams"}</Link>
- <Heading title="Create team" description="Bring your teammates together for one event."/>
- {unavailable?<Notice title="Your registrations couldn’t load" description="Refresh before choosing an event." icon={UsersRound}/>:!events.length?<Notice title="No eligible event yet" description="Register for an open hackathon, or open your current team. You can belong to one active team per event." href="/app/events" label="My events" icon={UsersRound}/>:<RouteForm method="post" className="project-draft-grid">
- <section className="dash-panel settings-form"><h2>Team details</h2>{action?.error&&<p className="settings-error" role="alert">{action.error}</p>}
- <label htmlFor="event_id">Event</label><select id="event_id" name="event_id" required defaultValue={selected}><option value="" disabled>Select a published event</option>{events.map(e=><option key={e.id} value={e.id}>{e.title}</option>)}</select>
- <label htmlFor="field-name">Team name</label><input id="field-name" name="name" placeholder="e.g. Team Nebula" required maxLength={100} aria-invalid={!!action?.issues?.fieldErrors?.name}/>
- {action?.issues?.fieldErrors?.name&&<p className="settings-caption">{action.issues.fieldErrors.name.join(". ")}</p>}
+ return <section className="dashboard carbon-execution project-create"><Link to={selected?`/app/events/${selected}`:"/teams"} className="workspace-back"><ArrowLeft size={16}/> {selected?"Event workspace":"Your teams"}</Link>
+ <PageHeader title="Create team" description="Choose an eligible event and name your team."/>
+ {unavailable?<Notice title="Your registrations couldn’t load" description="Refresh before choosing an event." icon={UsersRound}/>:!events.length?<Notice title="No eligible event yet" description="Register for an open hackathon, or open your current team. You can belong to one active team per event." href="/app/events" label="My events" icon={UsersRound}/>:<RouteForm method="post" className="carbon-execution-create">
+ <section className="carbon-execution-sheet settings-form"><h2>Team details</h2>{action?.error&&<p className="settings-error" role="alert">{action.error}</p>}
+ <Field id="event_id" label="Event" required><Select name="event_id" defaultValue={selected}><option value="" disabled>Select a published event</option>{events.map(e=><option key={e.id} value={e.id}>{e.title}</option>)}</Select></Field>
+ <Field id="field-name" label="Team name" required error={action?.issues?.fieldErrors?.name?.join(". ")}><Input name="name" placeholder="e.g. Team Nebula" maxLength={100}/></Field>
  <button type="submit" className="ButtonTrigger" disabled={pending}>{pending?"Creating team…":"Create team"}<ArrowRight size={16}/></button></section>
- <section className="dash-panel settings-form"><h2>What happens next</h2><p>You are the first member. Invite registered participants from your team workspace and start your project there.</p><p className="settings-caption">Team size is defined by the event. Invitations require the other participant’s acceptance.</p><Link to="/invites" className="workspace-secondary">Review invitations instead</Link></section>
+ <aside className="carbon-execution-aside"><h2>Joining instead?</h2><p>Invitations require acceptance. You can belong to one active team per event.</p><Link to="/invites" className="workspace-secondary">Review invitations instead</Link></aside>
  </RouteForm>}</section>;
 }

@@ -88,3 +88,6 @@
 @keyframes carbon-sheet-appear{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:none}}
 @keyframes carbon-sheet-mobile-appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(forced-colors:active){.hyfe-carbon .carbon-progress progress{appearance:auto;-webkit-appearance:auto;background:Canvas;border-color:ButtonText;accent-color:auto}.hyfe-carbon .carbon-progress progress::-webkit-progress-bar{background:Canvas}.hyfe-carbon .carbon-progress progress::-webkit-progress-value{background:Highlight}.hyfe-carbon .carbon-progress progress::-moz-progress-bar{background:Highlight}}
+
+.hyfe-carbon .carbon-label-line{display:flex;align-items:baseline;gap:.35rem;flex-wrap:wrap}.hyfe-carbon .carbon-label-line .carbon-label{margin:0}
+.hyfe-carbon .carbon-native-action {max-width:100%;min-width:0}.hyfe-carbon .carbon-native-action>summary{cursor:pointer;list-style:none}.hyfe-carbon .carbon-native-action>summary::-webkit-details-marker{display:none}.hyfe-carbon .carbon-native-action[open]{width:100%}.hyfe-carbon .carbon-native-action-body{display:grid;gap:var(--carbon-space-4,16px);margin-block-start:12px;padding:16px;border:1px solid var(--carbon-border);border-radius:var(--carbon-radius,10px);background:var(--carbon-surface)}

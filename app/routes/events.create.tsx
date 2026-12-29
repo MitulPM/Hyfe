@@ -1,20 +1,22 @@
+import "../styles-carbon-event.css";
 import { RouteForm } from "../components/route-form";
 import {
 	type ActionFunctionArgs,
 	redirect,
 	Link,
-	useActionData,useLoaderData,useNavigation,
+	useActionData,useLoaderData,useNavigation,useBlocker,useBeforeUnload,
 } from "react-router";
 import { createEvent,updateEvent } from "../server/commands";
 import {createClient} from "../server/db/supabase/server";
 import { requireWorkspaceMode } from "../server/auth/workspace";
-import {useState} from "react";
-import {eventLocalInput,isEventZone,scheduleFields,scheduleLabels} from "../domain/event-time";
+import {useEffect,useMemo,useRef,useState} from "react";
+import {eventLocalInput,eventLocalToInstant,isEventZone,scheduleFields,scheduleLabels,type ScheduleField} from "../domain/event-time";
 
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "../components/ui/card";
-import { Button } from "../components/ui/button";
-import { Input } from "../components/ui/input";
-import { Label } from "../components/ui/input";
+import {Button} from "../components/ui/button";
+import {Input,Textarea,Select} from "../components/ui/input";
+import {Field,FieldGroup,FormSection,ErrorSummary,DraftIndicator} from "../components/ui/field";
+import {InlineError} from "../components/ui/feedback";
+import {PageContainer,PageHeader,Grid,StickyActionBar,DateTime} from "../components/patterns";
 
 export const loader=async({request,params}:ActionFunctionArgs)=>{
  const auth=await requireWorkspaceMode(request,"organizer");
@@ -28,121 +30,56 @@ export const action=async({request,params}:ActionFunctionArgs)=>{
  if(result.error||!("event" in result)||!result.event)return Response.json({error:result.error??"Event could not be saved.",issues:"issues" in result?result.issues:undefined},{status:"status" in result?result.status??400:400});
  return redirect(`/organize/events/${result.event.id}`);
 };
-export default function CreateEvent() {
-	const {event}=useLoaderData<typeof loader>()??{event:null};
+type DraftEvent=Awaited<ReturnType<typeof loader>>["event"];
+export default function CreateEvent(){
+ const {event}=useLoaderData<typeof loader>()??{event:null};
+ // Navigation to a different event gets its own editor; revalidation of the same
+ // event must not silently advance the reviewed version of an unsaved draft.
+ return <DraftRevisionBoundary key={event?.id??"new"} latestEvent={event}/>;
+}
+function DraftRevisionBoundary({latestEvent}:{latestEvent:DraftEvent}){
+ const [reviewedEvent,setReviewedEvent]=useState(latestEvent);
+ return <EventDraftEditor key={reviewedEvent?.version??"new"} event={reviewedEvent} latestEvent={latestEvent} reloadLatest={()=>setReviewedEvent(latestEvent)}/>;
+}
+function EventDraftEditor({event,latestEvent,reloadLatest}:{event:DraftEvent;latestEvent:DraftEvent;reloadLatest:()=>void}){
  const initialZone=event?.timezone??"UTC";
- const [zone,setZone]=useState(initialZone);
- const pending=useNavigation().state!=="idle";
- const actionData = useActionData() as { error?: string; issues?: { fieldErrors?: Record<string, string[]> } } | undefined;
-
-	return (
-		<div className="min-h-screen flex flex-col">
-
-			<div className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-				<div className="mb-8">
-					<h1 className="text-2xl font-bold text-primary-text">{event?"Edit draft":"Create event"}</h1>
-					<p className="text-muted-text mt-2">
-						Create a draft hackathon. Publish it when ready — participants can only see
-						published events.
-					</p>
-				</div>
-
-				{actionData?.error && (
-					<div role="alert" className="mb-6 p-4 rounded-lg border border-destructive-dark bg-destructive-dark/10 text-destructive-dark text-sm">
-						{actionData.error}
-						{actionData?.issues && (
-							<ul className="mt-2 text-xs list-disc list-inside text-destructive-dark">
-								{Object.entries(actionData.issues.fieldErrors || {}).map(([field, msgs]) => (
-									<li key={field}>
-										{scheduleLabels[field as keyof typeof scheduleLabels]??field.replaceAll("_"," ")}: {(msgs as string[]).join(", ")}
-									</li>
-								))}
-							</ul>
-						)}
-					</div>
-				)}
-
-				<RouteForm method="post"><input type="hidden" name="schedule_basis" value="event-local"/>{event&&<input type="hidden" name="version" value={event.version}/>}
-					<Card className="p-6">
-						<CardHeader>
-							<CardTitle>Event details</CardTitle>
-							<CardDescription>
-								All fields can be edited before publishing. Once published, the event
-								is visible to participants.
-							</CardDescription>
-						</CardHeader>
-						<CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
-							<div className="col-span-2 md:col-span-1">
-								<Label htmlFor="field-title">Event title</Label>
-								<Input id="field-title"
-									name="title" defaultValue={event?.title??""}
-									placeholder="e.g. Summer Hackathon 2026"
-									required
-								/>
-							</div>
-							<div className="col-span-2 md:col-span-1">
-								<Label htmlFor="field-summary">Summary</Label>
-								<Input id="field-summary" name="summary" defaultValue={event?.summary??""} placeholder="One-line description" />
-							</div>
-							<div className="col-span-2">
-								<Label htmlFor="field-description">Description</Label>
-								<textarea id="field-description" name="description" defaultValue={event?.description??""} placeholder="What should participants know?" rows={5} className="w-full mt-2" />
-							</div>
-							<div className="col-span-2 md:col-span-1">
-								<Label htmlFor="field-mode">Mode</Label>
-								<select id="field-mode" name="mode" defaultValue={event?.mode??"in_person"} className="w-full"><option value="in_person">In person</option><option value="online">Online</option><option value="hybrid">Hybrid</option></select>
-							</div>
-							<div className="col-span-2 md:col-span-1">
-								<Label htmlFor="field-city">City</Label>
-								<Input id="field-city" name="city" defaultValue={event?.city??""} placeholder="e.g. Berlin" />
-							</div>
-							<div className="col-span-2 md:col-span-1">
-								<Label htmlFor="field-venue">Venue</Label>
-								<Input id="field-venue" name="venue" defaultValue={event?.venue??""} placeholder="e.g. Main Hall" />
-							</div>
-       <fieldset className="col-span-2 grid grid-cols-1 md:grid-cols-2 gap-5 event-schedule-form"><legend className="text-lg font-semibold">Schedule</legend>
-        <div className="col-span-1 md:col-span-2"><Label htmlFor="field-timezone">Event timezone</Label><Input id="field-timezone" name="timezone" value={zone} onChange={e=>setZone(e.target.value)} list="event-timezones" maxLength={80} required aria-describedby="event-timezone-hint" aria-invalid={!!zone&&!isEventZone(zone)}/>
-         <datalist id="event-timezones">{["UTC","Asia/Kolkata","Asia/Dubai","Asia/Singapore","Asia/Tokyo","Europe/London","Europe/Berlin","America/New_York","America/Los_Angeles","Australia/Sydney","Pacific/Auckland"].map(tz=><option key={tz} value={tz}/>)}</datalist>
-         <p id="event-timezone-hint" className="settings-caption mt-2">Enter all dates in this event’s local time. Changing the timezone keeps the entered clock times but changes their actual UTC instants. You can use UTC or a named timezone such as Asia/Kolkata.</p>
-         {zone&&!isEventZone(zone)&&<p className="settings-error">Choose a valid named timezone.</p>}
-        </div>
-        {scheduleFields.map(field=><div key={field} className="min-w-0"><Label htmlFor={field}>{scheduleLabels[field]}</Label><Input id={field} name={field} defaultValue={eventLocalInput(event?.[field],initialZone)} type="datetime-local" step="any" aria-invalid={!!actionData?.issues?.fieldErrors?.[field]} aria-describedby="event-timezone-hint"/></div>)}
-       </fieldset>
-							<div className="col-span-2 md:col-span-1">
-								<Label htmlFor="field-capacity">Participant capacity</Label>
-								<Input id="field-capacity" name="capacity" type="number" defaultValue={event?.capacity??100} min="1" />
-							</div>
-							<div className="col-span-2 md:col-span-1">
-								<Label htmlFor="field-team_min">Min team size</Label>
-								<Input id="field-team_min" name="team_min" type="number" defaultValue={event?.team_min??1} min="1" />
-							</div>
-							<div className="col-span-2 md:col-span-1">
-								<Label htmlFor="field-team_max">Max team size</Label>
-								<Input id="field-team_max" name="team_max" type="number" defaultValue={event?.team_max??4} min="1" />
-							</div>
-							<div className="col-span-2 md:col-span-1">
-								<div className="flex items-center gap-2">
-									<input
-										id="judging_enabled"
-										name="judging_enabled"
-										type="checkbox"
-										className="rounded border-input bg-background"
-										defaultChecked={!!event?.judging_enabled}
-									/>
-									<label htmlFor="judging_enabled" className="text-sm">
-										Enable judging
-									</label>
-								</div>
-							</div>
-						</CardContent>
-						<CardFooter className="flex justify-end">
-							<Button type="submit" className="w-auto" disabled={pending}>
-								{event?"Save draft":"Create draft"}
-							</Button>
-						</CardFooter>
-					</Card>
-				</RouteForm>
-			</div>
-		</div>
-	);
+ const stale=!!event&&!!latestEvent&&event.version!==latestEvent.version;
+ const [zone,setZone]=useState(initialZone),[dirty,setDirty]=useState(false),[submitting,setSubmitting]=useState(false);
+ const [schedule,setSchedule]=useState(()=>Object.fromEntries(scheduleFields.map(field=>[field,eventLocalInput(event?.[field],initialZone)])) as Record<ScheduleField,string>);
+ const review=useMemo(()=>scheduleFields.map(field=>({field,local:schedule[field],result:schedule[field]?eventLocalToInstant(schedule[field],zone):null})),[schedule,zone]);
+ const nav=useNavigation(),pending=nav.state!=="idle",actionData=useActionData() as {error?:string;issues?:{fieldErrors?:Record<string,string[]>}}|undefined;
+ const attempted=useRef(false);
+ useEffect(()=>{if(nav.state==="idle"&&attempted.current){attempted.current=false;setSubmitting(false);}},[nav.state]);
+ const blocker=useBlocker(({currentLocation,nextLocation})=>dirty&&!submitting&&!attempted.current&&currentLocation.pathname!==nextLocation.pathname);
+ useEffect(()=>{if(blocker.state==="blocked"){if(window.confirm("Leave this draft? Unsaved changes will be lost."))blocker.proceed();else blocker.reset();}},[blocker]);
+ useBeforeUnload(e=>{if(dirty&&!submitting&&!attempted.current){e.preventDefault();e.returnValue="";}});
+ const errors=actionData?.issues?.fieldErrors??{},errorFor=(key:string)=>errors[key]?.join(". ");
+ const issues=Object.entries(errors).flatMap(([key,messages])=>messages.map(message=>({fieldId:scheduleFields.includes(key as typeof scheduleFields[number])?key:"field-"+key,message})));
+ return <PageContainer measure="form" className="carbon-event-page carbon-event-wizard"><PageHeader title={event?"Edit draft":"Create event"} context={<Link className="carbon-event-textlink" to="/organize/events">← My events</Link>} description="Create a private draft. Review it before publishing."/>
+ <nav aria-label="Draft sections" className="carbon-event-stepnav"><a href="#event-details-step">1. Details</a><a href="#event-schedule-step">2. Schedule and eligibility</a><a href="#event-review-step">3. Review</a></nav>
+ {stale&&<InlineError title="A newer draft is available" description="Your original draft and edits are still here. Load and review the newer draft before saving; your changes have not been applied." action={<Button variant="outline" type="button" disabled={pending} onClick={()=>{if(window.confirm("Load the newer draft? Unsaved changes will be lost."))reloadLatest();}}>Load latest draft</Button>}/>}
+ {actionData?.error&&<InlineError title={actionData.error}/>}<ErrorSummary issues={issues} focusToken={actionData?JSON.stringify(actionData):undefined}/>
+ <RouteForm method="post" onChange={()=>setDirty(true)} onSubmit={e=>{if(stale){e.preventDefault();return;}attempted.current=true;setSubmitting(true);}}><input type="hidden" name="schedule_basis" value="event-local"/>{event&&<input type="hidden" name="version" value={event.version}/>}
+ <FormSection title="1. Event details" id="event-details-step">
+ <Field label="Event title" id="field-title" required error={errorFor("title")}><Input name="title" defaultValue={event?.title??""} maxLength={200} placeholder="e.g. Summer Hackathon 2026"/></Field>
+ <Field label="Summary" id="field-summary" optional error={errorFor("summary")}><Input name="summary" defaultValue={event?.summary??""} maxLength={500} placeholder="One-line description"/></Field>
+ <Field label="Description" id="field-description" optional error={errorFor("description")}><Textarea name="description" defaultValue={event?.description??""} maxLength={5000} rows={5} placeholder="What should participants know?"/></Field>
+ <Grid columns="form"><Field label="Mode" id="field-mode" error={errorFor("mode")}><Select name="mode" defaultValue={event?.mode??"in_person"}><option value="in_person">In person</option><option value="online">Online</option><option value="hybrid">Hybrid</option></Select></Field>
+ <Field label="City" id="field-city" optional error={errorFor("city")}><Input name="city" defaultValue={event?.city??""} maxLength={100} placeholder="e.g. Berlin"/></Field>
+ <Field label="Venue" id="field-venue" optional error={errorFor("venue")}><Input name="venue" defaultValue={event?.venue??""} maxLength={200} placeholder="e.g. Main Hall"/></Field></Grid>
+ </FormSection>
+ <FormSection title="2. Schedule and eligibility" id="event-schedule-step" description="Enter dates in the event’s named timezone. Changing the zone keeps the local clock values but changes their UTC instants.">
+ <Field label="Event timezone" id="field-timezone" required error={errorFor("timezone")??(zone&&!isEventZone(zone)?"Choose a valid named timezone.":undefined)}><Input name="timezone" value={zone} onChange={e=>setZone(e.target.value)} list="event-timezones" maxLength={80}/></Field>
+ <datalist id="event-timezones">{["UTC","Asia/Kolkata","Asia/Dubai","Asia/Singapore","Asia/Tokyo","Europe/London","Europe/Berlin","America/New_York","America/Los_Angeles","Australia/Sydney","Pacific/Auckland"].map(tz=><option key={tz} value={tz}/>)}</datalist>
+ <Grid columns="form">{scheduleFields.map(field=><Field key={field} label={scheduleLabels[field]} id={field} error={errorFor(field)??(()=>{const r=review.find(x=>x.field===field)?.result;return r&&!r.ok?r.error:undefined})()}><Input name={field} value={schedule[field]} onChange={e=>setSchedule(old=>({...old,[field]:e.target.value}))} type="datetime-local" step="any"/></Field>)}</Grid>
+ <Grid columns="form"><Field label="Participant capacity" id="field-capacity" error={errorFor("capacity")}><Input name="capacity" type="number" defaultValue={event?.capacity??100} min="1"/></Field>
+ <Field label="Min team size" id="field-team_min" error={errorFor("team_min")}><Input name="team_min" type="number" defaultValue={event?.team_min??1} min="1"/></Field>
+ <Field label="Max team size" id="field-team_max" error={errorFor("team_max")}><Input name="team_max" type="number" defaultValue={event?.team_max??4} min="1"/></Field></Grid>
+ </FormSection>
+ <FormSection title="3. Judging and review" id="event-review-step">
+ <FieldGroup legend="Judging"><label className="flex gap-2 items-center"><input id="judging_enabled" name="judging_enabled" type="checkbox" defaultChecked={!!event?.judging_enabled}/> Enable judging</label></FieldGroup>
+ <div className="carbon-event-surface"><h3>Schedule preview</h3><dl className="carbon-event-dl">{review.map(({field,result})=><div key={field} className="contents"><dt>{scheduleLabels[field]}</dt><dd>{!result?"Not set":result.ok?<><DateTime value={result.iso} zone={zone}/><small className="carbon-event-meta block">UTC · <time dateTime={result.iso}>{result.iso}</time></small></>:result.error}</dd></div>)}</dl></div><p>Save this private draft first. Publication is a separate action from the event workspace; its schedule, capacity and team limits must be valid.</p>
+ </FormSection>
+ <StickyActionBar sticky><DraftIndicator dirty={dirty} savedLabel={event?"Saved draft":undefined}/><Button type="submit" disabled={pending||stale}>{pending?(event?"Saving draft…":"Creating draft…"):event?"Save draft":"Create draft"}</Button></StickyActionBar>
+ </RouteForm></PageContainer>;
 }

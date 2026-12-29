@@ -1,0 +1,33 @@
+// @vitest-environment happy-dom
+import {afterEach,expect,it,vi} from "vitest";
+import {act,createElement} from "react";
+import {createRoot,type Root} from "react-dom/client";
+import {createMemoryRouter,RouterProvider} from "react-router";
+import CreateEvent from "../../app/routes/events.create";
+(globalThis as typeof globalThis&{IS_REACT_ACT_ENVIRONMENT:boolean}).IS_REACT_ACT_ENVIRONMENT=true;
+let root:Root|undefined,container:HTMLDivElement|undefined;
+afterEach(()=>{if(root)act(()=>root!.unmount());container?.remove();vi.restoreAllMocks();vi.unstubAllGlobals();});
+it("pins reviewed identity and revision through loader revalidation until explicit discard and review",async()=>{
+ const draft={id:"draft-one",version:2,title:"Original title",timezone:"UTC",starts_at:"2030-01-01T10:00:00Z"};
+ let current=draft;
+ const router=createMemoryRouter([{id:"draft",path:"/organize/events/:eventId/edit",Component:CreateEvent,loader:()=>({event:current})}],{initialEntries:["/organize/events/draft-one/edit"],hydrationData:{loaderData:{draft:{event:current}}}});
+ container=document.createElement("div");document.body.append(container);root=createRoot(container);await act(async()=>root!.render(createElement(RouterProvider,{router})));
+ const field=(name:string)=>container!.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
+ const submit=()=>container!.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+ const loadLatest=()=>[...container!.querySelectorAll("button")].find(b=>b.textContent?.includes("Load latest draft"))!;
+ expect(field("version").value).toBe("2");
+ const title=field("title");
+ await act(async()=>{title.value="Unsaved text";title.dispatchEvent(new Event("input",{bubbles:true}));title.dispatchEvent(new Event("change",{bubbles:true}));});
+ current={...draft,version:3,title:"Remote title",starts_at:"2030-01-02T11:00:00Z"};
+ await act(async()=>{await router.revalidate();});
+ expect(field("title").value).toBe("Unsaved text");expect(field("starts_at").value).toBe("2030-01-01T10:00");expect(field("version").value).toBe("2");expect(submit().disabled).toBe(true);
+ expect(container.textContent).toContain("A newer draft is available");
+ const confirm=vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(true);vi.stubGlobal("confirm",confirm);
+ await act(async()=>loadLatest().click());
+ expect(confirm).toHaveBeenCalledTimes(1);expect(field("title").value).toBe("Unsaved text");expect(field("version").value).toBe("2");
+ await act(async()=>loadLatest().click());
+ expect(field("title").value).toBe("Remote title");expect(field("starts_at").value).toBe("2030-01-02T11:00");expect(field("version").value).toBe("3");expect(submit().disabled).toBe(false);
+ current={...draft,id:"draft-two",version:1,title:"Different event"};
+ await act(async()=>{await router.navigate("/organize/events/draft-two/edit");});
+ expect(field("title").value).toBe("Different event");expect(field("version").value).toBe("1");router.dispose();
+});

@@ -6,3 +6,16 @@
 .lab-preview .hyfe-workspace{min-height:calc(100dvh - 108px)}.lab-preview .workspace-sidebar{top:75px;height:calc(100dvh - 75px)}.lab-preview .workspace-top{top:75px}
 @media(max-width:1120px){.lab-toolbar{flex-wrap:wrap;gap:9px}.lab-switch{order:3;width:100%;justify-content:space-between}.lab-preview .workspace-sidebar,.lab-preview .workspace-top{top:122px}.lab-preview .workspace-sidebar{height:calc(100dvh - 122px)}}
 @media(max-width:570px){.lab-toolbar{padding:9px 10px;gap:6px;position:relative}.lab-identity small{font-size:10px}.lab-actions{width:100%;justify-content:space-between;order:4}.lab-actions .workspace-secondary{min-height:44px;font-size:11px;padding:8px}.lab-switch button{font-size:11px;gap:4px;min-height:44px;padding:6px}.lab-switch button svg{width:14px;height:14px}.lab-boundary{flex-direction:column;align-items:flex-start;gap:4px;padding:9px 13px}.lab-preview .workspace-top{top:0}.lab-preview .workspace-sidebar{top:0;height:100dvh}}
+/* Synthetic boundary remains visually distinct and anchored within its own root. */
+.admin-lab.hyfe-carbon{background:var(--carbon-canvas);color:var(--carbon-text)}
+.admin-lab.hyfe-carbon .lab-toolbar{background:var(--carbon-nav);border-bottom:1px solid var(--carbon-control-border)}
+.admin-lab.hyfe-carbon .lab-mark{background:var(--carbon-selected);color:var(--carbon-action);border-color:var(--carbon-border)}
+.admin-lab.hyfe-carbon .lab-identity small{color:var(--carbon-text-secondary)}
+.admin-lab.hyfe-carbon .lab-switch{background:var(--carbon-canvas);border-color:var(--carbon-border)}
+.admin-lab.hyfe-carbon .lab-switch button{color:var(--carbon-text-secondary);min-width:0}
+.admin-lab.hyfe-carbon .lab-switch button[aria-pressed=true]{background:var(--carbon-selected);color:var(--carbon-action)}
+.admin-lab.hyfe-carbon .lab-switch button:focus-visible,.admin-lab.hyfe-carbon .lab-actions :is(a,button):focus-visible{outline:2px solid var(--carbon-focus);outline-offset:2px}
+.admin-lab.hyfe-carbon .lab-boundary{background:var(--carbon-warning-surface);color:var(--carbon-warning);border-bottom:1px solid var(--carbon-border)}
+.admin-lab.hyfe-carbon .lab-boundary span:last-child{color:var(--carbon-text-secondary)}
+.admin-lab.hyfe-carbon .lab-receipt{background:var(--carbon-selected);color:var(--carbon-text);border-bottom:1px solid var(--carbon-border)}
+@media(max-width:420px){.admin-lab.hyfe-carbon .lab-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}.admin-lab.hyfe-carbon .lab-switch button{justify-content:center}}

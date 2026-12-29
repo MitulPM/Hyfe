@@ -7,8 +7,11 @@ import {
 } from "react-router";
 import {threadPage,historyHref} from "../domain/conversation";
 import {useActiveRefresh} from "../components/use-active-refresh";
-import {Heading,Notice} from "../components/workspace-ui";
-import {ArrowLeft,MessageSquare,ArrowUp,Send} from "lucide-react";
+import {PageContainer,PageHeader} from "../components/patterns";
+import {InlineError,EmptyState,Status} from "../components/ui/feedback";
+import {Field,FormActions} from "../components/ui/field";
+import "../styles-carbon-account.css";
+import {ArrowLeft,ArrowUp,Send} from "lucide-react";
 import { sendMessage } from "../server/commands";
 import { createClient } from "../server/db/supabase/server";
 import { requireAuth } from "../server/auth";
@@ -16,10 +19,8 @@ import {z} from "zod";
 import {modeHref,parseMode,type WorkspaceMode} from "../domain/workspace-mode";
 import {useReceiptForm} from "../components/use-receipt-form";
 
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "../components/ui/card";
 import { Button } from "../components/ui/button";
-import { Input } from "../components/ui/input";
-import { Label } from "../components/ui/input";
+import {Textarea} from "../components/ui/input";
 
 export const loader = async ({ request, params }: { request: Request; params: Record<string, string> }) => {
 	const auth=await requireAuth(request);
@@ -77,70 +78,47 @@ export default function ConversationDetail() {
  const composer=useReceiptForm(requestKey,actionData?.error);
  useActiveRefresh(!before&&!history?.read_only);
 
-	if (error) {
-		return (
-			<div className="min-h-screen flex items-center justify-center bg-muted-surface/50 p-4">
-				<div className="bg-raised-surface border border-destructive-dark rounded-lg p-6 text-center max-w-md w-full">
-					<h1 className="text-lg font-medium text-destructive-dark mb-2">Unable to load messages</h1>
-					<p className="text-muted-text text-sm mb-6">{error}</p>
-				</div>
-			</div>
-		);
-	}
+ if(error)return <PageContainer measure="reading"><PageHeader title="Conversation unavailable" context={<Link to={modeHref("/conversations",mode)} className="workspace-back">Messages</Link>}/><InlineError title="Unable to load messages" description="Refresh to retry. No messages have been sent."/></PageContainer>;
 
 	return (
-		<section className="dashboard conversation-workspace">
+		<PageContainer className="carbon-account conversation-workspace carbon-thread" measure="reading">
 
 			<div className="conversation-content">
 				{actionData?.error && (
-					<div className="mb-6 p-4 rounded-lg border border-destructive-dark bg-destructive-dark/10 text-destructive-dark text-sm">
-						{actionData.error}
-					</div>
+					<InlineError title="Action not completed" description={actionData.error}/>
 				)}
 
 				<div className="mb-6">
-					<Link to={modeHref("/conversations",mode)} className="workspace-back"><ArrowLeft size={16}/> Messages</Link><Heading title={history?.team_name??"Conversation"} description={history?.event_title??"Your team messages"}/>
-					{history?.read_only&&<p role="status" className="settings-caption">This conversation is closed. Existing messages remain available.</p>}
+					<Link to={modeHref("/conversations",mode)} className="workspace-back"><ArrowLeft size={16}/> Messages</Link><PageHeader title={history?.team_name??"Conversation"} description={history?.event_title??"Your team messages"}/>
+					{history?.read_only&&<Status kind="neutral" label="Read-only history"/>}
 				</div>
 
 				<nav className="thread-history-nav" aria-label="Message history">{history?.older&&<Link className="workspace-secondary" to={modeHref(historyHref(conversationId,history.older),mode)}><ArrowUp size={16}/> Older messages</Link>}{before&&<Link className="workspace-secondary" to={modeHref(historyHref(conversationId,null),mode)}>Latest messages</Link>}</nav>
- <div className="thread-message-list" aria-label="Messages">
+ <div className="thread-message-list carbon-thread-list" aria-label="Messages">
 					{messages && messages.length > 0 ? (
 						messages.map((m) => (
-							<div key={m.id} className="conversation-message"><span className="conversation-avatar" aria-hidden="true">{(m.profiles?.display_name||"?").slice(0,1).toUpperCase()}</span>
+							<div key={m.id} className="conversation-message" data-sender={m.sender_id===userId?"self":"other"}><span className="conversation-avatar" aria-hidden="true">{(m.profiles?.display_name||"?").slice(0,1).toUpperCase()}</span>
 								<div className="flex-1">
 									<p className="text-xs text-muted-text">
 										{m.profiles?.display_name || "Unknown"} ·{" "}
 										{new Date(m.created_at).toLocaleString()}
 									</p>
-									<p className="text-sm text-primary-text break-words">{m.body}</p>
- {m.sender_id!==userId&&(<>{blocked.includes(m.sender_id)&&<span className="settings-caption">Blocked · <Link to="/support">Manage blocks</Link></span>}<details className="mt-1 text-xs"><summary>Safety options</summary><p className="settings-caption">Blocking stops new interactions with this member, including this shared conversation. Existing messages remain.</p>{!blocked.includes(m.sender_id)&&<Form method="post"><input type="hidden" name="target" value={m.sender_id}/><button className="workspace-secondary" name="action" value="block" disabled={pending}>Block {m.profiles?.display_name??"member"}</button></Form>}<Form method="post" className="settings-form"><input type="hidden" name="message_id" value={m.id}/><input type="hidden" name="report_key" value={reportKeys[m.id]}/><label htmlFor={"report-reason-"+m.id}>Report this message privately</label><textarea id={"report-reason-"+m.id} name="reason" required maxLength={2000} rows={2} placeholder="Describe what happened"/><button className="workspace-secondary" name="action" value="report" disabled={pending}>Send safety report</button></Form></details></>)}
+									<p className="carbon-message-body">{m.body}</p>
+ {m.sender_id!==userId&&(<>{blocked.includes(m.sender_id)&&<span className="settings-caption">Blocked · <Link to="/support">Manage blocks</Link></span>}<details className="carbon-account-disclosure carbon-safety"><summary>Safety options</summary><p className="settings-caption">Blocking stops new interactions with this member, including this shared conversation. Existing messages remain.</p>{!blocked.includes(m.sender_id)&&<Form method="post"><input type="hidden" name="target" value={m.sender_id}/><button className="workspace-secondary" name="action" value="block" disabled={pending}>Block {m.profiles?.display_name??"member"}</button></Form>}<Form method="post" className="settings-form"><input type="hidden" name="message_id" value={m.id}/><input type="hidden" name="report_key" value={reportKeys[m.id]}/><Field label="Report this message privately" id={"report-reason-"+m.id} required><Textarea name="reason" maxLength={2000} rows={2} placeholder="Describe what happened"/></Field><button className="workspace-secondary" name="action" value="report" disabled={pending}>Send safety report</button></Form></details></>)}
 								</div>
 							</div>
 						))
 					) : (
-						<p className="text-sm text-muted-text italic text-center py-4">No messages yet.</p>
+						<EmptyState kind={before?"exhausted":"new"} title={before?"No earlier messages":"No messages yet"} description="Messages sent in this conversation appear here."/>
 					)}
 				</div>
 
 				{!before&&messages.length>0&&<Form method="post" className="mt-3"><input type="hidden" name="message_id" value={messages.at(-1)!.id}/><Button type="submit" name="action" value="mark_read" variant="outline" disabled={pending}>Mark read</Button></Form>}
  {!history?.read_only&&!before&&<Form {...composer} method="post" className="thread-composer">
  <input type="hidden" name="request_key" value={requestKey}/>
-					<Card className="p-0 border-0 shadow-none">
-						<CardContent className="p-3">
-							<div className="flex gap-2">
-								<Input
-									name="body" aria-label="Message"
-									placeholder="Type a message…"
-									required
-									className="flex-1"
-								/>
-								<Button type="submit" disabled={pending}>{pending?"Sending…":"Send"}</Button>
-							</div>
-						</CardContent>
-					</Card>
+ <div className="carbon-compose"><Field label="Message" id="compose-message" required><Textarea name="body" placeholder="Type a message…" rows={3}/></Field><FormActions><Button type="submit" disabled={pending}><Send size={16} aria-hidden="true"/>{pending?"Sending…":"Send"}</Button></FormActions></div>
 				</Form>}
 			</div>
-		</section>
+		</PageContainer>
 	);
 }

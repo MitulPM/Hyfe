@@ -1,9 +1,15 @@
+import "../styles-carbon-event.css";
 import {useEffect,useState} from "react";
 import {Form,Link,useLoaderData,useNavigation} from "react-router";
 import {ArrowLeft,ArrowUpRight,CalendarDays,MapPin,UsersRound,Compass,Search,CalendarPlus,ArrowRight} from "lucide-react";
 import {listPublishedEvents} from "../server/queries";
 import {discoveryHref,parseDiscovery,registrationWindow,discoveryPageSize} from "../domain/discovery";
 import {eventTimeLabel} from "../domain/event-time";
+import {useWorkspacePresentation} from "../components/workspace-presentation";
+import {PageContainer,PageHeader,Section,RecordList,RecordLink,Pager,DateTime} from "../components/patterns";
+import {Field} from "../components/ui/field";
+import {Input,Select} from "../components/ui/input";
+import {InlineError,EmptyState,Status} from "../components/ui/feedback";
 import {modeHref} from "../domain/workspace-mode";
 export const links=()=>[{rel:"preload",as:"image",href:"/hyfe-discovery.svg",fetchPriority:"high" as const}];
 export const meta=()=>[{title:"Discover hackathons | Hyfe"},{name:"description",content:"Browse published hackathons by location, format and registration window."}];
@@ -15,13 +21,24 @@ export async function loader({request}:{request:Request}){
  return {results,filters,now:Date.now()};
 }
 export default function Events(){
- const {results,filters,now}=useLoaderData<typeof loader>(),{q,city,mode,window,page,workspace}=filters,{events,error,hasNext}=results;
+ const privateView=useWorkspacePresentation();const {results,filters,now}=useLoaderData<typeof loader>(),{q,city,mode,window,page,workspace}=filters,{events,error,hasNext}=results;
  // One long-lived form: changing a route query must not mount a second form.
  // Sync applied URL values for back/forward and clear, while preserving typed drafts.
  const [draft,setDraft]=useState({q,city,mode,window});
  useEffect(()=>setDraft({q,city,mode,window}),[q,city,mode,window]);
  const filtered=!!(q||city||mode||window),navigation=useNavigation(),searching=navigation.state!=="idle"&&navigation.location?.pathname==="/events";
  const reset=discoveryHref({q:"",city:"",mode:"",window:"",page:1,workspace});
+ if(privateView)return <PageContainer className="carbon-event-page">
+ <PageHeader title="Discover hackathons."/>
+ <Form method="get" className="hyfe-pattern-toolbar discovery-search-filters" aria-label="Search and filter events">{workspace&&<input type="hidden" name="workspace" value={workspace}/>}
+ <div className="carbon-event-filter"><Field label="Search events" id="title-filter"><Input type="search" name="q" placeholder="Hackathon name" value={draft.q} onChange={e=>setDraft(d=>({...d,q:e.target.value}))} maxLength={100}/></Field><Field label="Location" id="city-filter"><Input name="city" placeholder="Any city" value={draft.city} onChange={e=>setDraft(d=>({...d,city:e.target.value}))} maxLength={100}/></Field>
+ <Field label="Format" id="mode-filter"><Select name="mode" value={draft.mode} onChange={e=>setDraft(d=>({...d,mode:e.target.value as typeof mode}))}><option value="">All formats</option><option value="online">Online</option><option value="in_person">In person</option><option value="hybrid">Hybrid</option></Select></Field>
+ <Field label="When" id="window-filter"><Select name="window" value={draft.window} onChange={e=>setDraft(d=>({...d,window:e.target.value as typeof window}))}><option value="">All dates</option><option value="open">Registration open</option><option value="upcoming">Upcoming</option><option value="past">Past events</option></Select></Field></div>
+ <div className="carbon-event-actions"><button className="ButtonTrigger" type="submit" disabled={searching}>{searching?"Finding events…":"Find events"}</button>{filtered&&<Link to={reset}>Clear filters</Link>}</div></Form>
+ <div className="mt-6" aria-busy={searching}>{searching&&<p role="status" className="carbon-event-meta">Updating results…</p>}<Section title={filtered?"Search results":"Published hackathons"} actions={<span className="carbon-event-meta">{error?"Unavailable":events.length?("Showing "+((page-1)*discoveryPageSize+1)+"–"+((page-1)*discoveryPageSize+events.length)+(hasNext?" · more available":"")):"0 events"}</span>}>
+ {error?<InlineError title="Events couldn’t load" action={<Link reloadDocument to={discoveryHref(filters)}>Retry</Link>}/>:!events.length?<EmptyState kind={page>1?"exhausted":filtered?"filtered":"new"} title={page>1?"No more events":filtered?"No matching hackathons":"No hackathons published yet"} description={page>1?"Return to the previous results.":filtered?"Try a different search, city or format.":"New published events will appear here."} action={page>1?<Link to={discoveryHref(filters,page-1)}>Previous page</Link>:filtered?<Link to={reset}>Clear filters</Link>:undefined}/>:<RecordList items={events} label="Published events" getKey={e=>e.id} renderItem={e=><div className="carbon-event-row"><div><RecordLink to={workspace?modeHref("/events/"+e.slug,workspace):"/events/"+e.slug}>{e.title}</RecordLink>{e.summary&&<p className="carbon-event-meta">{e.summary}</p>}<p className="carbon-event-meta">{e.mode.replaceAll("_"," ")} · {e.city||"Location not set"} · {e.capacity?`${e.capacity} total places`:"Capacity not specified"}</p></div><DateTime value={e.starts_at} zone={e.timezone}/><Status label={registrationWindow(e,now)} kind="neutral"/></div>}/>}
+ <Pager label="Event pages" previous={page>1?discoveryHref(filters,page-1):null} next={hasNext&&page<500?discoveryHref(filters,page+1):null} current={`Page ${page}`}/>
+ </Section></div></PageContainer>;
  return <section className="discovery">
  <div className="discovery-header"><div><p className="discovery-label"><Compass size={18}/> Hackathon discovery</p><h1>Discover <span>hackathons.</span></h1><p>Find the right event for your next build.</p></div><div className="discovery-header-art" aria-hidden="true"/></div>
  <Form method="get" className="discovery-filters discovery-search-filters">{workspace&&<input type="hidden" name="workspace" value={workspace}/>}
