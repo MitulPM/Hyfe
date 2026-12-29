@@ -549,17 +549,24 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await b.page.getByLabel("Format").selectOption("online");
   await b.page.getByLabel("When").selectOption("open");
   await b.page.getByRole("button",{name:"Find events",exact:true}).click();
+  // The pre-search catalogue can also contain 20 items and an enabled search
+  // button. Wait for the exact applied URL and filtered heading, not the old count.
+  await expect(b.page).toHaveURL(url=>url.searchParams.get("q")==="QA Discovery "+run&&url.searchParams.get("city")==="Synthetic Discovery"&&url.searchParams.get("mode")==="online"&&url.searchParams.get("window")==="open");
+  await expect(b.page.getByRole("heading",{name:"Search results",exact:true})).toBeVisible();
   await expect(b.page.getByText("Showing 1–20 · more available",{exact:true})).toBeVisible();
   await expect(b.page.getByRole("button",{name:"Find events",exact:true})).toBeEnabled();
   const firstPage=await b.page.locator(".event-discovery-card h3").allTextContents();
+  expect(firstPage.length).toBe(20);expect(firstPage.every(t=>t.startsWith("QA Discovery "+run))).toBeTruthy();
   await b.page.getByRole("link",{name:"Next",exact:true}).click();
-  await expect(b.page).toHaveURL(/page=2/);
+  await expect(b.page).toHaveURL(url=>url.searchParams.get("page")==="2"&&url.searchParams.get("q")==="QA Discovery "+run&&url.searchParams.get("city")==="Synthetic Discovery");
+  await expect(b.page.getByRole("heading",{name:"Search results",exact:true})).toBeVisible();
   await expect(b.page.getByRole("button",{name:"Find events",exact:true})).toBeEnabled();
   await expect(b.page.getByText("Showing 21–22",{exact:true})).toBeVisible();
   const secondPage=await b.page.locator(".event-discovery-card h3").allTextContents();
   expect(secondPage.length).toBe(2);expect(secondPage.every(t=>!firstPage.includes(t))).toBeTruthy();
   await expect(b.page.getByLabel("Search events")).toHaveValue("QA Discovery "+run);
   await b.page.getByRole("link",{name:"Previous",exact:true}).click();
+  await expect(b.page).toHaveURL(url=>!url.searchParams.has("page")&&url.searchParams.get("q")==="QA Discovery "+run);
   await expect(b.page.getByText("Showing 1–20 · more available",{exact:true})).toBeVisible();
   await expect(b.page.locator("form.discovery-search-filters")).toHaveCount(1);
   await expect(b.page.getByRole("button",{name:"Find events",exact:true})).toBeEnabled();
