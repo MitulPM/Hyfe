@@ -30,6 +30,12 @@ jobs:
           node-version: '24'
       - run: npm install -g pnpm@11.25.0
       - run: pnpm install --frozen-lockfile
+      - name: Collect browser tests before starting local services
+        env:
+          VITE_SUPABASE_URL: 'http://127.0.0.1:54321'
+          VITE_SUPABASE_ANON_KEY: 'local-placeholder-test-key'
+          HYFE_LOCAL_SERVICE_ROLE_KEY: 'local-placeholder-service-key'
+        run: pnpm exec playwright test --config playwright.stage-a.config.ts --list
       - uses: supabase/setup-cli@v3
         with:
           version: '2.122.0'

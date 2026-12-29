@@ -33,7 +33,7 @@ export default function AdminPreview(){
   return()=>{live=false;node.removeEventListener("click",guardClick,true);node.removeEventListener("click",guardFallback);node.removeEventListener("submit",guardForm);navigate.current?.dispose();root.current=null;queueMicrotask(()=>r.unmount())};
  },[]);
  useEffect(()=>{if(!ready||!factory.current||!state.current||!root.current)return;const router=factory.current(state.current,mode);const previous=navigate.current;navigate.current=router;root.current.render(<RouterProvider router={router}/>);previous?.dispose();return()=>{}},[ready,mode,generation]);
- const switchRole=(role:WorkspaceMode)=>{setMode(role);setMessage("")};
+ const switchRole=(role:WorkspaceMode)=>{if(role===mode)return;setMode(role);setMessage("");window.scrollTo({top:0,behavior:"instant"})};
  const reset=()=>{state.current=createLabState();setGeneration(v=>v+1);setMessage("Synthetic workspace reset.")};
  const advance=()=>{if(state.current){advanceLabClock(state.current);navigate.current?.revalidate();setMessage("Synthetic clock advanced: published sample events have ended. You can review and publish outcomes as Organizer.")}};
  return <div className="hyfe-product-theme admin-lab">
