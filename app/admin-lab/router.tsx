@@ -35,6 +35,8 @@ import {Heading,Notice} from "../components/workspace-ui";
 import {parseInviteView,inviteHref} from "../domain/team-invitations";
 import {parseNotifications,inboxHref} from "../domain/notifications";
 import {parseScopedFilters} from "../domain/event-operations";
+import {recruitmentLabRoutes} from "./stage-b-recruitment";
+import {sponsorshipLabRoutes} from "./stage-b-sponsorship";
 import {normalizeEventSchedule} from "../domain/event-time";
 import {personas,activeRegistration,activeTeam,counts,notice,member,labNow,labId,type LabState,type LabEvent,type Project,type LabTeam} from "./state";
 const text=(f:FormData,k:string)=>String(f.get(k)??"").trim();
@@ -73,7 +75,7 @@ export function makeLabRouter(state:LabState,mode:WorkspaceMode){
  const noticeLoader=({request}:LoaderFunctionArgs)=>{const f=parseNotifications(new URL(request.url).searchParams),notes=myNotes().filter(n=>f.filter==="all"||!n.read_at);return {...f,notifications:notes.map(n=>({...n,update:state.updates.find(u=>u.id===n.resource_id),project:state.projects.find(p=>p.id===n.resource_id),event:findEvent(n.resource_id)})),error:null,hasNext:false}};
  const noticeAction=async({request}:ActionFunctionArgs)=>{const f=await request.formData();for(const n of myNotes())if(f.getAll("notification_id").includes(n.id)&&!n.read_at)n.read_at=now();return redirect(shared("/notifications"))};
  const threadSummary=()=>({summary:{total:myTeams().length,rows:myTeams().map(t=>({id:t.id,event_id:t.event_id,type:"team",event_title:eventOf(t.event_id).title,team_name:t.name,created_at:t.created_at,last_message:state.messages[t.id]?.at(-1)?.body??null,last_message_at:state.messages[t.id]?.at(-1)?.created_at??null,activity_at:state.messages[t.id]?.at(-1)?.created_at??t.created_at,read_only:!!eventOf(t.event_id).cancelled_at,unread:false}))},page:1,mode});
- return createMemoryRouter([{path:"/",element:<WorkspaceFrame account={account} preview={true} previewMode={mode}><Outlet/></WorkspaceFrame>,children:[
+ return createMemoryRouter([{path:"/",element:<WorkspaceFrame account={account} preview={true} previewMode={mode} capabilities={{recruiting:true,sponsorship:true}}><Outlet/></WorkspaceFrame>,children:[
  {index:true,loader:()=>redirect(modeInfo[mode].home)},
  {path:"app",Component:Dashboard,loader:()=>data()},
  {path:"app/events",Component:MyEvents,loader:()=>data()},
@@ -107,6 +109,8 @@ export function makeLabRouter(state:LabState,mode:WorkspaceMode){
 
  {path:"app/me",Component:Account,loader:()=>({user:{email:mode+"@example.test"},profile:{identity_kind:persona.kind,display_name:state.profiles[mode].display_name,headline:state.profiles[mode].headline,role_grants:account.roles.map(role=>({role,revoked_at:null})),privacy_settings:state.profiles[mode]},error:null}),action:settingsAction},
  {path:"support",Component:Support,loader:()=>({signedIn:true,settingsHref:shared("/app/me"),operator:false,tickets:state.support.filter(t=>t.reporter_id===persona.id),queue:[],blocks:[],blockError:false,error:false,requestKey:labId(),selectedCategory:"event"}),action:async({request})=>{const f=await request.formData(),body=text(f,"body");if(!body)return fail();state.support.push({id:labId(),body,category:text(f,"category"),state:"open",created_at:now(),reporter_id:persona.id,support_resolutions:null,moderation_reports:null});return redirect("/support")}},
+ ...recruitmentLabRoutes(state,mode),
+ ...sponsorshipLabRoutes(state,mode),
  {path:"*",element:<section className="dashboard"><Heading title="Not available in the test workspace" description="Choose another preview destination."/><Notice title="This destination is not simulated." description="Return to the selected role. No production permissions are changed." href={modeInfo[mode].home} label="Return to workspace"/></section>,action:fail}
  ]}],{initialEntries:[modeInfo[mode].home]});
 }

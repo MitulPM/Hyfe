@@ -1,3 +1,5 @@
+import {qualifyStageB} from "./stage-b-journeys";
+import {qualifyStageBLab} from "./stage-b-lab-journeys";
 import {test,expect,type Browser,type BrowserContext,type Page} from "@playwright/test";
 import {createClient} from "@supabase/supabase-js";
 import {createServerClient} from "@supabase/ssr";
@@ -91,7 +93,7 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   // Only the synthetic initial operator is bootstrapped by local admin.
   await value(admin.from("role_grants").insert({user_id:operator.id,role:"operator"}),"Local initial operator");
   const noAdmin=await a.page.request.get(origin+"/app/admin/preview");expect(noAdmin.status()).toBe(404);
-  const inventory=async()=>Object.fromEntries(await Promise.all(["role_grants","events","registrations","teams","submissions","recruiter_profiles","sponsors","notifications","support_requests"].map(async table=>[table,(await value(admin.from(table).select("*"),"Lab boundary "+table)).length])));
+  const inventory=async()=>Object.fromEntries(await Promise.all(["role_grants","events","registrations","teams","submissions","recruiter_profiles","sponsors","notifications","support_requests","shortlists","interview_requests","sponsorship_packages","sponsorship_interests","sponsorship_room_messages","spend_ledger_entries"].map(async table=>[table,(await value(admin.from(table).select("*"),"Lab boundary "+table)).length])));
   const beforeLab=await inventory(),sandboxNetworkWrites:string[]=[];
   const watchLab=(req:import("@playwright/test").Request)=>{if(!["GET","HEAD","OPTIONS"].includes(req.method()))sandboxNetworkWrites.push(req.method()+" "+new URL(req.url()).pathname)};
   operator.page.on("request",watchLab);
@@ -162,24 +164,25 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
 
   await operator.page.getByRole("button",{name:"Recruiter",exact:true}).click();
   await expect(lab.getByRole("heading",{name:"Recruiter workspace",exact:true})).toBeVisible();
-  await lab.getByRole("link",{name:"Manage your profile"}).click();
+  await lab.getByRole("link",{name:"Professional profile",exact:true}).first().click();
   await lab.getByLabel("Company name").fill("Sandbox Recruiting");
   await lab.getByRole("button",{name:"Save changes",exact:true}).click();
   await expect(lab.getByLabel("Company name")).toHaveValue("Sandbox Recruiting");
   await operator.page.getByRole("button",{name:"Sponsor",exact:true}).click();
   await expect(lab.getByRole("heading",{name:"Sponsor workspace",exact:true})).toBeVisible();
-  await expect(lab.getByText("Sponsorship interest workflow is not enabled yet",{exact:true})).toBeVisible();
-  await lab.getByRole("link",{name:"Manage your profile"}).click();
+  await expect(lab.getByRole("link",{name:"Opportunities",exact:true}).first()).toBeVisible();
+  await lab.getByRole("link",{name:"Professional profile",exact:true}).first().click();
   await lab.getByLabel("Company name").fill("Sandbox Sponsor");
   await lab.getByRole("button",{name:"Save changes",exact:true}).click();
   await expect(lab.getByLabel("Company name")).toHaveValue("Sandbox Sponsor");
   await operator.page.getByRole("button",{name:"Recruiter",exact:true}).click();
-  await lab.getByRole("link",{name:"Manage your profile"}).click();
+  await lab.getByRole("link",{name:"Professional profile",exact:true}).first().click();
   await expect(lab.getByLabel("Company name")).toHaveValue("Sandbox Recruiting");
   await operator.page.getByRole("button",{name:"Reset",exact:true}).click();
   await expect(lab.getByRole("heading",{name:"Recruiter workspace",exact:true})).toBeVisible();
-  await lab.getByRole("link",{name:"Manage your profile"}).click();
+  await lab.getByRole("link",{name:"Professional profile",exact:true}).first().click();
   await expect(lab.getByLabel("Company name")).toHaveValue("Northstar Studio");
+  await qualifyStageBLab(operator.page,lab);
   expect(new URL(operator.page.url()).pathname).toBe("/app/admin/preview");
   expect(await inventory()).toEqual(beforeLab);
   expect(sandboxNetworkWrites).toEqual([]);
@@ -1078,6 +1081,7 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   expect(await owner.page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2)).toBe(true);
   await owner.page.screenshot({path:testInfo.outputPath("tablet-768-roster.png"),fullPage:false});
   console.log("STAGE_A_ACCESSIBILITY: ten ordinary surfaces, WCAG tagged axe and width checks, native keyboard dialog restoration and composer focus, tablet and 375px layouts.");
+  await qualifyStageB({origin,admin,owner,a,b,recruiter,sponsor,otherOwner,judged,run,draft,publish,testInfo});
 
 
 

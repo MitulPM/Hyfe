@@ -4,7 +4,7 @@ import fs from "node:fs";
 import assert from "node:assert/strict";
 import {catalogQuery,compareStructures,legacyLifecycleFixture} from "./structural-parity.mjs";
 const root=new URL("../../supabase/migrations/",import.meta.url);
-const files=fs.readdirSync(root).filter(f=>/^\d{3}.*sql$/.test(f)&&Number(f.slice(0,3))<=41).sort();
+const files=fs.readdirSync(root).filter(f=>/^\d{3}.*sql$/.test(f)&&Number(f.slice(0,3))<=44).sort();
 async function build(legacy){
  const db=new PGlite({extensions:{uuid_ossp}});
  try{
