@@ -335,11 +335,11 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await operator.page.getByRole("link",{name:"Privacy or data request",exact:true}).click();
   const queue=operator.page.locator("#operator-queue");
   await expect(queue.getByRole("button",{name:"Resolve request"})).toHaveCount(15);
-  const firstPage=await queue.locator(".dash-panel > p.whitespace-pre-wrap").allTextContents();
+  const supportFirstPage=await queue.locator(".dash-panel > p.whitespace-pre-wrap").allTextContents();
   await queue.getByRole("link",{name:"More requests",exact:true}).click();
   await expect(queue.getByRole("button",{name:"Resolve request"})).toHaveCount(2);
-  const secondPage=await queue.locator(".dash-panel > p.whitespace-pre-wrap").allTextContents();
-  expect(new Set([...firstPage,...secondPage]).size).toBe(17);
+  const supportSecondPage=await queue.locator(".dash-panel > p.whitespace-pre-wrap").allTextContents();
+  expect(new Set([...supportFirstPage,...supportSecondPage]).size).toBe(17);
   await outsider.page.goto(origin+new URL(operator.page.url()).pathname+new URL(operator.page.url()).search);
   await expect(outsider.page.getByRole("heading",{name:"Operator queue"})).toHaveCount(0);
   await expect(outsider.page.getByText(/QA queue page/)).toHaveCount(0);
