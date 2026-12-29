@@ -429,6 +429,25 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   expect(consent.length).toBe(4);
   expect((await recruiter.api.from("privacy_settings").select("user_id").eq("user_id",a.id)).data??[]).toEqual([]);
   console.log("STAGE_A_ACCESS: independent professional approvals and self-reported profiles; no self-verification, participant/roster/project access, retired relationship access or unrelated organizer mutation; separate consent grant and withdrawal history");
+  const unauthorizedPause=await owner.api.rpc("set_event_publishing_control",{p_version:1,p_enabled:false,p_reason:"Unauthorized"});
+  expect(unauthorizedPause.error).toBeTruthy();
+  await operator.page.goto(origin+"/app/settings/approvals");
+  await operator.page.getByText("Pause new publications",{exact:true}).click();
+  await operator.page.getByLabel("Incident reason").fill("Synthetic publication pause drill");
+  await operator.page.getByRole("button",{name:"Confirm pause"}).click();
+  await expect(operator.page.getByText("New event publication paused",{exact:true})).toBeVisible();
+  const pausedEvent=await draft(owner,"QA Paused "+run,8);
+  await expect(owner.page.getByRole("button",{name:"Publish event",exact:true})).toBeDisabled();
+  expect((await owner.api.rpc("change_my_event",{p_event:pausedEvent.id,p_version:1,p_action:"publish",p_draft:null})).error?.message).toMatch(/temporarily paused/);
+  expect((await publicApi.from("events").select("id").eq("id",event.id)).data).toEqual([{id:event.id}]);
+  await operator.page.getByText("Resume new publications",{exact:true}).click();
+  await operator.page.getByLabel("Incident reason").fill("Synthetic incident resolved");
+  await operator.page.getByRole("button",{name:"Confirm resume"}).click();
+  await expect(operator.page.getByText("New event publication enabled",{exact:true})).toBeVisible();
+  await owner.page.reload();await publish(owner,pausedEvent.id);
+  const controlHistory=await value(admin.from("hyfe_platform_control_history").select("event_publishing_enabled").order("version"),"Control audit");
+  expect(controlHistory.map(x=>x.event_publishing_enabled)).toEqual([false,true]);
+  console.log("STAGE_A_INCIDENT: independent operator pause and resume; no owner bypass, existing event retained, preserved draft publishable after recovery");
 
 
 
