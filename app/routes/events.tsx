@@ -1,5 +1,5 @@
-import {Suspense,useEffect,useState} from "react";
-import {Form,Link,useLoaderData,Await,useNavigation} from "react-router";
+import {useEffect,useState} from "react";
+import {Form,Link,useLoaderData,useNavigation} from "react-router";
 import {ArrowLeft,ArrowUpRight,CalendarDays,MapPin,UsersRound,Compass,Search,CalendarPlus,ArrowRight} from "lucide-react";
 import {listPublishedEvents} from "../server/queries";
 import {discoveryHref,parseDiscovery,registrationWindow,discoveryPageSize} from "../domain/discovery";
@@ -8,17 +8,13 @@ export const links=()=>[{rel:"preload",as:"image",href:"/hyfe-discovery.svg",fet
 export const meta=()=>[{title:"Discover hackathons | Hyfe"},{name:"description",content:"Browse published hackathons by location, format and registration window."}];
 export async function loader({request}:{request:Request}){
  const url=new URL(request.url),filters=parseDiscovery(url.searchParams);
- const pending=listPublishedEvents(request,{q:filters.q||undefined,city:filters.city||undefined,mode:filters.mode||undefined,window:filters.window,page:filters.page,limit:discoveryPageSize});
- // Defer only the untouched public document. On search/clear/paging, commit
- // the new query result atomically rather than retaining a suspended route.
- const isDocument=request.headers.get("Sec-Fetch-Dest")==="document";
- const isUntouched=!url.searchParams.has("q")&&!url.searchParams.has("city")&&!url.searchParams.has("mode")&&!url.searchParams.has("window")&&!url.searchParams.has("page");
- const canStream=isDocument&&isUntouched&&!request.headers.get("Cookie")?.includes("auth-token");
- const results=canStream?pending:await pending;
+ // Resolve the query once before the route commits. Keeping nested deferred
+ // route trees alive during navigation caused duplicated forms and stale pages.
+ const results=await listPublishedEvents(request,{q:filters.q||undefined,city:filters.city||undefined,mode:filters.mode||undefined,window:filters.window,page:filters.page,limit:discoveryPageSize});
  return {results,filters,now:Date.now()};
 }
 export default function Events(){
- const {results,filters,now}=useLoaderData<typeof loader>(),{q,city,mode,window,page,workspace}=filters;
+ const {results,filters,now}=useLoaderData<typeof loader>(),{q,city,mode,window,page,workspace}=filters,{events,error,hasNext}=results;
  // One long-lived form: changing a route query must not mount a second form.
  // Sync applied URL values for back/forward and clear, while preserving typed drafts.
  const [draft,setDraft]=useState({q,city,mode,window});
@@ -35,14 +31,13 @@ export default function Events(){
  <button className="ButtonTrigger gap-2" type="submit" disabled={searching}><Search size={16}/> {searching?"Finding events…":"Find events"}</button>
  {filtered&&<Link to={reset} className="discovery-reset">Clear filters</Link>}
  </Form>
- <Suspense fallback={<div className="discovery-results" aria-busy="true"><span role="status">Loading events…</span></div>}>
- <Await resolve={results} errorElement={<DiscoveryUnavailable href={discoveryHref(filters)}/>}>{({events,error,hasNext}:Awaited<typeof results>)=><div className="discovery-results" aria-busy={searching}>
+ <div className="discovery-results" aria-busy={searching}>{searching&&<span className="sr-only" role="status">Loading events…</span>}
  <header><h2>{filtered?"Search results":"Published hackathons"}</h2><span>{error?"Unavailable":events.length?("Showing "+((page-1)*discoveryPageSize+1)+"–"+((page-1)*discoveryPageSize+events.length)+(hasNext?" · more available":"")):"0 events"}</span></header>
  {error?<DiscoveryUnavailable href={discoveryHref(filters)}/>:!events.length?<div className="discovery-empty"><div className="discovery-empty-icon"><CalendarPlus size={35} strokeWidth={1.4}/></div><h3>{page>1?"No more events":filtered?"No matching hackathons":"The next hackathon starts here."}</h3><p>{page>1?"Return to the previous results.":filtered?"Try a different search, city or format.":"No hackathons have been published yet."}</p><Link to={page>1?discoveryHref(filters,page-1):filtered?reset:"/organize"} className="ButtonTrigger">{page>1?"Previous page":filtered?"Clear filters":"Organize an event"}<ArrowUpRight size={16}/></Link></div>:<>
  <div className="event-discovery-grid">{events.map(e=><Link prefetch="intent" key={e.id} to={workspace?modeHref("/events/"+e.slug,workspace):"/events/"+e.slug} className="event-discovery-card"><div className="event-card-top"><span className="event-format">{e.mode.replaceAll("_"," ")}</span><ArrowUpRight size={21}/></div><h3>{e.title}</h3><p>{e.summary||"Explore event details and registration."}</p><div className="event-card-meta"><span><CalendarDays size={16}/>{e.starts_at?new Date(e.starts_at).toLocaleDateString():"Date TBA"}</span><span><MapPin size={16}/>{e.city||"Location TBA"}</span><span><UsersRound size={16}/>{e.capacity?`${e.capacity} total places`:"Capacity not specified"}</span></div><span className="event-card-link">{registrationWindow(e,now)} <ArrowUpRight size={15}/></span></Link>)}</div>
  {(page>1||hasNext)&&<nav className="workspace-pager" aria-label="Event pages">{page>1?<Link className="workspace-secondary" to={discoveryHref(filters,page-1)}><ArrowLeft size={16}/> Previous</Link>:<span/>}<span>Page {page}</span>{hasNext&&page<500?<Link className="workspace-secondary" to={discoveryHref(filters,page+1)}>Next <ArrowRight size={16}/></Link>:<span/>}</nav>}
  </>}
- </div>}</Await></Suspense>
+ </div>
  </section>
 }
 function DiscoveryUnavailable({href}:{href:string}){return <div className="discovery-empty" role="alert"><Compass size={35}/><h3>Events couldn’t load</h3><p>Try again in a moment.</p><Link className="ButtonTrigger" reloadDocument to={href}>Retry</Link></div>}

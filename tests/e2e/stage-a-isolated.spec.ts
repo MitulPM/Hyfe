@@ -550,8 +550,11 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await b.page.getByLabel("When").selectOption("open");
   await b.page.getByRole("button",{name:"Find events",exact:true}).click();
   await expect(b.page.getByText("Showing 1–20 · more available",{exact:true})).toBeVisible();
+  await expect(b.page.getByRole("button",{name:"Find events",exact:true})).toBeEnabled();
   const firstPage=await b.page.locator(".event-discovery-card h3").allTextContents();
   await b.page.getByRole("link",{name:"Next",exact:true}).click();
+  await expect(b.page).toHaveURL(/page=2/);
+  await expect(b.page.getByRole("button",{name:"Find events",exact:true})).toBeEnabled();
   await expect(b.page.getByText("Showing 21–22",{exact:true})).toBeVisible();
   const secondPage=await b.page.locator(".event-discovery-card h3").allTextContents();
   expect(secondPage.length).toBe(2);expect(secondPage.every(t=>!firstPage.includes(t))).toBeTruthy();
@@ -640,7 +643,7 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await expect(publicPage.locator("form.discovery-search-filters")).toHaveCount(1);
   await expect(publicPage.getByLabel("Format")).toHaveValue("online");
   await expect(publicPage.getByLabel("When")).toHaveValue("upcoming");
-  await publicPage.getByRole("link",{name:"Clear filters",exact:true}).click();
+  await publicPage.locator("form.discovery-search-filters").getByRole("link",{name:"Clear filters",exact:true}).click();
   await expect(publicPage.getByLabel("Format")).toHaveValue("");
   await expect(publicPage.getByLabel("When")).toHaveValue("");
   await expect(publicPage.locator("form.discovery-search-filters")).toHaveCount(1);
