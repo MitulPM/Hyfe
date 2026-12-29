@@ -7,7 +7,8 @@ import {z} from "zod";
 
 export const meta=()=>[{title:"Support | Hyfe"},{name:"robots",content:"noindex,nofollow"}];
 export const headers=()=>({"Cache-Control":"private, no-store"});
-type Ticket={id:string;category:string;body:string;state:string;created_at:string;reporter_id:string;support_resolutions:{response:string}[]};
+const ticketSchema=z.object({id:z.string().uuid(),category:z.string(),body:z.string(),state:z.string(),created_at:z.string(),reporter_id:z.string().uuid(),support_resolutions:z.object({response:z.string()}).nullable()});
+type Ticket=z.infer<typeof ticketSchema>;
 const categories={event:"Event or team issue",safety:"Safety or abuse",access:"Account or access",privacy:"Privacy or data request",other:"Something else"};
 export async function loader({request}:ActionFunctionArgs){
  const auth=await getCurrentUser(request);
@@ -16,7 +17,8 @@ export async function loader({request}:ActionFunctionArgs){
  const base=()=>db.from("support_requests").select("id,category,body,state,created_at,reporter_id,support_resolutions(response)");
  const mine=await base().eq("reporter_id",auth.user.id).order("created_at",{ascending:false}).limit(50);
  const queue=operator?await base().neq("reporter_id",auth.user.id).eq("state","open").order("created_at").limit(50):{data:[],error:null};
- return {signedIn:true,operator,tickets:(mine.data??[]) as Ticket[],queue:(queue.data??[]) as Ticket[],error:!!(mine.error||queue.error),requestKey:crypto.randomUUID()};
+ const tickets=z.array(ticketSchema).safeParse(mine.data??[]),pending=z.array(ticketSchema).safeParse(queue.data??[]);
+ return {signedIn:true,operator,tickets:tickets.success?tickets.data:[],queue:pending.success?pending.data:[],error:!!(mine.error||queue.error||!tickets.success||!pending.success),requestKey:crypto.randomUUID()};
 }
 export async function action({request}:ActionFunctionArgs){
  const auth=await getCurrentUser(request);if(!auth.user||!auth.profile)throw redirect("/login");
@@ -45,7 +47,7 @@ export default function Support(){
  <section className="dash-panel mb-6"><h2>New request</h2><Form method="post" key={d.requestKey} className="settings-form">
  <input type="hidden" name="request_key" value={d.requestKey}/><label htmlFor="category">What is this about?</label><select name="category" id="category" required>{Object.entries(categories).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select>
  <label htmlFor="body">Describe the issue</label><textarea name="body" id="body" rows={4} required maxLength={2000} placeholder="Include relevant event details; avoid passwords or sensitive documents."/><button className="ButtonTrigger" disabled={busy}>Send request</button></Form></section>
- <h2 className="text-lg font-semibold mb-3">Your requests</h2>{d.error?<Notice title="Requests unavailable" description="Refresh to retry."/>:!d.tickets.length?<Notice title="No requests yet" description="Your submitted requests and responses will appear here."/>:d.tickets.map(t=><section className="dash-panel mb-3" key={t.id}><p className="feature-caption">{t.state} · {categories[t.category as keyof typeof categories]}</p><p className="whitespace-pre-wrap break-words">{t.body}</p>{t.support_resolutions?.map((r,i)=><p className="mt-3 border-t border-border pt-3 whitespace-pre-wrap" key={i}>{r.response}</p>)}</section>)}
+ <h2 className="text-lg font-semibold mb-3">Your requests</h2>{d.error?<Notice title="Requests unavailable" description="Refresh to retry."/>:!d.tickets.length?<Notice title="No requests yet" description="Your submitted requests and responses will appear here."/>:d.tickets.map(t=><section className="dash-panel mb-3" key={t.id}><p className="feature-caption">{t.state} · {categories[t.category as keyof typeof categories]}</p><p className="whitespace-pre-wrap break-words">{t.body}</p>{t.support_resolutions&&<p className="mt-3 border-t border-border pt-3 whitespace-pre-wrap">{t.support_resolutions.response}</p>}</section>)}
  {d.operator&&<section className="mt-8"><h2 className="text-lg font-semibold mb-3">Operator queue</h2>{d.queue.map(t=><section className="dash-panel mb-3" key={t.id}><p className="feature-caption">{categories[t.category as keyof typeof categories]} · {new Date(t.created_at).toLocaleDateString()}</p><p className="whitespace-pre-wrap break-words">{t.body}</p><Form method="post" className="settings-form"><input type="hidden" name="intent" value="resolve"/><input type="hidden" name="request_id" value={t.id}/><label htmlFor={"response-"+t.id}>Response to requester</label><textarea required maxLength={1000} id={"response-"+t.id} name="response"/><button className="workspace-secondary" disabled={busy}>Resolve request</button></Form></section>)}</section>}
  </>}
  </section></div>
