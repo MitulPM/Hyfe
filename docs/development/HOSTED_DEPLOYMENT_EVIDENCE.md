@@ -36,3 +36,5 @@ For subsequent promotions, follow [HOSTED_PROMOTION.md](HOSTED_PROMOTION.md), in
 - Hosted migration 037 exact guarded replay matched all 56 existing application tables and Auth identity IDs. Production readback: 56 RLS-enabled tables, no events or grants created, original owner consent unchanged. Anonymous projection execution denied; authenticated RPCs retain actual owner checks. No hosted operator permission was granted.
 
 039 adds scoped invitation focus, cancellation receipts and restricted cancelled-event history. This is a schema-only forward migration, with no retrospective fabricated notifications. Preserve both the previous 038 and 039 exact migration inputs and perform guarded pre/post snapshot comparisons before promotion.
+
+040 is a forward-only schema candidate: indexed conversation pagination, scoped summaries, monotonic read-state updates, no data migration. Qualify the exact preceding hosted migrations and retain all old messages and read markers.

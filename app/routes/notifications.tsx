@@ -6,6 +6,7 @@ import {requireAuth} from "../server/auth";
 import {createClient} from "../server/db/supabase/server";
 import {parseNotifications,inboxHref,notificationDestination} from "../domain/notifications";
 import {z} from "zod";
+import {useActiveRefresh} from "../components/use-active-refresh";
 export async function loader({request}:{request:Request}){
  await requireAuth(request);
  const opts=parseNotifications(new URL(request.url).searchParams);
@@ -24,6 +25,7 @@ export async function action({request}:ActionFunctionArgs){
 type InboxRow={id:string;type:string;resource_type:string;resource_id:string;created_at:string;read_at:string|null;update?:{id:string;event_id:string;title:string}|null;project?:{id:string;title:string}|null;event?:{id:string;title:string}|null};
 export default function Notifications(){
  const d=useLoaderData<typeof loader>();const {filter="all",page=1,workspace=null,notifications=[],error,hasNext=false}=d;
+ useActiveRefresh(page===1);
  const actionData=useActionData() as {error?:string}|undefined,pending=useNavigation().state!=="idle",visible=notifications as InboxRow[],unseen=visible.filter(n=>!n.read_at);
  return <section className="dashboard inbox-page"><Heading title="Notifications" description="Updates from your events and teams." action={unseen.length>0?<Form method="post">{unseen.map(n=><input key={n.id} type="hidden" name="notification_id" value={n.id}/>)}<button className="workspace-secondary inline-flex items-center gap-2" name="action" value="mark_read" disabled={pending}><CheckCheck size={17}/> Mark shown as read</button></Form>:undefined}/>
  {actionData?.error&&<p role="alert" className="settings-error">{actionData.error}</p>}
