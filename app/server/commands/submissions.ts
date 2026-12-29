@@ -482,60 +482,12 @@ export async function createConversation(request: Request, formData: FormData) {
 // Send message (conversation participant only)
 // ---------------------------------------------------------------------------
 export async function sendMessage(request: Request, formData: FormData) {
-	const supabase = createClient(request);
-
-	const {
-		data: { user },
-		error: authError,
-	} = await supabase.auth.getUser();
-	if (authError || !user) {
-		return { error: "not_authenticated" };
-	}
-
-	const raw = Object.fromEntries(formData.entries());
-	const parsed = createMessageSchema.safeParse(raw);
-	if (!parsed.success) {
-		return { error: "validation_failed", issues: parsed.error.flatten() };
-	}
-
-	const data = parsed.data;
-
-	// Verify user is a participant
-	const { data: participant } = await supabase
-		.from("conversation_participants")
-		.select("conversation_id, user_id, left_at")
-		.eq("conversation_id", data.conversation_id)
-		.eq("user_id", user.id)
-		.is("left_at", null)
-		.single();
-
-	if (!participant) {
-		return { error: "not_participant" };
-	}
-
-	const { data: inserted, error } = await supabase
-		.from("messages")
-		.insert({
-			conversation_id: data.conversation_id,
-			sender_id: user.id,
-			body: data.body,
-		})
-		.select()
-		.single();
-
-	if (error) {
-		return { error: error.message };
-	}
-
-	// Update read marker for sender
-	await supabase.from("read_markers").upsert({
-		user_id: user.id,
-		conversation_id: data.conversation_id,
-		last_read_message_id: inserted.id,
-		updated_at: new Date().toISOString(),
-	});
-
-	return { message: inserted, error: null };
+ const db=createClient(request);
+ const parsed=createMessageSchema.safeParse(Object.fromEntries(formData.entries()));
+ const key=z.string().uuid().safeParse(formData.get("request_key"));
+ if(!parsed.success||!key.success)return {error:"Enter a valid message"};
+ const {data,error}=await db.rpc("send_my_thread_message",{p_thread:parsed.data.conversation_id,p_key:key.data,p_body:parsed.data.body});
+ return {message:data,error:error?.message??null};
 }
 
 // ---------------------------------------------------------------------------

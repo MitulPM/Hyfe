@@ -42,3 +42,34 @@ Reference: [Cloudflare Workers Builds](https://developers.cloudflare.com/workers
 For the existing hosted database, review and apply these forward-only SQL files in order using the Supabase SQL editor: `016_nonrecursive_workspace_policies.sql`, then `017_atomic_participant_workflows.sql`. Each runs transactionally. Do not re-run the historical foundation migrations on the live database. These upgrades introduce caller-scoped database functions and restricted writes; they do not grant roles or create participant, event or team records.
 
 Verify the hosted app with separate approved organizer and participant accounts before accepting the workflows. The disposable PGlite regression at `tests/database/participant-workflows.mjs` exercises the two exact forward migration files against a normalized historical test schema. It is not a proof of historical migration replay or live cross-account acceptance.
+
+## Stage A candidate promotion (not yet authorized or executed)
+
+The original master blueprint remains the release contract. The expanded planning
+ledger is an implementation and qualification aid, not a replacement product
+specification. Keep the hackathon loop authoritative; recruitment and sponsorship
+remain approval- and consent-scoped extensions after the organizer/participant pilot.
+
+- Freeze the exact draft PR candidate and record its commit, migration inventory,
+  successful isolated Auth/Browser job, unit results, and build artifact.
+- Before touching the hosted database, obtain owner authorization and inventory
+  its actual migration history and schema. Compare the existing tables, functions,
+  constraints, RLS policies and grants against the intended forward changes.
+  Do not assume a disposable clean replay is a hosted upgrade rehearsal.
+- Capture a private encrypted backup with an owner-controlled restore path;
+  rehearse restoration on an isolated database before declaring recovery.
+  Do not put connection material, backups or real user information in Git or CI.
+- Qualify the exact forward migration set, including existing-data compatibility,
+  OAuth redirect/PKCE and four identity entry paths, against a disposable/staging
+  environment. Do not create another hosted project without authorization.
+- Obtain separate approval before a real operator grant, hosted schema change,
+  merge/deploy or actual event pilot. Verify public and authenticated routes,
+  mobile interaction, scoped reads, stale/replay denial and no new data leakage.
+- If an application rollout is unhealthy, roll back the Worker to the confirmed
+  compatible deployment. Database rollback is not synonymous with Worker rollback:
+  keep forward data, use approved compatible repair or tested recovery, and
+  never downgrade by deleting user records. Pause new writes if integrity is at risk.
+- Do not enable Stage B on the basis of synthetic users. Pilot acceptance includes
+  legitimate organizer-owned event outcomes, consent boundaries and accountable
+  support ownership. Actual event adoption and recruiting demand remain separate
+  from local browser checks.

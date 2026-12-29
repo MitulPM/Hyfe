@@ -1,7 +1,7 @@
 // Hyfe 2.0 — Recruiter queries (P7)
 // Server-side reads for recruiter profiles, interviews, job postings, and pipeline.
 
-import { createClient } from "../db/supabase/server";
+import { createClient,getVerifiedUser } from "../db/supabase/server";
 
 export interface RecruiterProfile {
 	id: string;
@@ -75,20 +75,11 @@ export interface PipelineEntry {
 // ---------------------------------------------------------------------------
 // Get current user's recruiter profile
 // ---------------------------------------------------------------------------
-export async function getMyRecruiterProfile(request: Request) {
-	const supabase = createClient(request);
-
-	const { data, error } = await supabase
-		.from("recruiter_profiles")
-		.select("*")
-		.eq("user_id", (supabase as any).auth?.getUser?.())
-		.single();
-
-	if (error) {
-		return { profile: null, error: error.message };
-	}
-
-	return { profile: data as RecruiterProfile, error: null };
+export async function getMyRecruiterProfile(request:Request) {
+ const supabase=createClient(request);const {data:{user},error:authError}=await getVerifiedUser(request,supabase);
+ if(authError||!user)return {profile:null,error:"Sign in again."};
+ const {data,error}=await supabase.from("recruiter_profiles").select("*").eq("user_id",user.id).maybeSingle();
+ return {profile:data as RecruiterProfile|null,error:error?.message??null};
 }
 
 // ---------------------------------------------------------------------------

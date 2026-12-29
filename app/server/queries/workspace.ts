@@ -16,7 +16,7 @@ export async function getWorkspaceData(request:Request,slices:readonly Workspace
  wants("events")?db.from("registrations").select(`id,event_id,status,events!registrations_event_id_fkey(${eventFields})`).eq("user_id",user.id).eq("status","registered").order("registered_at",{ascending:false}).limit(50):skipped,
  wants("owned")&&roles.includes("organizer")?db.from("events").select(eventFields).eq("owner_id",user.id).order("created_at",{ascending:false}).limit(50):skipped,
  wants("teams")?db.from("team_members").select(`team_id,teams!team_members_team_id_fkey(id,name,event_id,events(${eventFields}))`).eq("user_id",user.id).is("left_at",null).limit(50):skipped,
- wants("judges")?db.from("judge_invitations").select(`id,event_id,status,events!judge_invitations_event_id_fkey(${eventFields})`).eq("invitee_id",user.id).order("created_at",{ascending:false}).limit(50):skipped,
+ wants("judges")?db.from("event_judge_assignments").select(`id,event_id,status,events!event_judge_assignments_event_id_fkey(${eventFields})`).eq("judge_id",user.id).order("created_at",{ascending:false}).limit(50):skipped,
  wants("notifications")?db.from("notifications").select("id",{count:"exact",head:true}).eq("user_id",user.id).is("read_at",null):skipped
  ]);
  const [registered,owned,members,judges,unread]=results;

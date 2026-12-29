@@ -5,7 +5,7 @@ import { createClient } from "../../app/server/db/supabase/server";
 vi.mock("../../app/server/db/supabase/server", () => ({ createClient: vi.fn(),getVerifiedUser: (_request:Request,client:ReturnType<typeof createClient>)=>client.auth.getUser() }));
 const request = new Request("https://hyfe.example/app/me");
 const user = { id: "signed-in-user", user_metadata: { full_name: "  Sample User  " } };
-const profile = { id: user.id, role_grants: [], privacy_settings: { talent_visible: false, recruiter_contact_consent: false } };
+const profile = { id: user.id, identity_kind:"student", adult_attestations:{adult_confirmed:true,policy_version:"adult-18-v1"},workspace_role_requests:[], role_grants: [], privacy_settings: { talent_visible: false, recruiter_contact_consent: false } };
 
 function setup() {
 	const getUser = vi.fn().mockResolvedValue({ data: { user }, error: null });

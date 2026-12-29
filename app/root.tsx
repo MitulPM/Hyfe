@@ -5,6 +5,7 @@ import {
 	Outlet,
 	Scripts,
 	ScrollRestoration,
+ useLocation,
 } from "react-router";
 
 import type { Route } from "./+types/root";
@@ -21,6 +22,7 @@ export const meta:Route.MetaFunction=({location})=>[
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
+ const nativeEntry= /^\/login(?:\/(participant|organizer|recruiter|sponsor))?\/?$/.test(useLocation().pathname);
 	return (
 		<html lang="en">
 			<head>
@@ -32,8 +34,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 			<body>
 				<a href="#main-content" className="skip-link">Skip to content</a>
 				<main id="main-content" tabIndex={-1}>{children}</main>
-				<ScrollRestoration />
-				<Scripts />
+				{!nativeEntry&&<><ScrollRestoration/><Scripts/></>}
 			</body>
 		</html>
 	);

@@ -1,7 +1,8 @@
+import { createClient } from "../server/db/supabase/server";
 import { scopedId } from "../server/event-scope";
 import { Link, useLoaderData } from "react-router";
-import { getMyTeamSubmission, listEventAnnouncements } from "../server/queries";
-import { requireAuth } from "../server/auth";
+import { getMyTeamSubmission, listEventAnnouncements,listEventSubmissions } from "../server/queries";
+import { requireAuth,hasRole } from "../server/auth";
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "../components/ui/card";
 import { Button } from "../components/ui/button";
@@ -9,14 +10,16 @@ import { EmptyState } from "../components/shared";
 import { StatusBadge } from "../components/shared";
 
 export const loader = async ({ request, params }: { request: Request; params: Record<string, string> }) => {
-	await requireAuth(request);
-	const { submission, error: subError } = await getMyTeamSubmission(request, scopedId(request));
+	const auth=await requireAuth(request);
+ const eventId=scopedId(request);const db=createClient(request);const own=await db.from("events").select("id").eq("id",eventId).eq("owner_id",auth.user!.id).maybeSingle();
+ if(own.data&&hasRole(auth.profile,"organizer")){const rows=await listEventSubmissions(request,eventId);return {submission:null,announcements:[],error:rows.error,eventId,ownedSubmissions:rows.submissions};}
+ const { submission, error: subError } = await getMyTeamSubmission(request, scopedId(request));
 	const { announcements, error: annError } = await listEventAnnouncements(request, scopedId(request));
 	return { submission, announcements, error: subError || annError, eventId: scopedId(request) };
 };
 
 export default function Submissions() {
-	const { submission, announcements, error, eventId } = useLoaderData() as {
+	const { submission, announcements, error, eventId, ownedSubmissions } = useLoaderData() as {
 		submission: {
 			id: string;
 			event_id: string;
@@ -38,7 +41,7 @@ export default function Submissions() {
 			created_at: string;
 			profiles?: { display_name: string };
 		}>;
-		error: string | null; eventId: string;
+		error: string | null; eventId: string;ownedSubmissions?:{id:string;title:string;status:string}[];
 	};
 
 	if (error) {
@@ -52,6 +55,7 @@ export default function Submissions() {
 		);
 	}
 
+ if(ownedSubmissions)return <section className="dashboard"><h1>Event submissions</h1><div className="overview-list">{ownedSubmissions.length?ownedSubmissions.map(s=><Link className="dash-row" key={s.id} to={`/submissions/${s.id}?workspace=organizer`}>{s.title} · {s.status}</Link>):<p>No project submissions yet.</p>}</div></section>;
 	return (
 		<div className="min-h-screen flex flex-col">
 
@@ -75,7 +79,7 @@ export default function Submissions() {
 							<div className="space-y-4">
 								<div>
 									<h3 className="text-sm font-medium text-muted-text">Title</h3>
-									<p className="text-primary-text">{submission.title}</p>
+									<Link to={`/submissions/${submission.id}`} className="text-primary-text">{submission.title} →</Link>
 								</div>
 								<div>
 									<h3 className="text-sm font-medium text-muted-text">Description</h3>

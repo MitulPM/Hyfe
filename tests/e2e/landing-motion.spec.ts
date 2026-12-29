@@ -226,3 +226,17 @@ test("glass light travels across the sculpture without washing it out",async({pa
  await light.evaluate(el=>{const a=el.getAnimations().find(a=>a instanceof CSSAnimation&&a.animationName==="neon-glass-light");if(!a)throw new Error("Missing glass light");a.play();});
  await expect.poll(()=>scene.evaluate(el=>Array.from((el as HTMLElement).style).filter(k=>k.startsWith("--light-")).map(k=>(el as HTMLElement).style.getPropertyValue(k)).join("|"))).not.toBe(previous);
 });
+
+test("production Worker serves four native sign-in routes and protects private entries without auth",async({page})=>{
+ for(const [mode,home] of [["participant","/app"],["organizer","/organize"],["recruiter","/recruit"],["sponsor","/sponsor"]]){
+  await page.goto(home);
+  await expect(page).toHaveURL(new RegExp("/login/"+mode+"$"));
+  await expect(page.getByRole("heading",{name:new RegExp(mode+" sign in","i")})).toBeVisible();
+  await expect(page.getByRole("link",{name:"Continue with Google"})).toHaveAttribute("href","/auth/login?mode="+mode);
+  expect(await page.locator('script[type="module"]').count()).toBe(0);
+ }
+ await page.setViewportSize({width:390,height:844});
+ await page.getByRole("link",{name:"Participant",exact:true}).click();
+ await expect(page.getByRole("heading",{name:"Participant sign in."})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});

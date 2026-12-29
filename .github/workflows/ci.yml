@@ -32,6 +32,9 @@ jobs:
       - name: Unit tests
         run: pnpm run test
 
+      - name: Exact disposable database migration and identity tests
+        run: node tests/database/identity-modes.mjs
+
       - name: Build
         run: pnpm run build
 

@@ -47,9 +47,9 @@ CREATE TABLE public.registrations (
     status TEXT NOT NULL DEFAULT 'registered'
         CHECK (status IN ('registered', 'cancelled')),
     registered_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    cancelled_at TIMESTAMPTZ,
-    UNIQUE (event_id, user_id, status) WHERE status = 'registered'
+    cancelled_at TIMESTAMPTZ
 );
+CREATE UNIQUE INDEX uq_registrations_active ON public.registrations(event_id,user_id) WHERE status='registered';
 
 CREATE INDEX idx_registrations_event_id ON public.registrations(event_id);
 CREATE INDEX idx_registrations_user_id ON public.registrations(user_id);

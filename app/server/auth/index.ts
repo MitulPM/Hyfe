@@ -5,7 +5,8 @@
 
 import { createClient, getVerifiedUser } from "../db/supabase/server";
 import { requestRead } from "../db/supabase/cookies";
-import type { AppLoadContext } from "react-router";
+import { initialKind,type WorkspaceMode,modeForLocation } from "../../domain/workspace-mode";
+import {loginIntent,callbackIntent,intentCookie,loginPath,modeDestination} from "./mode-intent";
 
 // ---------------------------------------------------------------------------
 // Google OAuth login initiator
@@ -13,6 +14,7 @@ import type { AppLoadContext } from "react-router";
 export async function googleLogin(request: Request) {
 	const supabase = createClient(request);
 	const origin = new URL(request.url).origin;
+	const mode=loginIntent(request);
 
 	const { data, error } = await supabase.auth.signInWithOAuth({
 		provider: "google",
@@ -32,7 +34,7 @@ export async function googleLogin(request: Request) {
 	// data.url is the Google OAuth authorization URL
 	return new Response(null, {
 		status: 302,
-		headers: { Location: data.url! },
+		headers: {Location:data.url!,"Set-Cookie":intentCookie(request,mode),"Cache-Control":"private, no-store"},
 	});
 }
 
@@ -42,29 +44,26 @@ export async function googleLogin(request: Request) {
 export async function authCallback(request: Request) {
 	const supabase = createClient(request);
 	const url = new URL(request.url);
+	const mode=callbackIntent(request);
+	const finish=(location:string)=>new Response(null,{status:302,headers:{Location:location,"Set-Cookie":intentCookie(request,null),"Cache-Control":"private, no-store"}});
 	const code = url.searchParams.get("code");
 	const error = url.searchParams.get("error");
 
 	if (error || !code) {
-		return new Response(null, {
-			status: 302,
-			headers: { Location: "/login?error=callback" },
-		});
+		return finish(loginPath(mode,"callback"));
 	}
 
 	const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
 
 	if (exchangeError) {
-		return new Response(null, {
-			status: 302,
-			headers: { Location: "/login?error=session" },
-		});
+		return finish(loginPath(mode,"session"));
 	}
 
-	return new Response(null, {
-		status: 302,
-		headers: { Location: "/app" },
-	});
+	// The verified OAuth session can choose its initial identity only once.
+	// Neither the cookie nor the chosen kind confers an approved role.
+	const account=await readCurrentUser(request,mode);
+	if(!account.user||!account.profile)return finish(loginPath(mode,"profile"));
+	return finish(modeDestination(mode));
 }
 
 // ---------------------------------------------------------------------------
@@ -72,7 +71,7 @@ export async function authCallback(request: Request) {
 // ---------------------------------------------------------------------------
 const currentUserKey=Symbol("current-user-profile");
 export function getCurrentUser(request:Request){return requestRead(request,currentUserKey,()=>readCurrentUser(request));}
-async function readCurrentUser(request: Request) {
+async function readCurrentUser(request: Request,initialMode?:WorkspaceMode) {
 	const supabase = createClient(request);
 
 	const {
@@ -87,7 +86,7 @@ async function readCurrentUser(request: Request) {
 	// A verified Auth identity may predate its application profile. Match the
 	// actual grantee FK, and distinguish a missing row from a failed query.
 	const readProfile = () => supabase.from("profiles")
-		.select("*, role_grants!role_grants_user_id_fkey(role, revoked_at), privacy_settings(talent_visible, recruiter_contact_consent)")
+		.select("*, role_grants!role_grants_user_id_fkey(role, revoked_at), privacy_settings(talent_visible, recruiter_contact_consent), adult_attestations(adult_confirmed,policy_version,attested_at), workspace_role_requests!workspace_role_requests_user_id_fkey(requested_role,requested_at,state)")
 		.eq("id", user.id)
 		.maybeSingle();
 	let { data: profile, error: profileError } = await readProfile();
@@ -102,6 +101,7 @@ async function readCurrentUser(request: Request) {
 		const { error: createError } = await supabase.from("profiles").upsert({
 			id: user.id,
 			display_name: name?.trim().slice(0, 120) || "Participant",
+			...(initialMode&&initialMode!=="participant"&&initialMode!=="organizer"?{identity_kind:initialKind(initialMode)}:{}),
 		}, { onConflict: "id", ignoreDuplicates: true });
 		if (createError) return { user, profile: null, error: createError.message };
 	}
@@ -152,8 +152,10 @@ export function isOperator(profile: { role_grants?: { role: string; revoked_at: 
 // ---------------------------------------------------------------------------
 export async function requireAuth(request: Request) {
 	const result = await getCurrentUser(request);
-	if (!result.user) {
-		throw new Response(null, { status: 302, headers: { Location: "/login" } });
-	}
-	return result;
+	const url=new URL(request.url);const mode=modeForLocation(url.pathname.replace(/\.data$/,""),url.search);
+ if(!result.user)throw new Response(null,{status:302,headers:{Location:`/login/${mode}`}});
+ if(!result.profile)throw new Response("Account information unavailable",{status:503});
+ const a=result.profile.adult_attestations;const att=Array.isArray(a)?a[0]:a;
+ if(!att?.adult_confirmed||att.policy_version!=="adult-18-v1")throw new Response(null,{status:302,headers:{Location:`/onboarding?mode=${mode}`}});
+ return result;
 }

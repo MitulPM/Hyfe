@@ -22,6 +22,7 @@ export interface Event {
 	timezone: string;
 	starts_at: string | null;
 	ends_at: string | null;
+ registration_opens_at?:string|null; registration_closes_at?:string|null; submission_deadline?:string|null;
 	capacity: number;
 	team_min: number;
 	team_max: number;
@@ -180,6 +181,7 @@ export async function getMyRegistration(request: Request, eventId: string) {
 		.select("*")
 		.eq("event_id", eventId)
 		.eq("user_id", user.id)
+        .order("status",{ascending:false}).order("registered_at",{ascending:false}).limit(1)
 		.maybeSingle();
 
 	if (error) {

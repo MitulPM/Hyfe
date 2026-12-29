@@ -24,14 +24,27 @@ export const loader = async ({ request, params }: { request: Request; params: Re
 		return { team: null, error: error || "Team not found" };
 	}
 	const {data,error:candidateError}=await createClient(request).rpc("list_team_invite_candidates",{p_team_id:params.teamId!});
-	return {team,error:null,userId:auth.user!.id,candidates:data??[],candidateError:candidateError?.message??null};
+	return {team,error:null,userId:auth.user!.id,candidates:data??[],candidateError:candidateError?.message??null,taskKey:crypto.randomUUID()};
 };
 
 export const action = async ({ request, params }: ActionFunctionArgs) => {
 	const formData = await request.formData();
 	const actionType = formData.get("action");
+ formData.set("team_id",params.teamId??"");
 
-	if (actionType === "invite") {
+	if(actionType==="leave"){
+ await requireAuth(request);
+ const {error}=await createClient(request).rpc("leave_my_event_team",{p_team:params.teamId!,p_membership:String(formData.get("membership")??"")});
+ if(error)return Response.json({error:error.message},{status:400});
+ return redirect("/teams");
+ }
+ if(actionType==="open_thread"){
+ await requireAuth(request);
+ const {data,error}=await createClient(request).rpc("open_my_team_thread",{p_team:params.teamId!});
+ if(error||!data)return Response.json({error:error?.message??"Conversation unavailable"},{status:400});
+ return redirect(`/conversations/${data}`);
+ }
+ if (actionType === "invite") {
 		const result = await inviteToTeam(request, formData);
 		if (result.error) {
 			return Response.json({ error: result.error }, { status: 400 });
@@ -54,9 +67,9 @@ export const action = async ({ request, params }: ActionFunctionArgs) => {
 };
 
 export default function TeamDetail() {
-	const { team, error, candidates, candidateError, userId } = useLoaderData() as {
+	const { team, error, candidates, candidateError, userId,taskKey } = useLoaderData() as {
 		team: any;
-		error: string | null; candidates?:{user_id:string;display_name:string}[]; candidateError?:string|null;userId?:string;
+		error: string | null; candidates?:{user_id:string;display_name:string}[]; candidateError?:string|null;userId?:string;taskKey?:string;
 	};
 	const actionData = useActionData() as { error?: string } | undefined;
 
@@ -77,7 +90,7 @@ export default function TeamDetail() {
 
 	const members = team.team_members ?? [];
 	const tasks = team.team_tasks ?? [];
- const isMember=members.some((m:{user_id:string})=>m.user_id===userId);
+ const myMembership=members.find((m:{user_id:string;id:string})=>m.user_id===userId); const isMember=!!myMembership;
 	const event = team.events as { slug: string; title: string } | undefined;
 
 	return (
@@ -99,9 +112,11 @@ export default function TeamDetail() {
 							</CardDescription>
 						</div>
 						<CardFooter className="flex items-center gap-3">
-							<StatusBadge status="active" />
+							<StatusBadge status={team.archived_at?"archived":"active"} />
+ {isMember&&<RouteForm method="post"><Button type="submit" name="action" value="open_thread" variant="outline">Team conversation</Button></RouteForm>}
 						</CardFooter>
 					</CardHeader>
+ {isMember&&<details className="px-6 py-3"><summary className="text-sm">Leave team</summary><p className="settings-caption">You will lose access to this team conversation and open tasks assigned to you become unassigned. Submitted projects must be withdrawn first.</p><RouteForm method="post"><input type="hidden" name="action" value="leave"/><input type="hidden" name="membership" value={myMembership.id}/><Button type="submit" variant="outline">Confirm leave team</Button></RouteForm></details>}
 
 					<CardContent className="grid grid-cols-1 lg:grid-cols-4 gap-6">
 						<div className="lg:col-span-3 space-y-6">
@@ -179,9 +194,10 @@ export default function TeamDetail() {
 									)}
 								</div>
 
-								{isMember&&<RouteForm method="post" className="mt-6">
+								{isMember&&<RouteForm method="post" key={taskKey} className="mt-6">
 									<input type="hidden" name="action" value="create_task" />
 									<input type="hidden" name="team_id" value={team.id} />
+ <input type="hidden" name="request_key" value={taskKey}/>
 									<div className="flex gap-2">
 										<Input name="title" aria-label="New task" placeholder="New task..." required />
 										<Button type="submit" className="px-4">

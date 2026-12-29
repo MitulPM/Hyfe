@@ -210,20 +210,4 @@ CREATE POLICY sponsor_roi_owner_read ON public.sponsor_roi
         )
     );
 
-CREATE POLICY sponsor_roi_owner_write ON public.sponsor_roi
-    FOR INSERT, UPDATE
-    TO authenticated
-    USING (
-        EXISTS (
-            SELECT 1 FROM public.events e
-            WHERE e.id = sponsor_roi.event_id
-              AND e.owner_id = auth.uid()
-        )
-    )
-    WITH CHECK (
-        EXISTS (
-            SELECT 1 FROM public.events e
-            WHERE e.id = sponsor_roi.event_id
-              AND e.owner_id = auth.uid()
-        )
-    );
+-- Superseded invalid multi-command policy; ROI is retained only as legacy data.

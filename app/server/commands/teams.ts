@@ -93,117 +93,17 @@ export async function revokeTeamInvite(request: Request, formData: FormData) {
 // Create team task (team member only)
 // ---------------------------------------------------------------------------
 export async function createTeamTask(request: Request, formData: FormData) {
-	const supabase = createClient(request);
-
-	const {
-		data: { user },
-		error: authError,
-	} = await supabase.auth.getUser();
-	if (authError || !user) {
-		return { error: "not_authenticated" };
-	}
-
-	const raw = Object.fromEntries(formData.entries());
-	const parsed = createTeamTaskSchema.safeParse(raw);
-	if (!parsed.success) {
-		return { error: "validation_failed", issues: parsed.error.flatten() };
-	}
-
-	const data = parsed.data;
-
-	// Verify user is a member of the team
-	const { data: member, error: memberError } = await supabase
-		.from("team_members")
-		.select("team_id, user_id, left_at")
-		.eq("team_id", data.team_id)
-		.eq("user_id", user.id)
-		.is("left_at", null)
-		.single();
-
-	if (memberError || !member) {
-		return { error: "not_team_member" };
-	}
-
-	// If assignee specified, verify they are a team member
-	if (data.assignee_id) {
-		const { data: assigneeMember, error: amError } = await supabase
-			.from("team_members")
-			.select("id")
-			.eq("team_id", data.team_id)
-			.eq("user_id", data.assignee_id)
-			.is("left_at", null)
-			.single();
-
-		if (amError || !assigneeMember) {
-			return { error: "assignee_not_team_member" };
-		}
-	}
-
-	const { data: inserted, error } = await supabase
-		.from("team_tasks")
-		.insert({
-			team_id: data.team_id,
-			title: data.title,
-			assignee_id: data.assignee_id ?? null,
-		})
-		.select()
-		.single();
-
-	if (error) {
-		return { error: error.message };
-	}
-
-	return { task: inserted, error: null };
+ const raw=Object.fromEntries(formData),parsed=createTeamTaskSchema.safeParse(raw),key=z.string().uuid().safeParse(raw.request_key);
+ if(!parsed.success||!key.success)return {error:"Enter a valid task"};
+ const {data,error}=await createClient(request).rpc("create_my_team_task",{p_team:parsed.data.team_id,p_key:key.data,p_title:parsed.data.title,p_assignee:parsed.data.assignee_id??null});
+ return error||!data?{error:error?.message??"Task unavailable"}:{task:{id:data as string},error:null};
 }
-
 // ---------------------------------------------------------------------------
-// Complete team task (assignee only)
+// Complete team task using server time and exact team scope.
 // ---------------------------------------------------------------------------
 export async function completeTeamTask(request: Request, formData: FormData) {
-	const supabase = createClient(request);
-
-	const {
-		data: { user },
-		error: authError,
-	} = await supabase.auth.getUser();
-	if (authError || !user) {
-		return { error: "not_authenticated" };
-	}
-
-	const raw = Object.fromEntries(formData.entries());
-	const parsed = completeTeamTaskSchema.safeParse(raw);
-	if (!parsed.success) {
-		return { error: "validation_failed", issues: parsed.error.flatten() };
-	}
-
-	const { data: task, error: fetchError } = await supabase
-		.from("team_tasks")
-		.select("id, assignee_id, completed_at")
-		.eq("id", raw.task_id)
-		.single();
-
-	if (fetchError || !task) {
-		return { error: "task_not_found" };
-	}
-
-	if (task.completed_at) {
-		return { error: "task_already_completed" };
-	}
-
-	if (task.assignee_id && task.assignee_id !== user.id) {
-		return { error: "not_assignee" };
-	}
-
-	const { data: updated, error } = await supabase
-		.from("team_tasks")
-		.update({ completed_at: new Date().toISOString() })
-		.eq("id", raw.task_id)
-		.select()
-		.single();
-
-	if (error) {
-		return { error: error.message };
-	}
-
-	return { task: updated, error: null };
+ const raw=Object.fromEntries(formData),parsed=completeTeamTaskSchema.safeParse(raw),team=z.string().uuid().safeParse(raw.team_id);
+ if(!parsed.success||!team.success)return {error:"Task unavailable"};
+ const {data,error}=await createClient(request).rpc("complete_my_team_task",{p_team:team.data,p_task:parsed.data.task_id});
+ return error||!data?{error:error?.message??"Task unavailable"}:{task:{id:data as string},error:null};
 }

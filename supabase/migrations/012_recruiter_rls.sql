@@ -29,17 +29,7 @@ CREATE POLICY recruiter_profiles_verified_read ON public.recruiter_profiles
         )
     );
 
-CREATE POLICY recruiter_profiles_organizer_read ON public.recruiter_profiles
-    FOR SELECT
-    TO authenticated
-    USING (
-        EXISTS (
-            SELECT 1 FROM public.events e
-            JOIN public.judge_invitations ji ON ji.event_id = e.id
-            WHERE ji.invitee_id = rp.user_id  -- this is wrong, need to fix
-              AND ji.status = 'accepted'
-        )
-    );
+-- Superseded invalid alias policy; the owner-scoped v2 policy below is authoritative.
 
 -- Simpler: organizers can read recruiters who have interviews for their events
 CREATE POLICY recruiter_profiles_organizer_read_v2 ON public.recruiter_profiles

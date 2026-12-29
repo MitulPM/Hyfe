@@ -1,67 +1,27 @@
-import {
-	type ActionFunctionArgs,
-	redirect,
-	Link,
-	useActionData,
-	useLoaderData,
-} from "react-router";
-import { submitSubmission, withdrawSubmission } from "../server/commands";
-import { requireAuth } from "../server/auth";
-
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "../components/ui/card";
-import { Button } from "../components/ui/button";
-import { StatusBadge } from "../components/shared";
-import { EmptyState } from "../components/shared";
-
-export const loader = async ({ request, params }: { request: Request; params: Record<string, string> }) => {
-	await requireAuth(request);
-	return {};
-};
-
-export const action = async ({ request, params }: ActionFunctionArgs) => {
-	const formData = await request.formData();
-	const actionType = formData.get("action");
-
-	if (actionType === "submit") {
-		const result = await submitSubmission(request, formData);
-		if (result.error) {
-			return Response.json({ error: result.error }, { status: 400 });
-		}
-		return redirect(`/submissions/${params.submissionId}`);
-	}
-
-	if (actionType === "withdraw") {
-		const result = await withdrawSubmission(request, params.submissionId!);
-		if (result.error) {
-			return Response.json({ error: result.error }, { status: 400 });
-		}
-		return redirect(`/submissions/${params.submissionId}`);
-	}
-
-	return Response.json({ error: "unknown_action" }, { status: 400 });
-};
-
-export default function SubmissionDetail() {
-	const actionData = useActionData() as { error?: string } | undefined;
-
-	return (
-		<div className="min-h-screen flex flex-col">
-
-			<div className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-				{actionData?.error && (
-					<div className="mb-6 p-4 rounded-lg border border-destructive-dark bg-destructive-dark/10 text-destructive-dark text-sm">
-						{actionData.error}
-					</div>
-				)}
-
-				<EmptyState
-					title="Submission detail view"
-					description="Submit your draft, view status, or withdraw. The submission form and deadline enforcement are configured server-side."
-					action={
-						<Link to="/" className="ButtonTrigger">Back to home</Link>
-					}
-				/>
-			</div>
-		</div>
-	);
+import {Form,Link,redirect,useActionData,useLoaderData,useNavigation,type ActionFunctionArgs} from "react-router";
+import {requireAuth} from "../server/auth";
+import {createClient} from "../server/db/supabase/server";
+import {Heading} from "../components/workspace-ui";
+import {z} from "zod";
+import {modeHref,modeForLocation} from "../domain/workspace-mode";
+export async function loader({request,params}:ActionFunctionArgs){
+ const auth=await requireAuth(request);const db=createClient(request);
+ if(!z.string().uuid().safeParse(params.submissionId).success)throw new Response("Submission not found",{status:404});
+ const {data:submission,error}=await db.from("submissions").select("*,events(title,submission_deadline,owner_id)").eq("id",params.submissionId).maybeSingle();
+ if(error||!submission)throw new Response("Submission not found",{status:404});
+ const {data:membership}=await db.from("team_members").select("id").eq("team_id",submission.team_id).eq("user_id",auth.user!.id).is("left_at",null).maybeSingle();
+ const {data:history,error:historyError}=await db.from("submission_revisions").select("version,recorded_at").eq("submission_id",submission.id).order("version",{ascending:false});
+ return {submission,mayEdit:!!membership,history:history??[],historyError:!!historyError,mode:modeForLocation(new URL(request.url).pathname,new URL(request.url).search)};
+}
+export async function action({request,params}:ActionFunctionArgs){
+ await requireAuth(request);const form=await request.formData();
+ const parsed=z.object({action:z.enum(["save","submit","withdraw"]),version:z.coerce.number().int().positive(),title:z.string().max(200).optional(),description:z.string().max(5000).optional(),repo_url:z.string().max(2048).optional(),demo_url:z.string().max(2048).optional()}).safeParse(Object.fromEntries(form.entries()));
+ if(!parsed.success||!z.string().uuid().safeParse(params.submissionId).success)return Response.json({error:"Invalid submission changes."},{status:400});
+ const v=parsed.data;const {error}=await createClient(request).rpc("change_my_submission",{p_id:params.submissionId,p_expected_version:v.version,p_action:v.action,p_title:v.title??null,p_description:v.description??null,p_repo:v.repo_url??null,p_demo:v.demo_url??null});
+ if(error)return Response.json({error:error.message},{status:error.code==="40001"?409:400});
+ return redirect("/submissions/"+params.submissionId);
+}
+export default function SubmissionDetail(){
+ const {submission:s,mayEdit,history,historyError,mode}=useLoaderData<typeof loader>();const pending=useNavigation().state!=="idle";const action=useActionData() as {error?:string}|undefined;
+ return <section className="dashboard"><Link to={modeHref(mode==="organizer"?"/organize/events/"+s.event_id:"/app/submissions",mode)} className="workspace-back">Back to workspace</Link><Heading title={s.title} description={s.events?.title??"Event project"}/><div className="settings-grid"><section className="dash-panel"><h2>Project details</h2><p className="feature-caption"><span className="workspace-signal"/>{s.status} · Version {s.version}</p>{action?.error&&<p role="alert" className="settings-error">{action.error}</p>}{mayEdit&&s.status==="draft"?<><Form method="post" className="settings-form" key={s.version}><input type="hidden" name="version" value={s.version}/><label htmlFor="project-title">Title</label><input id="project-title" name="title" defaultValue={s.title} maxLength={200} required/><label htmlFor="project-description">Description</label><textarea id="project-description" name="description" defaultValue={s.description??""} maxLength={5000}/><label htmlFor="repo">Repository URL</label><input id="repo" name="repo_url" type="url" defaultValue={s.repo_url??""}/><label htmlFor="demo">Demo URL</label><input id="demo" name="demo_url" type="url" defaultValue={s.demo_url??""}/><button className="ButtonTrigger" name="action" value="save" disabled={pending}>Save draft</button></Form><Form method="post" className="settings-form"><input type="hidden" name="version" value={s.version}/><p>Submit the saved version when your team is ready.</p><button className="workspace-secondary" name="action" value="submit" disabled={pending}>Submit saved project</button></Form></>:<><p>{s.description||"No description"}</p>{[s.repo_url,s.demo_url].filter((u):u is string=>typeof u==="string"&&/^https?:\/\//.test(u)).map(u=><p key={u}><a href={u} rel="noreferrer" target="_blank">{u}</a></p>)}</>}{mayEdit&&s.status==="submitted"&&<details><summary>Withdraw submission</summary><p>The submitted version remains in the history.</p><Form method="post"><input type="hidden" name="version" value={s.version}/><button className="workspace-secondary" name="action" value="withdraw" disabled={pending}>Confirm withdrawal</button></Form></details>}</section><section className="dash-panel"><h2>History</h2><p className="settings-caption">Deadline: {s.events?.submission_deadline?new Date(s.events.submission_deadline).toISOString():"Not set"}</p>{historyError?<p role="alert">History unavailable.</p>:history.length?history.map(h=><p key={h.version}>Version {h.version} · {new Date(h.recorded_at).toLocaleString()}</p>):<p>No recorded revisions yet.</p>}</section></div></section>;
 }

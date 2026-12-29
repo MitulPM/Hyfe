@@ -120,7 +120,7 @@ AS $$
 DECLARE
     v_invite RECORD;
     v_team RECORD;
-    v_event REGISTRATION_STATUS RECORD;
+    v_event RECORD;
     v_member_count INTEGER;
     v_team_capacity INTEGER;
     v_team_max INTEGER;

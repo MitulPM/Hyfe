@@ -1,7 +1,7 @@
 // Hyfe 2.0 — Submissions & Communications queries (P4)
 // Server-side reads for submissions, announcements, notifications, conversations, messages.
 
-import { createClient } from "../db/supabase/server";
+import { createClient,getVerifiedUser } from "../db/supabase/server";
 
 export interface Submission {
 	id: string;
@@ -62,28 +62,15 @@ export interface Message {
 // ---------------------------------------------------------------------------
 // Get the current team's submission for an event (team member only)
 // ---------------------------------------------------------------------------
-export async function getMyTeamSubmission(request: Request, eventId: string) {
-	const supabase = createClient(request);
-
-	const { data, error } = await supabase
-		.from("submissions")
-		.select(
-			`
-			*,
-			teams (name),
-			events (slug, title, ends_at)
-		`
-		)
-		.eq("event_id", eventId)
-		.single();
-
-	if (error) {
-		return { submission: null, error: error.message };
-	}
-
-	return { submission: data as Submission, error: null };
+export async function getMyTeamSubmission(request:Request,eventId:string){
+ const db=createClient(request);const {data:{user}}=await getVerifiedUser(request,db);
+ if(!user)return {submission:null,error:"Sign in required"};
+ const membership=await db.from("team_members").select("team_id").eq("event_id",eventId).eq("user_id",user.id).is("left_at",null).maybeSingle();
+ if(membership.error)return {submission:null,error:membership.error.message};
+ if(!membership.data)return {submission:null,error:null};
+ const {data,error}=await db.from("submissions").select("*").eq("event_id",eventId).eq("team_id",membership.data.team_id).in("status",["draft","submitted"]).maybeSingle();
+ return {submission:data as Submission|null,error:error?.message??null};
 }
-
 // ---------------------------------------------------------------------------
 // List submissions for an event (owner only — RLS enforces)
 // ---------------------------------------------------------------------------
@@ -96,11 +83,7 @@ export async function listEventSubmissions(request: Request, eventId: string) {
 			`
 			id, team_id, title, description, repo_url, demo_url, status,
 			submitted_at, version, created_at, updated_at,
-			teams (name),
-			team_members (
-				user_id,
-				profiles (display_name, identity_kind)
-			)
+			teams (name)
 		`)
 		.eq("event_id", eventId)
 		.order("created_at", { ascending: false });
@@ -139,73 +122,28 @@ export async function listEventAnnouncements(request: Request, eventId: string) 
 // ---------------------------------------------------------------------------
 // List unread notifications for the current user
 // ---------------------------------------------------------------------------
-export async function listMyNotifications(request: Request) {
-	const supabase = createClient(request);
-
-	const { data, error } = await supabase
-		.from("notifications")
-		.select("*")
-		.eq("user_id", (supabase as any).auth?.getUser?.())
-		.is("read_at", null)
-		.order("created_at", { ascending: false })
-		.limit(50);
-
-	if (error) {
-		return { notifications: [], error: error.message };
-	}
-
-	return { notifications: (data ?? []) as Notification[], error: null };
+export async function listMyNotifications(request:Request) {
+ const db=createClient(request);
+ const {data:{user},error:authError}=await getVerifiedUser(request,db);
+ if(authError||!user)return {notifications:[],error:"Sign in required"};
+ const {data,error}=await db.from("notifications").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).limit(50);
+ if(error)return {notifications:[],error:error.message};
+ const notices=(data??[]) as Notification[];
+ const ids=notices.filter(n=>n.resource_type==="announcement").map(n=>n.resource_id);
+ const {data:updates}=ids.length?await db.from("event_announcements").select("id,event_id,title").in("id",ids):{data:[]};
+ const byId=new Map((updates??[]).map(u=>[u.id,u]));
+ return {notifications:notices.map(n=>({...n,update:byId.get(n.resource_id)??null})),error:null};
 }
-
 // ---------------------------------------------------------------------------
 // List conversations for the current user
 // ---------------------------------------------------------------------------
 export async function listMyConversations(request: Request) {
-	const supabase = createClient(request);
-
-	const { data, error } = await supabase
-		.from("conversations")
-		.select(
-			`
-			id, event_id, type, created_at,
-			events (title, slug),
-			conversation_participants (
-				user_id,
-				profiles (display_name)
-			),
-			messages (
-				id, body, created_at, sender_id
-			)
-		`)
-		.order("created_at", { ascending: false });
-
-	if (error) {
-		return { conversations: [], error: error.message };
-	}
-
-	return { conversations: (data ?? []) as Conversation[], error: null };
+ const {data,error}=await createClient(request).from("conversations")
+ .select("id,event_id,type,created_at,events(title,slug)").order("created_at",{ascending:false}).limit(50);
+ return {conversations:(data??[]) as Conversation[],error:error?.message??null};
 }
 
-// ---------------------------------------------------------------------------
-// Get messages for a conversation (participant only — RLS enforces)
-// ---------------------------------------------------------------------------
 export async function getConversationMessages(request: Request, conversationId: string) {
-	const supabase = createClient(request);
-
-	const { data, error } = await supabase
-		.from("messages")
-		.select(
-			`
-			id, conversation_id, sender_id, body, created_at,
-			profiles (display_name)
-		`
-		)
-		.eq("conversation_id", conversationId)
-		.order("created_at", { ascending: true });
-
-	if (error) {
-		return { messages: [], error: error.message };
-	}
-
-	return { messages: (data ?? []) as unknown as Message[], error: null };
+ const {data,error}=await createClient(request).rpc("list_my_thread_messages",{p_thread:conversationId});
+ return {messages:((data??[]) as (Message & {display_name:string})[]).map(m=>({...m,profiles:{display_name:m.display_name}})),error:error?.message??null};
 }
