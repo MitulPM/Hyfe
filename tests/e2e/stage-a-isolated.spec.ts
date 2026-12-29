@@ -147,6 +147,11 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await operator.page.goto(origin+"/support");
   await operator.page.getByLabel("Response to requester").fill("Synthetic operator response "+run);
   await operator.page.getByRole("button",{name:"Resolve request"}).click();
+  await expect.poll(async()=>{
+    const row=await value(admin.from("support_requests").select("id,state").eq("reporter_id",b.id).eq("body","Synthetic safety request "+run).single(),"Support resolution readback");
+    return row.state;
+  },{message:"Wait for committed operator action before participant reload"}).toBe("resolved");
+  await expect(operator.page.getByText("Synthetic safety request "+run,{exact:true})).toHaveCount(0);
   await b.page.reload();
   await expect(b.page.getByText("Synthetic operator response "+run,{exact:true})).toBeVisible();
   console.log("STAGE_A_SUPPORT: private request and independent operator response; outsider denied");
