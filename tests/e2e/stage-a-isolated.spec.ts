@@ -1,3 +1,5 @@
+import {qualifyReviewedEvidenceBrowser} from "./stage-b-reviewed-evidence";
+import {qualifyOperatorQueueUI} from "./operator-review-queue";
 import {qualifyStageB} from "./stage-b-journeys";
 import {qualifyStageBLab} from "./stage-b-lab-journeys";
 import {test,expect,type Browser,type BrowserContext,type Page} from "@playwright/test";
@@ -93,7 +95,7 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   // Only the synthetic initial operator is bootstrapped by local admin.
   await value(admin.from("role_grants").insert({user_id:operator.id,role:"operator"}),"Local initial operator");
   const noAdmin=await a.page.request.get(origin+"/app/admin/preview");expect(noAdmin.status()).toBe(404);
-  const inventory=async()=>Object.fromEntries(await Promise.all(["role_grants","events","registrations","teams","submissions","recruiter_profiles","sponsors","notifications","support_requests","shortlists","interview_requests","sponsorship_packages","sponsorship_interests","sponsorship_room_messages","spend_ledger_entries"].map(async table=>[table,(await value(admin.from(table).select("*"),"Lab boundary "+table)).length])));
+  const inventory=async()=>Object.fromEntries(await Promise.all(["role_grants","events","registrations","teams","submissions","recruiter_profiles","sponsors","notifications","support_requests","shortlists","interview_requests","sponsorship_packages","sponsorship_interests","sponsorship_room_messages","spend_ledger_entries","reviewed_talent_evidence","reviewed_talent_evidence_history","sponsorship_deliverables","sponsorship_deliverable_history"].map(async table=>[table,(await value(admin.from(table).select("*"),"Lab boundary "+table)).length])));
   const beforeLab=await inventory(),sandboxNetworkWrites:string[]=[];
   const watchLab=(req:import("@playwright/test").Request)=>{if(!["GET","HEAD","OPTIONS"].includes(req.method()))sandboxNetworkWrites.push(req.method()+" "+new URL(req.url()).pathname)};
   operator.page.on("request",watchLab);
@@ -276,12 +278,17 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   expect((await value(admin.from("registrations").select("id").eq("event_id",event.id).eq("status","registered"),"Duplicate registration readback")).length).toBe(2);
   console.log("STAGE_A_REGISTER: two persisted registrations; click-to-confirm desktop/mobile ms",JSON.stringify(timings));
   await a.page.goto(origin+"/app/events/"+event.id);
+  await expect(a.page.getByText("Join or form a team before creating a project.",{exact:true})).toBeVisible();
+  await expect(a.page.getByRole("link",{name:/Create project draft/})).toHaveCount(0);
   await a.page.getByRole("link",{name:/Start a team/}).click();
   await a.page.locator('[name="event_id"]').selectOption(event.id);
   await a.page.locator('[name="name"]').fill("Proof team "+run);
   await a.page.getByRole("button",{name:"Create team"}).click();
   await expect(a.page).toHaveURL(/\/teams\/[0-9a-f-]{36}$/);
   const teamId=new URL(a.page.url()).pathname.split("/").at(-1)!;
+  await a.page.goto(origin+"/app/events/"+event.id);
+  await expect(a.page.getByRole("link",{name:/Create project draft/})).toHaveAttribute("href","/submissions/create?event="+event.id+"&team="+teamId);
+  await a.page.goto(origin+"/teams/"+teamId);
   await a.page.locator('[name="invitee_id"]').selectOption({label:b.name});
   await a.page.getByRole("button",{name:"Invite",exact:true}).click();
   await expect.poll(async()=>(await value(admin.from("team_invites").select("id").eq("team_id",teamId).eq("invitee_id",b.id).eq("status","pending"),"Invite readback")).length).toBe(1);
@@ -441,6 +448,12 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   expect((await outsider.page.request.get(ownerReportURL)).status()).toBe(404);
   expect((await owner.page.request.get(ownerReportURL)).status()).toBe(200);
 
+  await b.page.goto(origin+"/app/events");
+  await expect(b.page.getByRole("heading",{name:"Event history",exact:true})).toBeVisible();
+  await expect(b.page.getByRole("link",{name:new RegExp(title)})).toBeVisible();
+  await b.page.goto(origin+"/app/events/"+event.id);
+  await expect(b.page.getByRole("link",{name:/Create project draft/})).toHaveCount(0);
+  await expect(b.page.getByText(/Submitted · view receipt/)).toBeVisible();
   console.log("STAGE_A_OUTCOME: synthetic elapsed schedule; 2 registrations, 1 team, 1 submitted project; not attendance");
   const race=await draft(owner,"QA Capacity one "+run,1);await publish(owner,race.id);
   const competed=await Promise.all([a.api.rpc("register_my_event",{p_event_id:race.id}),b.api.rpc("register_my_event",{p_event_id:race.id})]);
@@ -1081,7 +1094,9 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   expect(await owner.page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2)).toBe(true);
   await owner.page.screenshot({path:testInfo.outputPath("tablet-768-roster.png"),fullPage:false});
   console.log("STAGE_A_ACCESSIBILITY: ten ordinary surfaces, WCAG tagged axe and width checks, native keyboard dialog restoration and composer focus, tablet and 375px layouts.");
+  await qualifyReviewedEvidenceBrowser({origin,admin,owner,candidate:a,recruiter,otherOwner,eventId:event.id,submissionId:subId,run,testInfo});
   await qualifyStageB({origin,admin,owner,a,b,recruiter,sponsor,otherOwner,judged,run,draft,publish,testInfo});
+  await qualifyOperatorQueueUI(operator.page,origin,owner.name);
 
 
 

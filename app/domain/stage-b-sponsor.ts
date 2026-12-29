@@ -19,3 +19,10 @@ export const formatMinor=(value:number,code:string)=>new Intl.NumberFormat(undef
 export const labelStatus=(status:Status)=>({pending:"Pending",in_discussion:"In discussion",accepted:"Accepted",declined:"Declined",withdrawn:"Withdrawn"})[status];
 export const roomLink=(id:string,event?:string)=>event?`/organize/events/${event}/sponsorship/${id}`:`/sponsor/interests/${id}`;
 export const afterCursor=(items:{id:string}[],size=25)=>items.length>size?items[size-1].id:null;
+export const publicPackageSchema=z.object({id:uuid,event_id:uuid,name:z.string().min(1).max(120),description:z.string().min(1).max(2000),indicative_amount_minor:z.number().int().min(0).max(1000000000000),currency,active:z.literal(true),version:z.number().int().positive()});
+export function publicPackages(input:unknown,eventId:string){const parsed=z.array(publicPackageSchema).max(100).safeParse(input);return parsed.success?parsed.data.filter(p=>p.event_id===eventId):[];}
+export const deliverableStatus=z.enum(["planned","reported_delivered","cancelled"]);
+export type DeliverableStatus=z.infer<typeof deliverableStatus>;
+export type Deliverable={id:string;title:string;description:string;due_on:string|null;status:DeliverableStatus;version:number;created_at:string;updated_at:string;history:{version:number;status:DeliverableStatus;note:string;recorded_at:string}[]};
+export type Deliverables={can_manage:boolean;items:Deliverable[]};
+export const labelDeliverable=(s:DeliverableStatus)=>({planned:"Planned",reported_delivered:"Reported delivered",cancelled:"Cancelled"})[s];

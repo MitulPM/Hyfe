@@ -29,6 +29,13 @@ export async function qualifySponsorship(db){
  await actor(1);const pk=await val(create(10,20));assert.equal(await val(create(10,20)),pk);
  await deny(create(10,20,'Changed terms'),/Request key already used/);
  await deny(create(11,21),/Event unavailable/);
+ await admin();await db.exec("SET ROLE anon");
+ const publicVisible=await val(`SELECT public.list_public_sponsorship_packages('${uid(10)}') v`);
+ assert.equal(publicVisible.length,1);assert.equal(publicVisible[0].id,pk);
+ assert.ok(!('created_by' in publicVisible[0]));assert.ok(!('request_key' in publicVisible[0]));
+ assert.deepEqual(await val(`SELECT public.list_public_sponsorship_packages('${uid(11)}') v`),[]);
+ await deny("SELECT * FROM public.sponsorship_packages",/permission denied/);
+
  await actor(3);assert.equal((await val("SELECT public.my_sponsor_opportunities('fixture') v")).length,1);
  await deny("SELECT * FROM public.sponsorship_packages",/permission denied/);
  const express=(key,note='Interested')=>`SELECT public.express_my_sponsorship_interest('${pk}',1,'${uid(key)}','${note}') v`;
@@ -52,12 +59,25 @@ export async function qualifySponsorship(db){
  await actor(3);await deny(spend(i,33,'spent',250),/Organizer approval required/);
  report=await val(`SELECT public.my_sponsorship_report('${i}') v`);assert.equal(report.entries.length,2);assert.equal(report.totals[0].planned_minor,1000);assert.equal(report.totals[0].spent_minor,250);
  await deny(`SELECT public.my_sponsorship_report('${other}')`,/Report unavailable/);
+ await deny(`SELECT public.create_my_sponsorship_deliverable('${i}','${uid(40)}','Demo slot','Coordinate a five-minute demo',NULL)`,/Organizer approval required/);
+ await actor(1);
+ const deliver=(interest,key,title='Demo slot')=>`SELECT public.create_my_sponsorship_deliverable('${interest}','${uid(key)}','${title}','Coordinate a five-minute demo',NULL) v`;
+ const deliverable=await val(deliver(i,40));assert.equal(await val(deliver(i,40)),deliverable);await deny(deliver(i,40,'Changed'),/Request key already used/);
+ await val(deliver(other,41));
+ const finish=(interest,version,key,status='reported_delivered')=>`SELECT public.transition_my_sponsorship_deliverable('${interest}','${deliverable}',${version},'${uid(key)}','${status}','Organizer reported completion') v`;
+ await deny(finish(other,1,42),/Deliverable unavailable/);
+ assert.equal(await val(finish(i,1,42)),2);assert.equal(await val(finish(i,1,42)),2);await deny(finish(i,1,43),/changed/);
+ await actor(3);const deliverables=await val(`SELECT public.my_sponsorship_deliverables('${i}') v`);
+ assert.equal(deliverables.can_manage,false);assert.equal(deliverables.items.length,1);assert.equal(deliverables.items[0].status,'reported_delivered');assert.equal(deliverables.items[0].history.length,2);
+ await deny(`SELECT public.my_sponsorship_deliverables('${other}')`,/Relationship unavailable/);
+ await deny("SELECT * FROM public.sponsorship_deliverables",/permission denied/);
+
  const send=(key)=>`SELECT public.send_my_sponsorship_message('${i}','${uid(key)}','Private note') v`;
  const m=await val(send(34));assert.equal(await val(send(34)),m);
  await actor(4);await deny(send(35),/Room unavailable/);
  await actor(3);await val(`SELECT public.block_my_sponsorship_counterpart('${i}') v`);
  await actor(1);await deny(send(36),/Relationship unavailable/);await deny(spend(i,38,'spent',1),/Relationship unavailable/);
- room=await val(`SELECT public.my_sponsorship_room('${i}') v`);assert.equal(room.can_contact,false);assert.equal(room.messages.length,2);
+ room=await val(`SELECT public.my_sponsorship_room('${i}') v`);assert.equal(room.can_contact,false);assert.equal(room.messages.length,2);await deny(deliver(i,44),/Relationship unavailable/);
  await admin();
  await db.exec(`UPDATE public.events SET starts_at=now()-interval '3 days',ends_at=now()-interval '1 day',registration_opens_at=now()-interval '5 days',registration_closes_at=now()-interval '4 days',submission_deadline=now()-interval '1 day' WHERE id='${uid(10)}'`);
  await actor(1);await val(`SELECT public.publish_my_event_outcomes('${uid(10)}',1) v`);
@@ -68,7 +88,7 @@ export async function qualifySponsorship(db){
  await deny(send(37),/not enabled/);
  await actor(1);assert.equal((await val(`SELECT public.my_organizer_sponsorship('${uid(10)}') v`)).totals[0].spent_minor,2750);
  await admin();
- console.log("Stage B sponsorship verified: gate, scoped immutable proposal, idempotency, stale decision, private message/block, own relationship reporting, no spend on acceptance");
+ console.log("Stage B sponsorship verified: gate, scoped immutable proposal, idempotency, stale decision, private message/block, own relationship reporting, no spend on acceptance; scoped deliverable history and blocked mutation");
 }
 async function standalone(){
  const db=new PGlite({extensions:{uuid_ossp}});

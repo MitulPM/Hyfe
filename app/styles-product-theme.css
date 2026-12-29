@@ -1,0 +1,27 @@
+/* Shared Carbon / Signal tokens and interactive chrome, including native entry. */
+.hyfe-product-theme {
+  color-scheme: dark;
+  --work-bg:#0d100f; --work-sidebar:#101311; --work-surface:#151916;
+  --work-hover:#1c221c; --work-line:#30372e; --work-text:#f0f1e9;
+  --work-quiet:#a5afa1; --work-accent:#d4fa79; --work-accent-ink:#172009;
+  --color-primary-text:var(--work-text); --color-muted-text:var(--work-quiet);
+  --color-background:var(--work-bg); --color-raised-surface:var(--work-surface);
+  --color-muted-surface:var(--work-hover); --color-border:var(--work-line);
+  --color-input:#454e41; --color-accent:var(--work-accent); --color-accent-text:var(--work-accent-ink);
+  --color-secondary:#252c24; --color-secondary-foreground:var(--work-text);
+  --color-ring:var(--work-accent); --color-destructive:#f6a8a0; --color-destructive-dark:#f6a8a0;
+  --color-bg-page:var(--work-bg); --color-bg-elevated:var(--work-surface); --color-bg-muted:var(--work-hover);
+  --color-text-primary:var(--work-text); --color-text-secondary:var(--work-quiet); --color-text-muted:var(--work-quiet);
+  --color-accent-solid:var(--work-accent); --color-accent-on-solid:var(--work-accent-ink);
+  background:var(--work-bg); color:var(--work-text); font-family:var(--font-sans);
+}
+.hyfe-product-theme :focus-visible {outline:2px solid var(--work-accent)!important;outline-offset:3px;}
+.hyfe-product-theme :where(a,button,input,textarea,select){transition:background-color .16s,color .16s,border-color .16s,box-shadow .16s;}
+.hyfe-product-theme :where(button, a){-webkit-tap-highlight-color:transparent;}
+.hyfe-product-theme button:not(:disabled){cursor:pointer;}
+.hyfe-product-theme .hyfe-brand {font-size:30px;color:var(--work-text);}
+.hyfe-product-theme .hyfe-brand-dot {color:var(--work-accent);}
+.hyfe-product-theme .ButtonTrigger{display:inline-flex;align-items:center;justify-content:center;font-size:14px;text-decoration:none;background:var(--work-accent);color:var(--work-accent-ink);border:1px solid transparent;min-height:43px;border-radius:7px;font-weight:680;padding:10px 16px;gap:9px;white-space:normal;box-shadow:0 1px 2px #0004;}
+.hyfe-product-theme .ButtonTrigger:hover{background:#e4ffa2;color:#111707;}
+.hyfe-product-theme .ButtonTrigger:disabled{opacity:.5;cursor:not-allowed;}
+@media(prefers-reduced-motion:reduce){.hyfe-product-theme *{animation:none!important;transition:none!important;}}

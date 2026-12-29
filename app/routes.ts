@@ -28,6 +28,8 @@ export default [
  route("recruit/talent/:candidateId","routes/stage-b-candidate.tsx"),
  route("recruit/pipeline","routes/stage-b-recruit-pipeline.tsx"),
  route("app/interviews","routes/stage-b-participant-interviews.tsx"),
+ route("app/talent-evidence","routes/stage-b-talent-evidence.tsx"),
+ route("organize/events/:eventId/talent-evidence","routes/stage-b-talent-evidence-review.tsx"),
 	route("sponsor","routes/professional.tsx",{id:"sponsor-home"}),
  route("sponsor/events","routes/stage-b-sponsor-events.tsx"),
  route("sponsor/events/:eventId","routes/stage-b-sponsor-event.tsx"),

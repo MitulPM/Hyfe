@@ -240,3 +240,39 @@ test("production Worker serves four native sign-in routes and protects private e
  await expect(page.getByRole("heading",{name:"Participant sign in."})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
+
+test("native sign-in loads only its entry styles, without hydration or workspace payload",async({browser,baseURL})=>{
+ const context=await browser.newContext({baseURL,javaScriptEnabled:false,viewport:{width:390,height:844}});
+ try{
+  const page=await context.newPage();
+  await page.goto("/login");
+  await expect(page.getByRole("heading",{name:"Welcome to Hyfe."})).toBeVisible();
+  await expect(page.getByRole("link",{name:"Continue with Google"})).toHaveCSS("display","inline-flex");
+  expect(await page.locator("script").count()).toBe(0);
+  const links=await page.locator('link[rel="stylesheet"]').evaluateAll(elements=>elements.map(element=>(element as HTMLLinkElement).href));
+  const styles=await Promise.all(links.map(async url=>{
+   const response=await page.request.get(url);
+   expect(response.ok()).toBeTruthy();
+   return {url,content:await response.text()};
+  }));
+  expect(styles.some(style=>style.content.includes(".sign-in-page"))).toBeTruthy();
+  expect(styles.some(style=>style.content.includes(".workspace-sidebar"))).toBeFalsy();
+  const routeStyles=styles.filter(style=>!new URL(style.url).pathname.split("/").pop()?.startsWith("root-"));
+  expect(routeStyles.length).toBeGreaterThan(0);
+  expect(routeStyles.reduce((bytes,style)=>bytes+Buffer.byteLength(style.content),0)).toBeLessThan(10*1024);
+  await page.getByRole("link",{name:"Organizer",exact:true}).click();
+  await expect(page.getByRole("heading",{name:"Organizer sign in."})).toBeVisible();
+  await expect(page.getByRole("link",{name:"Continue with Google"})).toHaveAttribute("href","/auth/login?mode=organizer");
+  await expect(page.getByRole("link",{name:"Organizer",exact:true})).toHaveAttribute("aria-current","page");
+ }finally{await context.close();}
+});
+
+test("ordinary missing route offers accessible recovery without raw exception details",async({page})=>{
+ await page.setViewportSize({width:375,height:812});
+ const response=await page.goto("/unknown-hyfe-recovery-test-route");expect(response?.status()).toBe(404);
+ await expect(page.getByRole("heading",{name:"This page isn’t available"})).toBeVisible();
+ await expect(page.getByRole("link",{name:"Go to Hyfe",exact:true})).toHaveAttribute("href","/");
+ await expect(page.getByRole("link",{name:"Contact support",exact:true})).toHaveAttribute("href","/support");
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+ await page.getByRole("link",{name:"Go to Hyfe",exact:true}).click();await expect(page.getByRole("heading",{level:1})).toContainText("The hackathon");
+});
