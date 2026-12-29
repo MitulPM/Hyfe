@@ -121,10 +121,15 @@ export async function listMyNotifications(request:Request,options:{unread?:boole
  const {data,error}=await query.order("created_at",{ascending:false}).order("id",{ascending:false}).range(from,from+limit);
  if(error)return {notifications:[],error:error.message,hasNext:false};
  const rows=data??[],notices=rows.slice(0,limit);
- const ids=notices.filter(n=>n.resource_type==="announcement").map(n=>n.resource_id);
- const {data:updates}=ids.length?await db.from("event_announcements").select("id,event_id,title").in("id",ids):{data:[]};
- const byId=new Map((updates??[]).map(u=>[u.id,u]));
- return {notifications:notices.map(n=>({...n,update:byId.get(n.resource_id)??null})),error:null,hasNext:rows.length>limit};
+ const idsFor=(type:string)=>notices.filter(n=>n.resource_type===type&&/^[0-9a-f-]{36}$/i.test(n.resource_id)).map(n=>n.resource_id);
+ const updateIds=idsFor("announcement"),projectIds=idsFor("submission"),eventIds=idsFor("event");
+ const [updates,projects,events]=await Promise.all([
+  updateIds.length?db.from("event_announcements").select("id,event_id,title").in("id",updateIds):{data:[]},
+  projectIds.length?db.from("submissions").select("id,title").in("id",projectIds):{data:[]},
+  eventIds.length?db.from("events").select("id,title").in("id",eventIds):{data:[]}
+ ]);
+ const byId=new Map((updates.data??[]).map(u=>[u.id,u])),projectById=new Map((projects.data??[]).map(u=>[u.id,u])),eventById=new Map((events.data??[]).map(u=>[u.id,u]));
+ return {notifications:notices.map(n=>({...n,update:byId.get(n.resource_id)??null,project:projectById.get(n.resource_id)??null,event:eventById.get(n.resource_id)??null})),error:null,hasNext:rows.length>limit};
 }
 // ---------------------------------------------------------------------------
 // List conversations for the current user

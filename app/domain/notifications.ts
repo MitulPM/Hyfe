@@ -1,13 +1,20 @@
+import {z} from "zod";
 import {parseMode,type WorkspaceMode} from "./workspace-mode";
 import {boundedPage} from "./discovery";
 export function parseNotifications(p:URLSearchParams){return {filter:p.get("filter")==="unread"?"unread" as const:"all" as const,page:boundedPage(p.get("page")),workspace:parseMode(p.get("workspace"))};}
 export function inboxHref(filter:"all"|"unread",page:number,workspace:WorkspaceMode|null){const p=new URLSearchParams();if(filter==="unread")p.set("filter",filter);if(page>1)p.set("page",String(page));if(workspace)p.set("workspace",workspace);return "/notifications"+(p.size?"?"+p:"");}
-type Notice={type:string;resource_type:string;resource_id:string;update?:{id:string;event_id:string;title:string}|null};
+type Notice={type:string;resource_type:string;resource_id:string;update?:{id:string;event_id:string;title:string}|null;project?:{id:string;title:string}|null;event?:{id:string;title:string}|null};
 export function notificationDestination(n:Notice){
- if(n.update)return {label:n.update.title,href:`/app/events/${n.update.event_id}/updates`};
- if(n.resource_type==="judge_assignment")return {label:"Judging invitation",href:`/app/events/${n.resource_id}/judging`};
- if(n.resource_type==="team_invite"&&n.type==="invite_received")return {label:"Team invitation",href:"/invites"};
- if(n.resource_type==="team_invite"&&n.type==="invite_accepted")return {label:"Team invitation accepted",href:"/teams"};
- if(n.resource_type==="team_invite"&&n.type==="invite_declined")return {label:"Team invitation declined",href:"/teams"};
+ const id=z.string().uuid().safeParse(n.resource_id);
+ if(n.update&&id.success&&n.update.id===id.data&&z.string().uuid().safeParse(n.update.event_id).success)return {label:n.update.title,href:`/app/events/${n.update.event_id}/updates?update=${id.data}`};
+ if(n.project&&id.success&&n.project.id===id.data&&n.resource_type==="submission")return {label:"Project submitted: "+n.project.title,href:`/submissions/${id.data}`};
+ if(n.event&&id.success&&n.event.id===id.data&&n.type==="event_cancelled")return {label:"Event cancelled: "+n.event.title,href:`/app/events/${id.data}`};
+ if(n.resource_type==="judge_assignment")return {label:"Judging invitation",href:id.success?`/app/events/${id.data}/judging`:null};
+ if(n.resource_type==="team_invite"){
+  const label=n.type==="invite_accepted"?"Team invitation accepted":n.type==="invite_declined"?"Team invitation declined":"Team invitation";
+  return {label,href:id.success?`/invites?invite=${id.data}`:null};
+ }
+ if(n.type==="event_cancelled")return {label:"Event cancelled",href:null};
+ if(n.type==="submission_submitted")return {label:"Project submitted",href:null};
  return {label:n.type.replaceAll("_"," "),href:null};
 }

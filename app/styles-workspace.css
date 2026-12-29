@@ -340,3 +340,5 @@
 .roster-query .workspace-back{grid-column:1/-1;justify-self:start}
 .roster-row{grid-template-columns:43px minmax(0,1fr) auto}
 @media(max-width:680px){.event-section-nav a{padding-inline:11px}.event-summary-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.roster-query{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.roster-query>div:first-child{grid-column:1/-1}.roster-query .workspace-secondary{justify-self:stretch}.roster-row{grid-template-columns:34px minmax(0,1fr)}.roster-row>a,.roster-row>.settings-role{grid-column:2;justify-self:start}}
+
+.project-revision {border-top:1px solid var(--work-line, #2c302a);padding:12px 0}.project-revision summary {cursor:pointer;line-height:1.5}.project-revision[open]>div{padding:12px 0 0 14px}.project-revision h3{font-size:1rem;font-weight:600;margin:0 0 6px}.project-revision p{overflow-wrap:anywhere;white-space:pre-wrap}

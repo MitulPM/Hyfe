@@ -39,7 +39,7 @@ export const revokeInviteSchema = z.object({
 export const createTeamTaskSchema = z.object({
 	team_id: z.string().uuid(),
 	title: z.string().min(1, "Task title is required").max(200),
-	assignee_id: z.string().uuid().optional(),
+	assignee_id: z.preprocess(v=>v===""?undefined:v,z.string().uuid().optional()),
 });
 
 export const completeTeamTaskSchema = z.object({
