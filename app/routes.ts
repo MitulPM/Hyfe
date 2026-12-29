@@ -73,6 +73,7 @@ export default [
 	route("events/:slug/outcome-download","routes/outcome-download.ts",{id:"public-outcome-download"}),
  route("organize/events/:eventId/outcome-download","routes/outcome-download.ts",{id:"owner-outcome-download"}),
  route("app/account-summary-download","routes/account-summary-download.ts"),
+ route("app/admin/preview","routes/admin-preview.tsx"),
  route("privacy", "routes/privacy.tsx"),
 	route("terms", "routes/terms.tsx"),
 	route("support", "routes/support.tsx"),
