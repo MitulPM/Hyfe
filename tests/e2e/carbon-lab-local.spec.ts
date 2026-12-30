@@ -41,3 +41,10 @@ test("all four role previews use neutral black and distinct work navigation",asy
  await page.goto("/tests/fixtures/workspace/carbon-lab.html");
  await qualifyCarbonRoleFocus(page,page.getByLabel("Isolated role experience"),testInfo);
 });
+
+test("task-first organizer to participant notification handoff survives persona switch",async({page},testInfo)=>{
+ await page.setViewportSize({width:1440,height:900});await page.goto("/tests/fixtures/workspace/carbon-lab.html");
+ const lab=page.getByLabel("Isolated role experience");
+ const {qualifyTaskFirstHandoff}=await import("./task-first-handoff");
+ await qualifyTaskFirstHandoff(page,lab,testInfo);
+});

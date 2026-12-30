@@ -49,3 +49,10 @@
 .hyfe-carbon .carbon-execution-assessment summary span{font-size:12px;color:var(--carbon-muted)}
 .hyfe-carbon .carbon-execution-rubric-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(65px,85px) auto;align-items:end;gap:8px}
 .hyfe-carbon .carbon-execution-assessment[open]>summary{margin-bottom:16px;border-bottom:1px solid var(--carbon-border);padding-bottom:12px}
+/* Organizers compose the event update in context; the feed remains the receipt.
+   The participant sees the retained feed without a fictitious write control. */
+.hyfe-carbon .carbon-execution-updates[data-composer=true]{align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+.hyfe-carbon .carbon-execution-updates[data-composer=true] .carbon-execution-sheet{position:relative;border-color:var(--carbon-signal-rim,var(--carbon-border));background:var(--carbon-surface);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--carbon-action) 15%,transparent)}
+.hyfe-carbon .carbon-execution-updates[data-composer=true] .carbon-execution-sheet .ButtonTrigger{justify-self:start}
+.hyfe-carbon .carbon-execution-updates .carbon-execution-article[data-selected=true]{border-inline-start:2px solid var(--carbon-action);padding-inline-start:16px}
+@media(max-width:850px){.hyfe-carbon .carbon-execution-updates[data-composer=true]{grid-template-columns:minmax(0,1fr)}.hyfe-carbon .carbon-execution-updates[data-composer=true] .carbon-execution-sheet{grid-row:1}}

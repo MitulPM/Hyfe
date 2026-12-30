@@ -106,7 +106,11 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await expect(operator.page.getByRole("heading",{name:"Welcome, Alex.",exact:true})).toBeVisible({timeout:15000});
   const lab=operator.page.locator(".lab-preview");
   await qualifyCarbonRoleFocus(operator.page,lab,testInfo);
+  const {qualifyTaskFirstHandoff}=await import("./task-first-handoff");
+  await qualifyTaskFirstHandoff(operator.page,lab,testInfo);
+  await operator.page.getByRole("button",{name:"Reset",exact:true}).click();
   await operator.page.getByRole("button",{name:"Participant",exact:true}).click();
+  console.log("TASK_FIRST_HANDOFF: protected disposable Lab role handoff; exact event and update identified, mobile reflow.");
   console.log("CARBON_ROLE_FOCUS: protected role preview renders neutral black and one neon primary, four distinct role navigations, automated accessibility.");
 
   await operator.page.getByRole("button",{name:"Organizer",exact:true}).click();
@@ -428,6 +432,10 @@ test("Stage A: actual Auth, independent role review, event, team, project, updat
   await owner.page.getByRole("button",{name:"Publish update"}).click();
   await expect.poll(async()=>(await value(admin.from("event_announcements").select("id").eq("event_id",event.id).eq("title","QA update "+run),"Announcement readback")).length).toBe(1);
   const deliveredUpdate=await value(admin.from("event_announcements").select("id").eq("event_id",event.id).eq("title","QA update "+run).single(),"Exact update receipt");
+  await b.page.goto(origin+"/app");
+  const homeUpdate=b.page.getByRole("region",{name:"Latest event updates"}).locator('a[href="/app/events/'+event.id+'/updates?update='+deliveredUpdate.id+'"]');
+  await expect(homeUpdate).toContainText("QA update "+run);await homeUpdate.click();
+  await expect(b.page.getByRole("article",{name:"Selected update"})).toContainText("This is an isolated notification test.");
   await b.page.goto(origin+"/notifications");
   await b.page.locator('a[href="/app/events/'+event.id+'/updates?update='+deliveredUpdate.id+'"]').click();
   await expect(b.page.getByRole("article",{name:"Selected update"}).getByText("QA update "+run,{exact:true})).toBeVisible();

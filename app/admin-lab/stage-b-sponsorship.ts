@@ -23,6 +23,7 @@ const activeEvent=(e:LabEvent|undefined):e is LabEvent=>!!e?.published_at&&!e.ca
 const open=(s:Status)=>s==="pending"||s==="in_discussion";
 export function sponsorshipLabPublicPackages(state:LabState,eventId:string){const e=state.events.find(e=>e.id===eventId);return activeEvent(e)?(labs.get(state)?.packages??[]).filter(p=>p.event_id===eventId&&p.active):[];}
 
+export function sponsorshipLabCounts(state:LabState){return queueFor((labs.get(state)?.rooms??[]).map(r=>r.interest),"all",null).counts;}
 const time=()=>labNow();
 function sums(entries:LedgerEntry[]):Total[]{
  const currencies=new Map<string,Total>();

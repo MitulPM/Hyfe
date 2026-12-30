@@ -1,0 +1,37 @@
+/* Task-first workspace composition. No marketing surfaces or global theme rules. */
+.hyfe-carbon .task-focus{position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:clamp(22px,3vw,38px);border:1px solid var(--carbon-border);border-radius:12px;min-width:0;background:var(--carbon-surface);margin-bottom:30px}
+.hyfe-carbon .task-focus-body{flex:1;min-width:0;display:grid;gap:10px;align-content:start}
+.hyfe-carbon .task-focus-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--carbon-text-secondary)}
+.hyfe-carbon .task-focus h2{font-size:clamp(24px,3vw,38px);line-height:1.12;font-weight:650;letter-spacing:-.045em;overflow-wrap:anywhere;margin:0;max-width:27ch}
+.hyfe-carbon .task-focus-detail{font-size:14px;color:var(--carbon-text-secondary);line-height:1.55;max-width:60ch;display:grid;gap:6px}
+.hyfe-carbon .task-focus-detail strong{color:var(--carbon-text);font-weight:600}
+.hyfe-carbon .task-focus-actions{display:flex;flex-direction:column;align-items:flex-start;gap:12px;flex:0 1 auto;max-width:100%;min-width:0}
+.hyfe-carbon .task-focus-actions a{white-space:normal;min-height:44px}
+.hyfe-carbon .task-list{margin-block:0 28px;min-width:0}
+.hyfe-carbon .task-list header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:0 0 12px;border-bottom:1px solid var(--carbon-border)}
+.hyfe-carbon .task-list header h2{font-size:17px;font-weight:620;letter-spacing:-.02em;margin:0}
+.hyfe-carbon .task-list header a{font-size:13px;color:var(--carbon-text-secondary)}
+.hyfe-carbon .task-list ul{list-style:none;padding:0;margin:0}
+.hyfe-carbon .task-list li{border-bottom:1px solid var(--carbon-border)}
+.hyfe-carbon .task-list li>a{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:16px;padding:15px 6px;min-height:62px;color:var(--carbon-text);text-decoration:none}
+.hyfe-carbon .task-list li>a>div:first-child{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.hyfe-carbon .task-list li strong{font-size:15px;font-weight:600;line-height:1.35}
+.hyfe-carbon .task-list li span,.hyfe-carbon .task-list-meta,.hyfe-carbon .task-list-empty{font-size:13px;color:var(--carbon-text-secondary)}
+.hyfe-carbon .task-list-empty{padding:18px 4px;line-height:1.6}
+.hyfe-carbon .task-list li a:hover{background:var(--carbon-hover)}
+.hyfe-carbon .task-list li a:focus-visible,.hyfe-carbon .work-stages a:focus-visible{outline:2px solid var(--carbon-focus);outline-offset:2px}
+.hyfe-carbon .task-list li a>svg{color:var(--carbon-muted)}
+.hyfe-carbon .work-stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(7rem,100%),1fr));border:1px solid var(--carbon-border);border-radius:10px;overflow:hidden;min-width:0;margin-bottom:30px;background:var(--carbon-surface)}
+.hyfe-carbon .work-stages a{padding:18px;display:flex;flex-direction:column;gap:6px;min-width:0;border-inline-end:1px solid var(--carbon-border);text-decoration:none;color:var(--carbon-text)}
+.hyfe-carbon .work-stages a:last-child{border-inline-end:0}
+.hyfe-carbon .work-stages a:hover{background:var(--carbon-hover)}
+.hyfe-carbon .work-stages strong{font-size:clamp(25px,3vw,39px);letter-spacing:-.055em;font-variant-numeric:tabular-nums;line-height:1.1}
+.hyfe-carbon .work-stages span{font-size:13px;font-weight:550;overflow-wrap:anywhere}
+.hyfe-carbon .work-stages small{font-size:12px;color:var(--carbon-muted);overflow-wrap:anywhere}
+.hyfe-carbon .task-work-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:clamp(22px,3vw,44px)}
+.hyfe-carbon .task-work-grid>*{min-width:0}
+.hyfe-carbon .task-side-note{font-size:13px;color:var(--carbon-text-secondary);line-height:1.55;max-width:46ch;margin:0 0 14px}
+.hyfe-carbon .task-workspace-title{display:flex;align-items:baseline;gap:12px}
+@media(max-width:1050px){.hyfe-carbon .task-focus{flex-direction:column;align-items:flex-start}.hyfe-carbon .task-work-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.hyfe-carbon .task-focus{padding:22px;gap:18px;margin-bottom:24px}.hyfe-carbon .task-focus-actions{width:100%}.hyfe-carbon .task-focus-actions .ButtonTrigger{width:100%;justify-content:space-between}.hyfe-carbon .work-stages{grid-template-columns:repeat(2,minmax(0,1fr))}.hyfe-carbon .work-stages a{border-bottom:1px solid var(--carbon-border);padding:14px}.hyfe-carbon .work-stages a:nth-child(even){border-inline-end:0}.hyfe-carbon .task-list li>a{grid-template-columns:minmax(0,1fr) auto;gap:8px}.hyfe-carbon .task-list-meta{grid-row:2;grid-column:1}.hyfe-carbon .task-list li a>svg{grid-column:2;grid-row:1}}
+@media(forced-colors:active){.hyfe-carbon .task-focus,.hyfe-carbon .work-stages{border-color:CanvasText;background:Canvas}.hyfe-carbon .task-list li>a{color:LinkText}}
