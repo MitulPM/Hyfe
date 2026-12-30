@@ -90,7 +90,7 @@ export default function ConversationDetail() {
 				)}
 
 				<div className="mb-6">
-					<Link to={modeHref("/conversations",mode)} className="workspace-back"><ArrowLeft size={16}/> Messages</Link><PageHeader title={history?.team_name??"Conversation"} description={history?.event_title??"Your team messages"}/><InboxNavigation active="messages"/>
+					<Link to={modeHref("/conversations",mode)} className="workspace-back"><ArrowLeft size={16}/> Messages</Link><PageHeader title={history?.team_name??"Conversation"} description={history?.event_title??"Your team messages"} actions={!before&&messages.length>0&&<Form method="post"><input type="hidden" name="message_id" value={messages.at(-1)!.id}/><Button type="submit" name="action" value="mark_read" variant="outline" disabled={pending}>Mark read</Button></Form>}/><InboxNavigation active="messages"/>
 					{history?.read_only&&<Status kind="neutral" label="Read-only history"/>}
 				</div>
 
@@ -114,7 +114,7 @@ export default function ConversationDetail() {
 					)}
 				</div>
 
-				{!before&&messages.length>0&&<Form method="post" className="mt-3"><input type="hidden" name="message_id" value={messages.at(-1)!.id}/><Button type="submit" name="action" value="mark_read" variant="outline" disabled={pending}>Mark read</Button></Form>}
+
  {!history?.read_only&&!before&&<Form {...composer} method="post" className="thread-composer">
  <input type="hidden" name="request_key" value={requestKey}/>
  <div className="carbon-compose"><Field label="Message" id="compose-message" required><Textarea name="body" placeholder="Type a message…" rows={3}/></Field><FormActions><Button type="submit" disabled={pending}><Send size={16} aria-hidden="true"/>{pending?"Sending…":"Send"}</Button></FormActions></div>

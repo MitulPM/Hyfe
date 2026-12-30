@@ -90,3 +90,13 @@
 @media(max-width:420px){
  .hyfe-carbon .carbon-settings-nav {gap:4px 12px}
 }
+/* Communication stays content-first: the exact-message safety actions remain
+   visible on disclosure, without a separate bordered card for every message. */
+.hyfe-carbon .carbon-thread-list .carbon-safety{border-top:0;padding:0;margin-top:2px}
+.hyfe-carbon .carbon-thread-list .carbon-safety summary{font-size:12px;font-weight:500;min-height:32px;color:var(--carbon-muted);margin:0}
+.hyfe-carbon .carbon-thread-list .carbon-safety[open]{padding:12px;border:1px solid var(--carbon-border);border-radius:8px;background:var(--carbon-surface);margin-top:8px}
+.hyfe-carbon .carbon-thread-list .carbon-safety[open] summary{margin-bottom:8px}
+.hyfe-carbon .carbon-thread-list .carbon-safety[open] .settings-form{margin-top:12px}
+.hyfe-carbon .carbon-thread .thread-composer{margin-top:16px}
+.hyfe-carbon .carbon-thread .carbon-compose{border-color:var(--carbon-signal-rim,var(--carbon-control-border))}
+@media(max-width:600px){.hyfe-carbon .carbon-thread-list .carbon-safety summary{min-height:44px}}

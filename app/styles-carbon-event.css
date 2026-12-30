@@ -51,7 +51,7 @@
 .hyfe-carbon .task-discovery .hyfe-pattern-applied{margin-top:12px}
 .hyfe-carbon .hyfe-discovery-records{list-style:none;padding:0;margin:0;border-top:1px solid var(--carbon-border)}
 .hyfe-carbon .hyfe-discovery-records li{border-bottom:1px solid var(--carbon-border)}
-.hyfe-carbon .hyfe-discovery-records li>a{display:grid;grid-template-columns:minmax(100px,.6fr) minmax(0,2.5fr) minmax(104px,1fr);gap:22px;min-width:0;padding:22px 6px;align-items:center;color:var(--carbon-text);text-decoration:none}
+.hyfe-carbon .hyfe-discovery-records li>a{display:grid;grid-template-columns:minmax(0,2.5fr) minmax(100px,.6fr) minmax(104px,1fr);gap:22px;min-width:0;padding:22px 6px;align-items:center;color:var(--carbon-text);text-decoration:none}
 .hyfe-carbon .hyfe-discovery-records li>a:hover{background:var(--carbon-hover)}
 .hyfe-carbon .hyfe-discovery-records li>a:focus-visible{outline:2px solid var(--carbon-focus);outline-offset:2px}
 .hyfe-carbon .discovery-record-date{display:grid;gap:8px;align-content:start;font-size:13px;color:var(--carbon-text-secondary)}

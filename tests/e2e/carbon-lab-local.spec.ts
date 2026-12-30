@@ -55,7 +55,7 @@ test("private discovery keeps a single applied-filter form and role action ahead
  await lab.getByRole("button",{name:"Open navigation"}).click();await lab.getByRole("dialog").getByRole("link",{name:"Discover",exact:true}).click();
  await lab.getByLabel("Search events").fill("Signal");await lab.getByRole("button",{name:"Find events",exact:true}).click();
  await expect(lab.locator("form.discovery-search-filters")).toHaveCount(1);await expect(lab.getByRole("link",{name:"Remove filter Signal"})).toBeVisible();
- await lab.getByRole("link",{name:/Signal \/ Build Weekend/}).click();await expect(lab.getByRole("link",{name:"Open workspace"})).toBeVisible();
+ const eventRow=lab.getByRole("link",{name:/Signal \/ Build Weekend/});expect((await eventRow.textContent())?.startsWith("Signal / Build Weekend")).toBe(true);await eventRow.click();await expect(lab.getByRole("link",{name:"Open workspace"})).toBeVisible();
  expect(await lab.locator(".event-entry-action").evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector(".task-work-grid")!)&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
