@@ -64,7 +64,10 @@
 @media(max-width:720px){.hyfe-carbon .carbon-role-home [data-signal=primary] {padding:22px;min-height:0}.hyfe-carbon .carbon-role-home .career-intro-next {border-inline-start:0;padding-inline-start:0}.hyfe-carbon .carbon-role-home .career-intro[data-signal=primary] {gap:16px}}
 /* Quiet navigational chrome, sharpened by typography, not perpetual green tint. */
 .hyfe-carbon .workspace-sidebar .carbon-role-label{border:0;background:transparent;border-radius:0;margin:0 7px 16px;padding:6px 10px;color:var(--carbon-text);font-weight:650;font-size:14px;letter-spacing:-.02em}
-.hyfe-carbon .workspace-link.active{background:#202020;color:var(--carbon-text);border:1px solid var(--carbon-border)}
-.hyfe-carbon .workspace-link.active svg{color:var(--carbon-action)}
+.hyfe-carbon.hyfe-workspace .workspace-sidebar .workspace-link.active{background:#202020;color:var(--carbon-text);border:1px solid var(--carbon-border)}
+.hyfe-carbon.hyfe-workspace .workspace-sidebar .workspace-link.active svg{color:var(--carbon-action)}
 .hyfe-carbon .task-workspace .hyfe-pattern-header{padding-bottom:16px;border-bottom:1px solid var(--carbon-border);margin-bottom:24px}
 .hyfe-carbon .task-workspace .hyfe-pattern-description{font-size:14px;margin-top:8px;max-width:70ch}
+
+/* Keep the selected state perceptible in the operating system’s high-contrast mode. */
+@media(forced-colors:active){.hyfe-carbon.hyfe-workspace .workspace-sidebar .workspace-link.active{background:Highlight;color:HighlightText;border:1px solid CanvasText}.hyfe-carbon.hyfe-workspace .workspace-sidebar .workspace-link.active svg{color:HighlightText}}
