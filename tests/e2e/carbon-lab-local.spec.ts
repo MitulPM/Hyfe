@@ -48,3 +48,14 @@ test("task-first organizer to participant notification handoff survives persona 
  const {qualifyTaskFirstHandoff}=await import("./task-first-handoff");
  await qualifyTaskFirstHandoff(page,lab,testInfo);
 });
+
+test("private discovery keeps a single applied-filter form and role action ahead of detail",async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.goto("/tests/fixtures/workspace/carbon-lab.html");
+ const lab=page.getByLabel("Isolated role experience");await page.getByRole("button",{name:"Participant",exact:true}).click();
+ await lab.getByRole("button",{name:"Open navigation"}).click();await lab.getByRole("dialog").getByRole("link",{name:"Discover",exact:true}).click();
+ await lab.getByLabel("Search events").fill("Signal");await lab.getByRole("button",{name:"Find events",exact:true}).click();
+ await expect(lab.locator("form.discovery-search-filters")).toHaveCount(1);await expect(lab.getByRole("link",{name:"Remove filter Signal"})).toBeVisible();
+ await lab.getByRole("link",{name:/Signal \/ Build Weekend/}).click();await expect(lab.getByRole("link",{name:"Open workspace"})).toBeVisible();
+ expect(await lab.locator(".event-entry-action").evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector(".task-work-grid")!)&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
