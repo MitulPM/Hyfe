@@ -2,7 +2,7 @@
 .hyfe-carbon .task-focus{position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:clamp(22px,3vw,38px);border:1px solid var(--carbon-border);border-radius:12px;min-width:0;background:var(--carbon-surface);margin-bottom:30px}
 .hyfe-carbon .task-focus-body{flex:1;min-width:0;display:grid;gap:10px;align-content:start}
 .hyfe-carbon .task-focus-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--carbon-text-secondary)}
-.hyfe-carbon .task-focus h2{font-size:clamp(24px,3vw,38px);line-height:1.12;font-weight:650;letter-spacing:-.045em;overflow-wrap:anywhere;margin:0;max-width:27ch}
+.hyfe-carbon.hyfe-workspace .task-focus h2{font-size:clamp(24px,3vw,38px);line-height:1.12;font-weight:650;letter-spacing:-.045em;overflow-wrap:anywhere;margin:0;max-width:27ch}
 .hyfe-carbon .task-focus-detail{font-size:14px;color:var(--carbon-text-secondary);line-height:1.55;max-width:60ch;display:grid;gap:6px}
 .hyfe-carbon .task-focus-detail strong{color:var(--carbon-text);font-weight:600}
 .hyfe-carbon .task-focus-actions{display:flex;flex-direction:column;align-items:flex-start;gap:12px;flex:0 1 auto;max-width:100%;min-width:0}

@@ -18,6 +18,8 @@ export async function qualifyCarbonRoleFocus(page:Page,lab:Locator,testInfo:Test
   expect(await focus.evaluate(node=>parseFloat(getComputedStyle(node).paddingInlineStart))).toBeGreaterThanOrEqual(22);
   await expect(focus.locator(".ButtonTrigger")).toHaveCount(1);
   await expect(focus.locator(".ButtonTrigger")).toHaveCSS("background-color","rgb(196, 255, 40)");
+  await expect(nav.locator(".workspace-link.active")).toHaveCSS("background-color","rgb(32, 32, 32)");
+  expect(await focus.getByRole("heading").evaluate(node=>parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThanOrEqual(28);
   const axe=await new AxeBuilder({page}).include('[aria-label="Isolated role experience"]').withTags(["wcag2a","wcag2aa","wcag21aa","wcag22aa"]).analyze();
   expect(axe.violations.map(v=>({id:v.id,nodes:v.nodes.map(node=>node.target)})),role).toEqual([]);
 
