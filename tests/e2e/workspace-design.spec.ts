@@ -20,7 +20,10 @@ test("four mode sign-ins retain role-specific destinations and honest pending st
 test("Stage A production components show editable project, scoped update and honest outcome states",async({page},testInfo)=>{
  await page.goto(url("/submissions/fixture-project"));
  await expect(page.getByRole("heading",{name:"Circuit prototype"})).toBeVisible();
+ await expect(page.getByRole("button",{name:"Submit saved project"})).toHaveClass(/ButtonTrigger/);
  await page.getByRole("textbox",{name:"Title",exact:true}).fill("Revised prototype");
+ await expect(page.getByRole("button",{name:"Submit saved project"})).toBeDisabled();
+ await expect(page.getByRole("button",{name:"Save draft"})).toHaveClass(/ButtonTrigger/);
  await page.getByRole("button",{name:"Save draft"}).click();
  await expect(page.getByRole("alert")).toContainText("disposable visual test fixture");
  await page.goto(url("/organize/events/fixture-event/updates","organizer"));

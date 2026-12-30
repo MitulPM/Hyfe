@@ -128,7 +128,10 @@ export async function listMyNotifications(request:Request,options:{unread?:boole
   projectIds.length?db.from("submissions").select("id,title").in("id",projectIds):{data:[]},
   eventIds.length?db.from("events").select("id,title").in("id",eventIds):{data:[]}
  ]);
- const byId=new Map((updates.data??[]).map(u=>[u.id,u])),projectById=new Map((projects.data??[]).map(u=>[u.id,u])),eventById=new Map((events.data??[]).map(u=>[u.id,u]));
+ const updateEvents=[...new Set((updates.data??[]).map(u=>u.event_id))];
+ const eventContext=updateEvents.length?await db.from("events").select("id,title").in("id",updateEvents):{data:[]};
+ const titles=new Map((eventContext.data??[]).map(e=>[e.id,e.title]));
+ const byId=new Map((updates.data??[]).map(u=>[u.id,{...u,event_title:titles.get(u.event_id)??null}])),projectById=new Map((projects.data??[]).map(u=>[u.id,u])),eventById=new Map((events.data??[]).map(u=>[u.id,u]));
  return {notifications:notices.map(n=>({...n,update:byId.get(n.resource_id)??null,project:projectById.get(n.resource_id)??null,event:eventById.get(n.resource_id)??null})),error:null,hasNext:rows.length>limit};
 }
 // ---------------------------------------------------------------------------

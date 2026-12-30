@@ -18,8 +18,8 @@ export function collectionHref(path:string,current:URLSearchParams,patch:QueryPa
 type SearchField={name?:string;label:string;value:string;placeholder?:string;maxLength?:number};
 /** One GET form. A responsive disclosure can wrap caller-supplied filters inside it,
  * not duplicate the fields. Actual applied query remains server/route authority. */
-export function CollectionToolbar({action,search,hidden,filters,children,clearTo,pending=false,submitLabel="Apply filters",label="Collection filters"}:{
- action?:string;search?:SearchField;hidden?:Readonly<Record<string,string>>;filters?:ReactNode;children?:ReactNode;clearTo?:To;pending?:boolean;submitLabel?:string;label?:string
+export function CollectionToolbar({action,search,hidden,filters,children,clearTo,pending=false,submitLabel="Apply filters",clearLabel="Clear all",label="Collection filters"}:{
+ action?:string;search?:SearchField;hidden?:Readonly<Record<string,string>>;filters?:ReactNode;children?:ReactNode;clearTo?:To;pending?:boolean;submitLabel?:string;clearLabel?:string;label?:string
 }){
  const id=useId(),applied=search?.value??"",[draft,setDraft]=useState(applied);
  useEffect(()=>setDraft(applied),[applied]);
@@ -28,7 +28,7 @@ export function CollectionToolbar({action,search,hidden,filters,children,clearTo
  {search&&<div className="hyfe-pattern-search"><label htmlFor={id}>{search.label}</label><div className="hyfe-pattern-search-control"><Search size={16} aria-hidden="true"/><input id={id} type="search" name={search.name??"q"} placeholder={search.placeholder} maxLength={search.maxLength??100} value={draft} onChange={e=>setDraft(e.target.value)}/></div></div>}
  {filters&&<div className="hyfe-pattern-filters">{filters}</div>}
  {children}
- <div className="hyfe-pattern-toolbar-actions"><button type="submit" className="ButtonTrigger hyfe-pattern-toolbar-submit" disabled={pending}>{pending?"Updating…":submitLabel}</button>{clearTo!==undefined&&<Link to={clearTo} className="hyfe-pattern-textlink">Clear all</Link>}</div>
+ <div className="hyfe-pattern-toolbar-actions"><button type="submit" className="ButtonTrigger hyfe-pattern-toolbar-submit" disabled={pending}>{pending?"Updating…":submitLabel}</button>{clearTo!==undefined&&<Link to={clearTo} className="hyfe-pattern-textlink">{clearLabel}</Link>}</div>
  </Form>;
 }
 export type AppliedFilter={id:string;label:string;removeTo:To};

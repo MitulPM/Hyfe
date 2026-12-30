@@ -25,6 +25,7 @@ function get(state:LabState){
  if(!s){s={unjudgedEventId:null,evidence:[],skills:["TypeScript","Prototype design"],saved:false,blocked:false,proposals:[],sampleEventId:null};recruitment.set(state,s);}
  return s;
 }
+export function recruitmentLabCounts(state:LabState){const now=Date.now(),s=get(state);return Object.fromEntries(interviewViews.map(v=>[v,s.proposals.filter(p=>interviewViewIncludes(p,v,false,now)).length])) as InterviewCounts;}
 /** A separate explicitly fictional, already-published project. The existing
  * Civic Design judging fixture stays untouched (Alex is its invited judge). */
 function sampleProof(state:LabState,s:RecruitmentState){

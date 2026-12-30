@@ -46,3 +46,25 @@
 .hyfe-carbon .carbon-event-page form.discovery-search-filters .carbon-event-filter {flex:1 1 28rem;min-width:0;}
 .hyfe-carbon .carbon-event-page form.discovery-search-filters .carbon-event-actions {flex:0 1 auto;}
 @media(max-width:570px){.hyfe-carbon .carbon-event-page form.discovery-search-filters .carbon-event-filter {flex-basis:100%;}.hyfe-carbon .carbon-event-page form.discovery-search-filters .carbon-event-filter>div {flex-basis:100%;}.hyfe-carbon .carbon-event-page form.discovery-search-filters .carbon-event-actions {width:100%;}}
+/* Internal discovery: compare by event/date/location with one real row link. */
+.hyfe-carbon .task-discovery .hyfe-pattern-toolbar{background:var(--carbon-surface);border-radius:12px;padding:18px;border:1px solid var(--carbon-border)}
+.hyfe-carbon .task-discovery .hyfe-pattern-applied{margin-top:12px}
+.hyfe-carbon .hyfe-discovery-records{list-style:none;padding:0;margin:0;border-top:1px solid var(--carbon-border)}
+.hyfe-carbon .hyfe-discovery-records li{border-bottom:1px solid var(--carbon-border)}
+.hyfe-carbon .hyfe-discovery-records li>a{display:grid;grid-template-columns:minmax(0,2.5fr) minmax(100px,.6fr) minmax(104px,1fr);gap:22px;min-width:0;padding:22px 6px;align-items:center;color:var(--carbon-text);text-decoration:none}
+.hyfe-carbon .hyfe-discovery-records li>a:hover{background:var(--carbon-hover)}
+.hyfe-carbon .hyfe-discovery-records li>a:focus-visible{outline:2px solid var(--carbon-focus);outline-offset:2px}
+.hyfe-carbon .discovery-record-date{display:grid;gap:8px;align-content:start;font-size:13px;color:var(--carbon-text-secondary)}
+.hyfe-carbon .discovery-record-date svg{color:var(--carbon-muted)}
+.hyfe-carbon .discovery-record-body{min-width:0;display:grid;gap:6px;overflow-wrap:anywhere}
+.hyfe-carbon .discovery-record-body h3{margin:0;font-weight:620;font-size:19px;letter-spacing:-.025em;line-height:1.25}
+.hyfe-carbon .discovery-record-body p{font-size:14px;line-height:1.45;color:var(--carbon-text-secondary)}
+.hyfe-carbon .discovery-record-body>div{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--carbon-muted)}
+.hyfe-carbon .discovery-record-body>div span{display:inline-flex;gap:6px;align-items:center}
+.hyfe-carbon .discovery-record-end{display:flex;align-items:center;justify-content:flex-end;gap:10px;color:var(--carbon-muted);min-width:0}
+.hyfe-carbon .event-entry-action{position:relative;border:1px solid var(--carbon-border);border-radius:12px;background:var(--carbon-surface);padding:clamp(18px,2vw,26px);margin-bottom:28px}
+.hyfe-carbon .event-entry-action .hyfe-pattern-section{margin-bottom:0}
+.hyfe-carbon .event-entry-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.hyfe-carbon .event-entry-control{display:grid;gap:10px;min-width:0}
+.hyfe-carbon .event-entry-control .ButtonTrigger{justify-self:start}
+@media(max-width:760px){.hyfe-carbon .hyfe-discovery-records li>a{grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:16px 4px}.hyfe-carbon .discovery-record-date{grid-column:1/-1;display:flex;gap:7px;align-items:center}.hyfe-carbon .discovery-record-body{grid-column:1/-1}.hyfe-carbon .discovery-record-end{grid-column:1/-1;justify-content:space-between}.hyfe-carbon .event-entry-controls{grid-template-columns:1fr;gap:12px}.hyfe-carbon .event-entry-control .ButtonTrigger{width:100%}}

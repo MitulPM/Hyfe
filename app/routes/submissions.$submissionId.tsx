@@ -52,9 +52,9 @@ function DraftEditor({s,pending,canSave}:{s:{id:string;version:number;title:stri
  <Field id="demo" label="Demo URL" optional><Input name="demo_url" type="url" value={fields.demo_url} onChange={e=>change("demo_url",e.currentTarget.value)}/></Field>
  {stale&&<p role="status" className="settings-error">Saved version {s.version} differs from the version {version} you edited. Copy your changes before loading the latest version.</p>}
  {dirty&&!stale&&<p role="status" className="settings-caption">Unsaved changes.</p>}
- <button className="ButtonTrigger" name="action" value="save" disabled={pending||!canSave||stale}>Save draft</button>
+ <button className={dirty&&!stale?"ButtonTrigger":"workspace-secondary"} name="action" value="save" disabled={pending||!canSave||stale}>Save draft</button>
  {stale&&<button type="button" className="workspace-secondary" onClick={()=>setEdit(null)} disabled={pending}>Discard local edits and review latest version</button>}</Form>
- <Form method="post" className="settings-form"><input type="hidden" name="version" value={version}/><p className="settings-caption">{dirty?"Save or discard local edits before submitting.":`Submit saved version ${version} when your team is ready.`}</p><button className="workspace-secondary" name="action" value="submit" disabled={pending||!canSave||dirty}>Submit saved project</button></Form></>;
+ <Form method="post" className="settings-form"><input type="hidden" name="version" value={version}/><p className="settings-caption">{dirty?"Save or discard local edits before submitting.":`Submit saved version ${version} when your team is ready.`}</p><button className={!dirty&&canSave?"ButtonTrigger":"workspace-secondary"} name="action" value="submit" disabled={pending||!canSave||dirty}>Submit saved project</button></Form></>;
 }
 export default function SubmissionDetail(){
  const {submission:s,mayEdit,history,historyPage,historyNext,historyError,mode,owner,now:serverNow}=useLoaderData<typeof loader>();const pending=useNavigation().state!=="idle";const action=useActionData() as {error?:string}|undefined;const now=useServerClock(serverNow,[s.events?.submission_deadline]);const deadline=s.events?.submission_deadline?Date.parse(s.events.submission_deadline):NaN;const canShowDraft=mayEdit&&!s.events?.cancelled_at&&deadline>=serverNow;const canEditDraft=canShowDraft&&deadline>=now;

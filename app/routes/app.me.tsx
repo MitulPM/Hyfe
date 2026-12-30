@@ -32,8 +32,9 @@ export default function AccountSettings(){
  const location=useLocation(),navigation=useNavigation(),pending=navigation.state!=="idle",action=useActionData() as {error?:string;saved?:"profile"|"privacy"}|undefined;
  const settings=profile?.privacy_settings as {talent_visible:boolean;recruiter_contact_consent:boolean}|null|undefined;
  const known=typeof settings?.talent_visible==="boolean"&&typeof settings?.recruiter_contact_consent==="boolean";
- const [visible,setVisible]=useState(!!settings?.talent_visible),[contact,setContact]=useState(!!settings?.recruiter_contact_consent);
+ const [visible,setVisible]=useState(!!settings?.talent_visible),[contact,setContact]=useState(!!settings?.recruiter_contact_consent),[profileDirty,setProfileDirty]=useState(false);
  useEffect(()=>{setVisible(!!settings?.talent_visible);setContact(!!settings?.recruiter_contact_consent)},[settings?.talent_visible,settings?.recruiter_contact_consent]);
+ useEffect(()=>{if(action?.saved==="profile"&&!pending)setProfileDirty(false)},[action?.saved,pending]);
  if(error||!user||!profile)return <PageContainer measure="form"><PageHeader title="Account settings"/><InlineError title="Profile unavailable" description="Try signing in again." action={<Link className="workspace-secondary" to="/login">Sign in again</Link>}/></PageContainer>;
  const roles=(profile.role_grants??[]) as {role:string;revoked_at:string|null}[],active=roles.filter(r=>r.revoked_at===null).map(r=>r.role);
  const account:ModeAccount={name:profile.display_name,roles:active,identityKind:profile.identity_kind};
@@ -44,10 +45,10 @@ export default function AccountSettings(){
   {action?.saved&&!pending&&<Receipt receipt={{state:"confirmed",result:action.saved==="profile"?"Profile saved":"Privacy choices saved",target:action.saved==="profile"?"Your profile":"Recruiter visibility and contact"}}/>}
   <div className="carbon-account-identity"><span className="carbon-person-avatar"><UserRound size={26} aria-hidden="true"/></span><div><strong>{profile.display_name}</strong><p>{user.email}</p><span>{profile.identity_kind??"Identity not available"}</span></div></div>
   <Section id="profile" title="Profile" description="Help people you work with recognize you.">
-   <Form method="post" className="carbon-account-form"><input type="hidden" name="intent" value="profile"/>
+   <Form method="post" className="carbon-account-form" onChange={e=>{const data=new FormData(e.currentTarget);setProfileDirty(String(data.get("display_name")??"").trim()!==profile.display_name||String(data.get("headline")??"").trim()!==(profile.headline??""));}}><input type="hidden" name="intent" value="profile"/>
     <Field label="Display name" id="display_name" required><Input name="display_name" defaultValue={profile.display_name} maxLength={120}/></Field>
     <Field label="Headline" id="headline" optional><Input name="headline" defaultValue={profile.headline??""} maxLength={200}/></Field>
-    <FormActions><Button type="submit" disabled={pending}>Save profile</Button></FormActions>
+    <FormActions><Button type="submit" variant={profileDirty?"default":"outline"} disabled={pending}>Save profile</Button>{profileDirty&&<span role="status" className="settings-caption">Unsaved profile changes</span>}</FormActions>
    </Form>
   </Section>
   <Section id="privacy" title="Privacy & consent" description="Control your eligibility for recruiter discovery and new interview requests.">
@@ -57,7 +58,7 @@ export default function AccountSettings(){
     <FieldGroup legend="Recruiter access"><label className="carbon-account-toggle"><span><strong>Visible to recruiters</strong><small>Allows eligible profile and reviewed project evidence to appear to approved recruiters when discovery is available.</small></span><input className="hyfe-switch" type="checkbox" name="talent_visible" checked={visible} onChange={e=>{setVisible(e.target.checked);if(!e.target.checked)setContact(false)}}/></label>
     <label className="carbon-account-toggle"><span><strong>Recruiter contact consent</strong><small>Allows approved recruiters to request interviews while your profile is visible.</small></span><input className="hyfe-switch" type="checkbox" name="recruiter_contact_consent" checked={contact&&visible} disabled={!visible} onChange={e=>setContact(e.target.checked)}/></label></FieldGroup>
     <p className="carbon-account-caption">Withdraw at any time. Existing request history is retained; new discovery and contact stop when permission is withdrawn.</p>
-    <FormActions><Button type="submit" disabled={pending}>Save privacy choices</Button>{recruiting&&<Link className="workspace-secondary" to="/app/interviews">Skills and interviews</Link>}</FormActions>
+    <FormActions><Button type="submit" variant={!known||visible!==!!settings?.talent_visible||contact!==!!settings?.recruiter_contact_consent?"default":"outline"} disabled={pending}>Save privacy choices</Button>{recruiting&&<Link className="workspace-secondary" to="/app/interviews">Skills and interviews</Link>}</FormActions>
    </Form>:<p className="carbon-account-caption">Participant consent settings are not available for professional accounts.</p>}
   </Section>
   <Section id="access" title="Workspace access" description="Profile edits do not grant permissions. Elevated access requires approval.">
