@@ -14,6 +14,18 @@ export const meta=()=>[
  {name:"description",content:"Discover hackathons, form your team, manage the event and share the work in one connected workspace."},
  {property:"og:title",content:"Hyfe — The hackathon starts here"},
  {property:"og:description",content:"One workspace for the entire hackathon journey."},
+ {property:"og:type",content:"website"},
+ {property:"og:site_name",content:"Hyfe"},
+ {property:"og:url",content:"https://hyfe.mitul-kumar.workers.dev/"},
+ {property:"og:image",content:"https://hyfe.mitul-kumar.workers.dev/hyfe-social.jpg"},
+ {property:"og:image:type",content:"image/jpeg"},
+ {property:"og:image:width",content:"1200"},
+ {property:"og:image:height",content:"627"},
+ {property:"og:image:alt",content:"Hyfe. Hackathons, connected. Four luminous lime glass paths converge into one event."},
+ {name:"twitter:card",content:"summary_large_image"},
+ {name:"twitter:title",content:"Hyfe — The hackathon starts here"},
+ {name:"twitter:description",content:"One workspace for the entire hackathon journey."},
+ {name:"twitter:image",content:"https://hyfe.mitul-kumar.workers.dev/hyfe-social.jpg"},
 ];
 
 const roles = [

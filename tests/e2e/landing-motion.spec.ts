@@ -276,3 +276,28 @@ test("ordinary missing route offers accessible recovery without raw exception de
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
  await page.getByRole("link",{name:"Go to Hyfe",exact:true}).click();await expect(page.getByRole("heading",{level:1})).toContainText("The hackathon");
 });
+
+test("anonymous social crawlers receive share metadata and a decodable image without JavaScript", async ({request,page})=>{
+ const response=await request.get("/",{headers:{"User-Agent":"LinkedInBot/1.0 (+http://www.linkedin.com)"}});
+ expect(response.ok()).toBeTruthy();
+ const html=await response.text();
+ const head=html.split("</head>")[0];
+ const expected={
+  "og:title":"Hyfe — The hackathon starts here",
+  "og:description":"One workspace for the entire hackathon journey.",
+  "og:url":"https://hyfe.mitul-kumar.workers.dev/",
+  "og:image":"https://hyfe.mitul-kumar.workers.dev/hyfe-social.jpg",
+  "og:image:type":"image/jpeg",
+  "og:image:width":"1200",
+  "og:image:height":"627",
+ };
+ for(const [key,value] of Object.entries(expected))expect(head).toContain('property="'+key+'" content="'+value+'"');
+ const img=await request.get("/hyfe-social.jpg",{headers:{"User-Agent":"LinkedInBot/1.0 (+http://www.linkedin.com)"}});
+ expect(img.ok()).toBeTruthy();
+ expect(img.headers()["content-type"]).toContain("image/jpeg");
+ const bytes=await img.body();
+ expect(bytes.length).toBeLessThan(500_000);
+ expect(await page.evaluate(async data=>{
+  const image=new Image();image.src="data:image/jpeg;base64,"+data;await image.decode();return [image.naturalWidth,image.naturalHeight];
+ },bytes.toString("base64"))).toEqual([1200,627]);
+});
